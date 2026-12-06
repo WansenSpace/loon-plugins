@@ -4,7 +4,7 @@
 
 ## 插件列表
 
-### 航旅纵横去广告V5（Protobuf 精准净化版）
+### 航旅纵横去广告V6（Protobuf 精准净化版）
 
 - **功能**：
   - **防绕过 MitM**：拦截 QUIC 与 `DNSBackupIP`，并在全局配置（`rpid=1000028`）中关闭航旅纵横自研 HTTPDNS（`UmeDNS`），确保所有核心接口稳定走标准 HTTPS。

@@ -1,5 +1,5 @@
 /*
- * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V5 (Loon http-response, binary-body-mode=true)
+ * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V6 (Loon http-response, binary-body-mode=true)
  * 仓库：https://github.com/WansenSpace/loon-plugins
  * 原理：
  *   航旅纵横 /gateway/api/umetrip/native 使用未加密 Protobuf 响应，外层通用信封为：
@@ -317,14 +317,14 @@
       modified = true;
     }
 
-    // 1.5 「经验」Tab 广场配置 (1430124)：保留用户信息 (f1~f4) 与 Tab 定义 (f13) 以触发 1430021 空列表回调退出灰色骨架屏，
-    //     移除 f14、f15(帮帮/今日热议/聊天室)、f16(旅途云听/云上书城/达人精选)、f17(未点评横幅)
+    // 1.5 「经验」Tab 广场配置 (1430124)：保留基础用户信息 (f1~f4)，
+    //     彻底移除 f13(经验/讨论按钮)、f14、f15(帮帮/今日热议/聊天室)、f16(旅途云听/云上书城/达人精选)、f17(未点评横幅)
     else if (rpid === "1430124") {
       const f7_1 = f7Fields.find((x) => x.f === 1 && x.w === 2);
       if (f7_1) {
         const sqFields = decodeFields(f7_1.data);
         if (sqFields) {
-          const DROP_SQ = new Set([14, 15, 16, 17]);
+          const DROP_SQ = new Set([13, 14, 15, 16, 17]);
           const kept = sqFields.filter((sf) => !DROP_SQ.has(sf.f));
           if (kept.length !== sqFields.length) {
             f7_1.data = encodeFields(kept);
