@@ -1,5 +1,5 @@
 /*
- * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V4 (Loon http-response, binary-body-mode=true)
+ * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V5 (Loon http-response, binary-body-mode=true)
  * 仓库：https://github.com/WansenSpace/loon-plugins
  * 原理：
  *   航旅纵横 /gateway/api/umetrip/native 使用未加密 Protobuf 响应，外层通用信封为：
@@ -246,7 +246,6 @@
     "1370126": true, // 行程列表页底部会员运营条幅
     "1370279": true, // 会员「可免费试用30天」推广横幅
     "1060060": true, // 「动态」Tab 底部榜单（热门/风景榜/盘旋榜/延误榜/准点榜/到达榜）
-    "1430021": true, // 「经验」Tab 经验/讨论帖子列表流
     "1430109": true, // 「经验」Tab 帖子投票卡片
     "1430064": true, // 「经验」Tab 本地聊天室
     "1430118": true, // 「经验」Tab 同航线圈友
@@ -255,8 +254,12 @@
     "1800142": true  // 「经验」Tab 点评榜（航司服务榜/机场设施榜）
   };
 
+  const EMPTY_MSG_RPIDS = {
+    "1430021": true  // 「经验」Tab 帖子流：返回合法空对象 f7.f1={} (0a 00)，避免 data==null 卡在「加载中...」
+  };
+
   const SPECIAL_RPIDS = {
-    "1430124": true, // 「经验」Tab 广场配置（保留基础壳子 f1~f4 退出灰色骨架屏，移除所有社区与音频卡片）
+    "1430124": true, // 「经验」Tab 广场配置（保留基础壳子 f1~f4 与 f13，移除所有社区与音频卡片）
     "1370286": true, // 「我的」页航旅会特权卡片（置非成功码）
     "1000028": true, // 全局启动配置（关闭 UmeDNS）
     "1000002": true, // 首页探索页
@@ -264,7 +267,7 @@
     "1100001": true  // 「我的」页面 26.7 新版
   };
 
-  if (!STRIP_RPIDS[rpid] && !SPECIAL_RPIDS[rpid]) {
+  if (!STRIP_RPIDS[rpid] && !EMPTY_MSG_RPIDS[rpid] && !SPECIAL_RPIDS[rpid]) {
     return $done({});
   }
 
@@ -291,12 +294,27 @@
   }
 
   try {
-    // 1. 纯广告 / 弹窗 / 动态底部榜单 / 经验 Tab 全量内容：清空 f7.f1，保留 f7.f2=0 成功信封
+    // 1. 纯广告 / 弹窗 / 动态底部榜单：清空 f7.f1，保留 f7.f2=0 成功信封
     if (STRIP_RPIDS[rpid]) {
       stripF7Payload();
       if (rpid === "1000019" && $response.headers) {
         customHeaders = Object.assign({}, $response.headers, { "Cache-Control": "no-store" });
       }
+    }
+
+    // 1.2 「经验」Tab 帖子流 (1430021)：将 f7.f1 置为空 Protobuf 对象 (0a 00)，
+    //     客户端反序列化后得到非空对象（list=[], hasMore=false），立刻结束「加载中...」状态
+    else if (EMPTY_MSG_RPIDS[rpid]) {
+      const f7_1 = f7Fields.find((x) => x.f === 1 && x.w === 2);
+      if (f7_1) {
+        f7_1.data = new Uint8Array(0);
+        f7_1.dirty = true;
+      } else {
+        f7Fields.unshift({ f: 1, w: 2, data: new Uint8Array(0), dirty: true });
+      }
+      f7Field.data = encodeFields(f7Fields);
+      f7Field.dirty = true;
+      modified = true;
     }
 
     // 1.5 「经验」Tab 广场配置 (1430124)：保留用户信息 (f1~f4) 与 Tab 定义 (f13) 以触发 1430021 空列表回调退出灰色骨架屏，

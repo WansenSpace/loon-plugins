@@ -1,4 +1,4 @@
-#!name = 航旅纵横去广告V4
+#!name = 航旅纵横去广告V5
 #!desc = 阻断 QUIC 与航旅纵横自研 HTTPDNS (UmeDNS) 防止绕过 MitM；拦截开屏聚合竞价 (fantasy.umetrip.com)、广告素材图及埋点上报；字节级精准净化 Protobuf 响应，移除开屏广告、全站运营弹窗、行程页会员条幅、首页右上角积分入口/机上商城/活动推广卡片及底部营销瀑布流、动态页底部榜单（热门/风景/盘旋/延误/准点榜）、经验 Tab 社区流（退出骨架屏），深度精简「我的」页面（移除腰部 Banner、会员卡、航旅会、礼金中心、票券权益与底部运营位）
 #!openUrl = https://apps.apple.com/app/id566847338
 #!author = WansenSpace
@@ -50,7 +50,7 @@ DOMAIN-SUFFIX, iyes.youku.com, REJECT
 
 [Script]
 # === 核心 Protobuf 响应字节级精准净化（按 rpid 分流处理，兼容全业务网关） ===
-http-response ^https?:\/\/(?:sns|appmsg|umehome|opactivity|activity|umerp|umestartup|umeflightstatus)\.umetrip\.com\/gateway\/api\/umetrip\/native(?:\?|$) script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/umetrip_clean.js?v=4, requires-body=true, binary-body-mode=true, max-size=3145728, timeout=15, tag=航旅纵横深度去广告
+http-response ^https?:\/\/(?:sns|appmsg|umehome|opactivity|activity|umerp|umestartup|umeflightstatus)\.umetrip\.com\/gateway\/api\/umetrip\/native(?:\?|$) script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/umetrip_clean.js?v=5, requires-body=true, binary-body-mode=true, max-size=3145728, timeout=15, tag=航旅纵横深度去广告
 
 [MitM]
 hostname = sns.umetrip.com, appmsg.umetrip.com, umehome.umetrip.com, opactivity.umetrip.com, activity.umetrip.com, umerp.umetrip.com, umestartup.umetrip.com, umeflightstatus.umetrip.com, oss.umetrip.com, fantasy.umetrip.com
