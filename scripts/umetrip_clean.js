@@ -1,5 +1,5 @@
 /*
- * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V6 (Loon http-response, binary-body-mode=true)
+ * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V7 (Loon http-response, binary-body-mode=true)
  * 仓库：https://github.com/WansenSpace/loon-plugins
  * 原理：
  *   航旅纵横 /gateway/api/umetrip/native 使用未加密 Protobuf 响应，外层通用信封为：
@@ -259,7 +259,8 @@
   };
 
   const SPECIAL_RPIDS = {
-    "1430124": true, // 「经验」Tab 广场配置（保留基础壳子 f1~f4 与 f13，移除所有社区与音频卡片）
+    "1430002": true, // 底部导航栏「经验」Tab 开关配置（f4 置 0 并移除图标/跳转入口，直接隐藏底部「经验」Tab）
+    "1430124": true, // 「经验」Tab 广场配置（保留基础壳子 f1~f4，移除所有社区与音频卡片）
     "1370286": true, // 「我的」页航旅会特权卡片（置非成功码）
     "1000028": true, // 全局启动配置（关闭 UmeDNS）
     "1000002": true, // 首页探索页
@@ -315,6 +316,37 @@
       f7Field.data = encodeFields(f7Fields);
       f7Field.dirty = true;
       modified = true;
+    }
+
+    // 1.4 底部导航栏「经验」Tab 下发配置 (1430002)：
+    //     将 f4(开关位) 置为 0，清空 f1(名称)/f2/f3(图标) 并移除 f5(Weex 跳转入口)，直接隐藏底部「经验」Tab
+    else if (rpid === "1430002") {
+      const f7_1 = f7Fields.find((x) => x.f === 1 && x.w === 2);
+      if (f7_1) {
+        const tabFields = decodeFields(f7_1.data);
+        if (tabFields) {
+          const kept = [];
+          for (let i = 0; i < tabFields.length; i++) {
+            const tf = tabFields[i];
+            if (tf.f === 1 || tf.f === 2 || tf.f === 3 || tf.f === 5) {
+              continue; // 移除名称、图标与跳转配置
+            }
+            if (tf.f === 4 && tf.w === 0) {
+              tf.val = 0;
+              tf.dirty = true;
+            }
+            kept.push(tf);
+          }
+          f7_1.data = encodeFields(kept);
+          f7_1.dirty = true;
+          f7Field.data = encodeFields(f7Fields);
+          f7Field.dirty = true;
+          modified = true;
+          if ($response.headers) {
+            customHeaders = Object.assign({}, $response.headers, { "Cache-Control": "no-store" });
+          }
+        }
+      }
     }
 
     // 1.5 「经验」Tab 广场配置 (1430124)：保留基础用户信息 (f1~f4)，
