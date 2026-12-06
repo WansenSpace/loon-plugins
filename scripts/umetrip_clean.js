@@ -1,20 +1,22 @@
 /*
- * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V1 (Loon http-response, binary-body-mode=true)
+ * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V2 (Loon http-response, binary-body-mode=true)
  * 仓库：https://github.com/WansenSpace/loon-plugins
  * 原理：
  *   航旅纵横 /gateway/api/umetrip/native 使用未加密 Protobuf 响应，外层通用信封为：
  *     f2=1 (status), f4=timestamp, f5=rpid, f7={ f1=payload, f2=0, f4=0 }
- *   本脚本在字节级精准解析与重组 Protobuf（原样保留未改动字段字节，纯 JS UTF-8 编解码，兼容 JSCore），
- *   在保留官方成功信封的前提下精准移除各类广告、弹窗与营销位，避免触发客户端报错或回读本地旧缓存：
- *   1. rpid=1000019 (sns.umetrip.com)        : 清空开屏页广告池与三方竞价配置，并设置 Cache-Control: no-store
- *   2. rpid=1420002 (appmsg.umetrip.com)     : 清空全站运营中心弹窗（与官方无弹窗响应结构完全一致）
- *   3. rpid=1370126 (activity.umetrip.com)   : 移除行程列表页底部会员运营条幅
- *   4. rpid=1370279 (activity.umetrip.com)   : 移除「可免费试用30天」会员推广横幅
- *   5. rpid=1370286 (umerp.umetrip.com)      : 移除「加入航旅会·享专属特权」权益推广卡片
- *   6. rpid=1000028 (umestartup.umetrip.com) : 关闭自研 HTTPDNS (UmeDNS) 防绕过 MitM，归零弹窗计数与广告超时
- *   7. rpid=1000002 (umehome.umetrip.com)    : 精简首页探索页（移除右上角积分广告入口、机上商城、周年庆及推广卡片，保留搜索/消息/金刚位）
- *   8. rpid=1000029 (opactivity.umetrip.com) : 精简无行程首页瀑布流（仅保留机场概览卡片，移除酒店/租车/今日热议等推广）
- *   9. rpid=1100001 (umerp.umetrip.com)      : 精简「我的」页面 26.7 新版（保留个人信息/订单栏/客服/发票，移除腰部 Banner、会员卡、礼金、票券与底部运营位）
+ *   本脚本在字节级精准解析与重组 Protobuf（原样保留未改动字段字节，纯 JS UTF-8 编解码，兼容 JSCore）：
+ *   1. rpid=1000019 (sns.umetrip.com)             : 清空开屏页广告池与三方竞价配置，设置 Cache-Control: no-store
+ *   2. rpid=1420002 (appmsg.umetrip.com)          : 清空全站运营中心弹窗
+ *   3. rpid=1370126 (activity.umetrip.com)        : 移除行程列表页底部会员运营条幅
+ *   4. rpid=1370279 (activity.umetrip.com)        : 移除「可免费试用30天」会员推广横幅
+ *   5. rpid=1370286 (umerp.umetrip.com)           : 移除「我的」页航旅会权益卡片并返回非成功码，彻底消除 Weex 空白占位胶囊
+ *   6. rpid=1000028 (umestartup.umetrip.com)      : 关闭自研 HTTPDNS (UmeDNS) 防绕过 MitM，归零弹窗计数与广告超时
+ *   7. rpid=1000002 (umehome.umetrip.com)         : 精简首页探索页（移除右上角积分入口、机上商城、周年庆及推广卡片，保留搜索/消息/金刚位）
+ *   8. rpid=1000029 (opactivity.umetrip.com)      : 精简无行程首页瀑布流（仅保留机场概览卡片，移除酒店/租车/今日热议等推广）
+ *   9. rpid=1100001 (umerp.umetrip.com)           : 精简「我的」页面 26.7 新版（保留个人信息/订单栏/客服/发票，移除腰部 Banner、会员卡、礼金、票券与底部运营位）
+ *  10. rpid=1060060 (umeflightstatus.umetrip.com) : 移除「动态」Tab 底部榜单（热门/风景榜/盘旋榜/延误榜/准点榜/到达榜），保留实时动态与机场特情
+ *  11. rpid=1430124 / 1430021 / 1430109 / 1430064 / 1430118 / 1430157 / 1800137 / 1800142 (sns.umetrip.com)
+ *                                                 : 清空「经验」Tab 整页社区内容（帮帮/旅途云听/云上书城/未点评横幅/讨论流/投票/点评榜/聊天室）
  */
 
 (function () {
@@ -147,6 +149,15 @@
     return fields;
   }
 
+  function encodeVarintField(fieldNum, val) {
+    const tagBytes = writeVarint(fieldNum * 8 + 0);
+    const valBytes = writeVarint(val);
+    const out = new Uint8Array(tagBytes.length + valBytes.length);
+    out.set(tagBytes, 0);
+    out.set(valBytes, tagBytes.length);
+    return out;
+  }
+
   function encodeLengthDelimited(fieldNum, dataBytes) {
     const tagBytes = writeVarint(fieldNum * 8 + 2);
     const lenBytes = writeVarint(dataBytes.length);
@@ -162,7 +173,11 @@
     let total = 0;
     for (let i = 0; i < fields.length; i++) {
       const item = fields[i];
-      const chunk = item.dirty && item.w === 2 ? encodeLengthDelimited(item.f, item.data) : item.raw;
+      let chunk = item.raw;
+      if (item.dirty) {
+        if (item.w === 2) chunk = encodeLengthDelimited(item.f, item.data);
+        else if (item.w === 0) chunk = encodeVarintField(item.f, item.val);
+      }
       parts.push(chunk);
       total += chunk.length;
     }
@@ -225,18 +240,31 @@
   }
 
   const rpid = getReqHeader("rpid") || getStrField(rootFields, 5);
-  const TARGET_RPIDS = {
-    "1000019": true,
-    "1420002": true,
-    "1370126": true,
-    "1370279": true,
-    "1370286": true,
-    "1000028": true,
-    "1000002": true,
-    "1000029": true,
-    "1100001": true
+  const STRIP_RPIDS = {
+    "1000019": true, // 开屏广告（含预取池与竞价配置）
+    "1420002": true, // 全站运营中心弹窗
+    "1370126": true, // 行程列表页底部会员运营条幅
+    "1370279": true, // 会员「可免费试用30天」推广横幅
+    "1060060": true, // 「动态」Tab 底部榜单（热门/风景榜/盘旋榜/延误榜/准点榜/到达榜）
+    "1430124": true, // 「经验」Tab 广场顶部（帮帮/旅途云听/云上书城/达人精选/未点评横幅）
+    "1430021": true, // 「经验」Tab 经验/讨论帖子列表流
+    "1430109": true, // 「经验」Tab 帖子投票卡片
+    "1430064": true, // 「经验」Tab 本地聊天室
+    "1430118": true, // 「经验」Tab 同航线圈友
+    "1430157": true, // 「经验」Tab 顶部头像/浮标入口
+    "1800137": true, // 「经验」Tab 未点评行程卡片
+    "1800142": true  // 「经验」Tab 点评榜（航司服务榜/机场设施榜）
   };
-  if (!TARGET_RPIDS[rpid]) {
+
+  const SPECIAL_RPIDS = {
+    "1370286": true, // 「我的」页航旅会特权卡片（需置非成功码防 Weex 渲染空占位胶囊）
+    "1000028": true, // 全局启动配置（关闭 UmeDNS）
+    "1000002": true, // 首页探索页
+    "1000029": true, // 无行程首页瀑布流
+    "1100001": true  // 「我的」页面 26.7 新版
+  };
+
+  if (!STRIP_RPIDS[rpid] && !SPECIAL_RPIDS[rpid]) {
     return $done({});
   }
 
@@ -263,21 +291,31 @@
   }
 
   try {
-    // 1. 纯广告 / 弹窗 / 会员推广横幅：清空 f7.f1，完整保留 f7.f2=0 / f7.f4=0 官方成功信封
-    if (
-      rpid === "1000019" || // 开屏广告（含预取池与 fantasy.umetrip.com/bidding 竞价配置）
-      rpid === "1420002" || // 全站运营中心弹窗
-      rpid === "1370126" || // 行程列表页底部会员运营条幅
-      rpid === "1370279" || // 会员「可免费试用30天」推广横幅
-      rpid === "1370286"    // 「加入航旅会·享专属特权」权益推广卡片
-    ) {
+    // 1. 纯广告 / 弹窗 / 动态底部榜单 / 经验 Tab 全量内容：清空 f7.f1，保留 f7.f2=0 成功信封
+    if (STRIP_RPIDS[rpid]) {
       stripF7Payload();
       if (rpid === "1000019" && $response.headers) {
         customHeaders = Object.assign({}, $response.headers, { "Cache-Control": "no-store" });
       }
     }
 
-    // 2. 全局启动配置 (1000028)：禁用 UmeDNS 防止绕过 MitM，压缩广告超时与弹窗上限
+    // 2. 「我的」页航旅会特权卡片 (1370286)：清空 f7.f1 并将业务码 f7.f2 置为 1，
+    //    防止 Weex 组件在 code===0 但数据为空时渲染出空白占位胶囊
+    else if (rpid === "1370286") {
+      const filtered = f7Fields.filter((x) => x.f !== 1);
+      const codeField = filtered.find((x) => x.f === 2 && x.w === 0);
+      if (codeField) {
+        codeField.val = 1;
+        codeField.dirty = true;
+      } else {
+        filtered.push({ f: 2, w: 0, val: 1, dirty: true });
+      }
+      f7Field.data = encodeFields(filtered);
+      f7Field.dirty = true;
+      modified = true;
+    }
+
+    // 3. 全局启动配置 (1000028)：禁用 UmeDNS 防止绕过 MitM，压缩广告超时与弹窗上限
     else if (rpid === "1000028") {
       const f7_1 = f7Fields.find((x) => x.f === 1 && x.w === 2);
       if (f7_1) {
@@ -303,7 +341,6 @@
                 }
               } catch (e) {}
             } else if (cf.f === 2 && cf.w === 2) {
-              // 清理 key="ai" 中的订机票/酒店广告提示语
               const kvFields = decodeFields(cf.data);
               if (kvFields && getStrField(kvFields, 2) === "ai") {
                 const valField = kvFields.find((x) => x.f === 3 && x.w === 2);
@@ -328,7 +365,7 @@
       }
     }
 
-    // 3. 首页探索页 (1000002)：移除右上角积分广告入口、机上商城、周年庆与航司推广卡片，保留搜索/消息/金刚位
+    // 4. 首页探索页 (1000002)：移除右上角积分广告入口、机上商城、周年庆与航司推广卡片，保留搜索/消息/金刚位
     else if (rpid === "1000002") {
       const f7_1 = f7Fields.find((x) => x.f === 1 && x.w === 2);
       if (f7_1) {
@@ -357,7 +394,6 @@
                 if (slotTag === "ADVERT" || DROP_HOME_SLOTS.has(slotId)) {
                   return false;
                 }
-                // 兜底按卡片标题关键词过滤新增运营/商城/周年庆卡片
                 const items = slotFields.filter((x) => x.f === 8 && x.w === 2);
                 if (items.length === 1) {
                   const itFields = decodeFields(items[0].data);
@@ -385,7 +421,7 @@
       }
     }
 
-    // 4. 无行程首页瀑布流 (1000029)：仅保留「瀑布流_机场概览卡片」，移除酒店/租车/今日热议/附近跳转推广
+    // 5. 无行程首页瀑布流 (1000029)：仅保留「瀑布流_机场概览卡片」，移除酒店/租车/今日热议/附近跳转推广
     else if (rpid === "1000029") {
       const f7_1 = f7Fields.find((x) => x.f === 1 && x.w === 2);
       if (f7_1) {
@@ -408,7 +444,6 @@
                 const itFields = decodeFields(sf.data);
                 if (!itFields) return true;
                 const title = getStrField(itFields, 3);
-                // 仅保留实用机场概览卡片，剔除酒店、租车、今日热议、附近跳转等营销卡片
                 if (title && title.includes("机场概览")) return true;
                 return false;
               });
@@ -435,7 +470,7 @@
       }
     }
 
-    // 5. 「我的」页面 26.7 新版 (1100001)：保留个人信息/订单栏/客服/发票，移除腰部 Banner、会员卡、礼金、票券与底部运营位
+    // 6. 「我的」页面 26.7 新版 (1100001)：保留个人信息/订单栏/客服/发票，移除腰部 Banner、会员卡、礼金、票券与底部运营位
     else if (rpid === "1100001") {
       const f7_1 = f7Fields.find((x) => x.f === 1 && x.w === 2);
       if (f7_1) {
