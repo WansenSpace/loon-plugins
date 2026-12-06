@@ -1,5 +1,5 @@
 /*
- * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V2 (Loon http-response, binary-body-mode=true)
+ * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V3 (Loon http-response, binary-body-mode=true)
  * 仓库：https://github.com/WansenSpace/loon-plugins
  * 原理：
  *   航旅纵横 /gateway/api/umetrip/native 使用未加密 Protobuf 响应，外层通用信封为：
@@ -9,14 +9,15 @@
  *   2. rpid=1420002 (appmsg.umetrip.com)          : 清空全站运营中心弹窗
  *   3. rpid=1370126 (activity.umetrip.com)        : 移除行程列表页底部会员运营条幅
  *   4. rpid=1370279 (activity.umetrip.com)        : 移除「可免费试用30天」会员推广横幅
- *   5. rpid=1370286 (umerp.umetrip.com)           : 移除「我的」页航旅会权益卡片并返回非成功码，彻底消除 Weex 空白占位胶囊
- *   6. rpid=1000028 (umestartup.umetrip.com)      : 关闭自研 HTTPDNS (UmeDNS) 防绕过 MitM，归零弹窗计数与广告超时
- *   7. rpid=1000002 (umehome.umetrip.com)         : 精简首页探索页（移除右上角积分入口、机上商城、周年庆及推广卡片，保留搜索/消息/金刚位）
- *   8. rpid=1000029 (opactivity.umetrip.com)      : 精简无行程首页瀑布流（仅保留机场概览卡片，移除酒店/租车/今日热议等推广）
- *   9. rpid=1100001 (umerp.umetrip.com)           : 精简「我的」页面 26.7 新版（保留个人信息/订单栏/客服/发票，移除腰部 Banner、会员卡、礼金、票券与底部运营位）
- *  10. rpid=1060060 (umeflightstatus.umetrip.com) : 移除「动态」Tab 底部榜单（热门/风景榜/盘旋榜/延误榜/准点榜/到达榜），保留实时动态与机场特情
- *  11. rpid=1430124 / 1430021 / 1430109 / 1430064 / 1430118 / 1430157 / 1800137 / 1800142 (sns.umetrip.com)
- *                                                 : 清空「经验」Tab 整页社区内容（帮帮/旅途云听/云上书城/未点评横幅/讨论流/投票/点评榜/聊天室）
+ *   5. rpid=1011060 (activity.umetrip.com)        : 清空行程页右下角「+ 添加行程」推广菜单数据
+ *   6. rpid=1370286 (umerp.umetrip.com)           : 移除「我的」页航旅会权益卡片（置非成功码）
+ *   7. rpid=1000028 (umestartup.umetrip.com)      : 关闭自研 HTTPDNS (UmeDNS) 防绕过 MitM，归零弹窗计数与广告超时
+ *   8. rpid=1000002 (umehome.umetrip.com)         : 精简首页探索页（移除右上角积分入口、机上商城、周年庆及推广卡片，保留搜索/消息/金刚位）
+ *   9. rpid=1000029 (opactivity.umetrip.com)      : 精简无行程首页瀑布流（仅保留机场概览卡片，移除酒店/租车/今日热议等推广）
+ *  10. rpid=1100001 (umerp.umetrip.com)           : 精简「我的」页面 26.7 新版（移除腰部 Banner、会员卡、底部一元惊喜运营位；保留礼金/票券防前端写死双列容器留白框）
+ *  11. rpid=1060060 (umeflightstatus.umetrip.com) : 移除「动态」Tab 底部榜单（热门/风景榜/盘旋榜/延误榜/准点榜/到达榜），保留实时动态与机场特情
+ *  12. rpid=1430124 / 1430021 / 1430109 / 1430064 / 1430118 / 1430157 / 1800137 / 1800142 (sns.umetrip.com)
+ *                                                 : 清空「经验」Tab 社区内容（1430124 保留基础壳子 f1~f4 退出灰色骨架屏，移除帮帮/旅途云听/云上书城/未点评/讨论流/点评榜）
  */
 
 (function () {
@@ -245,8 +246,8 @@
     "1420002": true, // 全站运营中心弹窗
     "1370126": true, // 行程列表页底部会员运营条幅
     "1370279": true, // 会员「可免费试用30天」推广横幅
+    "1011060": true, // 行程页右下角「+ 添加行程」推广菜单
     "1060060": true, // 「动态」Tab 底部榜单（热门/风景榜/盘旋榜/延误榜/准点榜/到达榜）
-    "1430124": true, // 「经验」Tab 广场顶部（帮帮/旅途云听/云上书城/达人精选/未点评横幅）
     "1430021": true, // 「经验」Tab 经验/讨论帖子列表流
     "1430109": true, // 「经验」Tab 帖子投票卡片
     "1430064": true, // 「经验」Tab 本地聊天室
@@ -257,7 +258,8 @@
   };
 
   const SPECIAL_RPIDS = {
-    "1370286": true, // 「我的」页航旅会特权卡片（需置非成功码防 Weex 渲染空占位胶囊）
+    "1430124": true, // 「经验」Tab 广场配置（保留基础壳子 f1~f4 退出灰色骨架屏，移除所有社区与音频卡片）
+    "1370286": true, // 「我的」页航旅会特权卡片（置非成功码）
     "1000028": true, // 全局启动配置（关闭 UmeDNS）
     "1000002": true, // 首页探索页
     "1000029": true, // 无行程首页瀑布流
@@ -299,8 +301,27 @@
       }
     }
 
-    // 2. 「我的」页航旅会特权卡片 (1370286)：清空 f7.f1 并将业务码 f7.f2 置为 1，
-    //    防止 Weex 组件在 code===0 但数据为空时渲染出空白占位胶囊
+    // 1.5 「经验」Tab 广场配置 (1430124)：保留基础用户信息壳子 (f1~f4) 让页面正常退出灰色骨架屏，
+    //     移除 f13(经验/讨论Tab)、f14、f15(帮帮/今日热议/聊天室)、f16(旅途云听/云上书城/达人精选)、f17(未点评横幅)
+    else if (rpid === "1430124") {
+      const f7_1 = f7Fields.find((x) => x.f === 1 && x.w === 2);
+      if (f7_1) {
+        const sqFields = decodeFields(f7_1.data);
+        if (sqFields) {
+          const DROP_SQ = new Set([13, 14, 15, 16, 17]);
+          const kept = sqFields.filter((sf) => !DROP_SQ.has(sf.f));
+          if (kept.length !== sqFields.length) {
+            f7_1.data = encodeFields(kept);
+            f7_1.dirty = true;
+            f7Field.data = encodeFields(f7Fields);
+            f7Field.dirty = true;
+            modified = true;
+          }
+        }
+      }
+    }
+
+    // 2. 「我的」页航旅会特权卡片 (1370286)：清空 f7.f1 并将业务码 f7.f2 置为 1
     else if (rpid === "1370286") {
       const filtered = f7Fields.filter((x) => x.f !== 1);
       const codeField = filtered.find((x) => x.f === 2 && x.w === 0);
@@ -483,8 +504,6 @@
               const DROP_MY_SLOTS = new Set([
                 2043,   // 我的页-腰部banner第三帧 (advert)
                 10664,  // 我的页面-会员卡片V3 (equity)
-                111402, // 礼金中心
-                111403, // 票券权益
                 111404  // 个人中心_含一元惊喜底部运营位
               ]);
               const kept = pageFields.filter((pf) => {
@@ -501,7 +520,7 @@
                   const itFields = decodeFields(items[0].data);
                   if (itFields) {
                     const title = getStrField(itFields, 3);
-                    if (/(banner|会员卡片|礼金中心|票券权益|一元惊喜|运营位|广告)/i.test(title)) {
+                    if (/(banner|会员卡片|一元惊喜|运营位|广告)/i.test(title)) {
                       return false;
                     }
                   }
