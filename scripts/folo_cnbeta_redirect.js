@@ -1,5 +1,5 @@
 /**
- * Folo 图片代理转直链（V1 优化版，仅针对 cnBeta 全系图床）
+ * Folo 图片代理转直链（V3 优化版：支持 cnBeta 全系图床 + TechPowerUp 外链图）
  * - 自动解码多层 URL 编码，剥离额外代理参数
  * - 返回 301 + 长效 Cache-Control，避免重复跳转耗时
  */
@@ -32,11 +32,12 @@ function extractTargetUrl(rawUrl) {
 }
 
 const targetUrl = extractTargetUrl(url);
-const isCnBetaImage =
+const isSupportedImage =
   targetUrl &&
-  /^https?:\/\/[^\/]+\.(cnbetacdn|cnbeta)\.(com|com\.tw)\//i.test(targetUrl);
+  (/^https?:\/\/[^\/]+\.(cnbetacdn|cnbeta)\.(com|com\.tw)\//i.test(targetUrl) ||
+    /^https?:\/\/(?:www\.)?techpowerup\.com\/img\//i.test(targetUrl));
 
-if (isCnBetaImage) {
+if (isSupportedImage) {
   $done({
     response: {
       status: 301,
