@@ -1,11 +1,11 @@
-#!name = 腾讯动漫去广告V6
-#!desc = 极限净化：拦截开屏/弹窗/气泡/签到领奖、我的页面福利中心/游戏中心/八宫格、书架推荐/红点、AI/限免卡/成长任务、搜索热词及主流聚合广告 SDK（V6 修复误杀抖音热搜与搜索接口的问题）
+#!name = 腾讯动漫去广告V5
+#!desc = 极限净化：拦截开屏/弹窗/气泡/签到领奖、我的页面福利中心/游戏中心/八宫格、书架推荐/红点、AI/限免卡/成长任务、搜索热词及主流聚合广告 SDK
 #!author = WansenSpace
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/63/5f/7f/635f7fbf-22c8-feb9-c8db-acda372d6ca3/AppIcon-0-1x_U007emarketing-0-8-0-0-sRGB-85-220-0.png/512x512bb.jpg
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.0
-#!date = 2026-12-13
+#!date = 2026-11-27
 
 [Rule]
 # === 1. 屏蔽 QUIC 与腾讯 HTTPDNS，防止绕过域名规则和 MitM ===
@@ -121,10 +121,11 @@ DOMAIN, newsentry.qidian.com, REJECT
 ^https?:\/\/img0\.qidian\.com\/upload\/gamesy\/.* reject-img
 ^https?:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/pangle\/.* reject-dict
 ^https?:\/\/lf-cdn-tos\.bytescm\.com\/obj\/static\/ad\/.* reject-dict
+^https?:\/\/tnc\d+-[a-z0-9]+\.zijieapi\.com\/get_domains\/.* reject-dict
 ^https?:\/\/vod-license-m\.volccdn\.com\/vod-license\/.*webcast.* reject
 ^https?:\/\/.*\.gdt\.qq\.com\/.* reject-dict
 ^https?:\/\/.*\.pangolin-sdk-toutiao[0-9a-z-]*\.com\/.* reject-dict
 ^https?:\/\/.*\.pglstatp-toutiao\.com\/.* reject-dict
 
 [MitM]
-hostname = ac.qq.com, iphone.ac.qq.com, m.ac.qq.com, *.ac.qq.com, *.gdt.qq.com, *.pangolin-sdk-toutiao.com, *.pangolin-sdk-toutiao1.com, *.pangolin-sdk-toutiao-b.com, *.pglstatp-toutiao.com, webcast-open.douyin.com, img0.qidian.com, lf-cdn-tos.bytescm.com, vod-license-m.volccdn.com
+hostname = ac.qq.com, iphone.ac.qq.com, m.ac.qq.com, *.ac.qq.com, *.gdt.qq.com, *.pangolin-sdk-toutiao.com, *.pangolin-sdk-toutiao1.com, *.pangolin-sdk-toutiao-b.com, *.pglstatp-toutiao.com, webcast-open.douyin.com, img0.qidian.com, lf-cdn-tos.bytescm.com, tnc3-alisc1.zijieapi.com, vod-license-m.volccdn.com
