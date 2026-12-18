@@ -1,5 +1,5 @@
 #!name = Apple PassKey
-#!desc = 解决 iOS 开启美国等高延迟代理后，使用苹果通行密钥（Passkey）卡顿、长时间显示“正在连接”或超时失败的问题；仅精准直连通行密钥相关域名，不影响其他代理流量
+#!desc = 解决 iOS 开启美国等高延迟代理后，使用苹果通行密钥（Passkey）卡顿、长时间显示“正在连接”或超时失败的问题；自动绕过 TUN 虚拟网卡与 Fake-IP，实现 2 秒无感直连，不影响其他代理流量
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/icons/Apple_Passkey.png
 #!system = iOS
@@ -7,8 +7,15 @@
 #!loon_version = 3.2.1
 #!date = 2026-12-18
 
+[General]
+# === 绕过 TUN 虚拟网卡（苹果通行密钥与推送专属网段），实现与关闭代理一致的 2 秒直连 ===
+bypass-tun = 17.252.0.0/16
+# === 跳过 HTTP 代理与 Fake-IP，避免虚假 IP 导致握手延迟 ===
+skip-proxy = cable.auth.com
+real-ip = cable.auth.com
+
 [Rule]
-# === 1. 跨设备通行密钥中继隧道（caBLE / Hybrid，解决扫码后卡在“正在连接”） ===
+# === 1. 跨设备通行密钥中继隧道（caBLE / Hybrid） ===
 DOMAIN, cable.auth.com, DIRECT
 
 # === 2. 应用与网站关联域名校验（Associated Domains / AASA） ===
