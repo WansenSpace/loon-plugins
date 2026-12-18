@@ -1,0 +1,19 @@
+#!name = 苹果passkey
+#!desc = 解决 iOS 开启美国等高延迟代理后，使用苹果通行密钥（Passkey）卡顿、长时间显示“正在连接”或超时失败的问题；仅精准直连通行密钥相关域名，不影响其他代理流量
+#!author = WansenSpace
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/26/0b/aa/260baa30-47e3-7c3e-220f-9a3efff5728b/passwordsCalistoga-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.2.1
+#!date = 2026-12-18
+
+[Rule]
+# === 1. 跨设备通行密钥中继隧道（caBLE / Hybrid，解决扫码后卡在“正在连接”） ===
+DOMAIN, cable.auth.com, DIRECT
+
+# === 2. 应用与网站关联域名校验（Associated Domains / AASA） ===
+DOMAIN, app-site-association.cdn-apple.com, DIRECT
+DOMAIN, app-site-association.networking.apple, DIRECT
+
+# === 3. 已配对设备免扫码推送唤醒（APNs，不影响代理 IP） ===
+DOMAIN-SUFFIX, push.apple.com, DIRECT
