@@ -1,7 +1,7 @@
-#!name = 苹果passkey
+#!name = Apple PassKey
 #!desc = 解决 iOS 开启美国等高延迟代理后，使用苹果通行密钥（Passkey）卡顿、长时间显示“正在连接”或超时失败的问题；仅精准直连通行密钥相关域名，不影响其他代理流量
 #!author = WansenSpace
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/26/0b/aa/260baa30-47e3-7c3e-220f-9a3efff5728b/passwordsCalistoga-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/icons/Apple_Passkey.png
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.1
