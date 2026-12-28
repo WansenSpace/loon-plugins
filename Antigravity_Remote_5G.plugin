@@ -1,35 +1,42 @@
 #!name = Antigravity 5G
-#!desc = 精准放行 Antigravity 信令、登录授权、推送及 Google/GCP 官方 STUN/TURN 自治域走指定策略（推荐独立 Antigravity 策略组，默认新加坡低延迟节点），同时拦截所有非 Google 的 STUN 探测防国内真实 IP 泄露（电脑端免开 Clash TUN；建议排在置顶去广告插件之后，并在 Loon 通用设置关闭 disable-stun）
+#!desc = 精准放行 Antigravity 信令、登录授权、推送及 Google/GCP 官方 IPv4 STUN/TURN 走指定策略，秒拒无 IPv6 出口节点会触发异常诊断的 Google IPv6 TURN，并拦截所有非 Google STUN 防真实 IP 泄露（与 Loon ip-mode=dual / ipv6-vif=auto 及 Tailscale/Apollo 串流 100% 共存）
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.1
-#!date = 2026-12-28
+#!date = 2026-12-29
 
 [Rule]
 # === 0. 秒拒 HTTP/3 QUIC，强制信令 0ms 回落 TCP 443（避免撞上订阅 block-quic 静默超时；不影响 WebRTC STUN/TURN） ===
 PROTOCOL, QUIC, REJECT
 
-# === 1. Antigravity 专属精准域名（不泛匹配 googleapis.com，零干扰 YouTube 等原有分流） ===
+# === 1. Antigravity 专属精准域名 + 边缘谷歌配套域名（不泛匹配 googleapis.com，零干扰 YouTube 等原有分流） ===
 DOMAIN-SUFFIX, antigravity.google, PROXY
 DOMAIN, jetski-webchannel.googleapis.com, PROXY
 DOMAIN, daily-cloudcode-pa.googleapis.com, PROXY
 DOMAIN, cloudcode-pa.googleapis.com, PROXY
 DOMAIN, businessaicode.googleapis.com, PROXY
 DOMAIN, aicode.googleapis.com, PROXY
+DOMAIN, appsgenaiserver-pa.googleapis.com, PROXY
 DOMAIN, oauth2.googleapis.com, PROXY
 DOMAIN, oauthaccountmanager.googleapis.com, PROXY
 DOMAIN, notifications-pa.googleapis.com, PROXY
 DOMAIN, people-pa.googleapis.com, PROXY
+DOMAIN, reach-pa.googleapis.com, PROXY
+DOMAIN, play.googleapis.com, PROXY
+DOMAIN, www.googleapis.com, PROXY
 DOMAIN, sts.googleapis.com, PROXY
 DOMAIN, auth.cloud.google, PROXY
 DOMAIN-SUFFIX, turns.goog, PROXY
 
-# === 2. Google / GCP 官方 STUN & TURN 纯 IP 中继（涵盖 UDP 与 TCP/TLS TURN；no-resolve 不干扰 YouTube 等域名分流） ===
+# === 2. 秒拒 Google IPv6 TURN/STUN 黑洞段（必须在 IP-ASN 15169 之前！防止无 IPv6 出口的美线节点每次握手 2 秒超时并触发 Loon 节点异常重测） ===
+IP-CIDR6, 2001:4860:4864::/48, REJECT, no-resolve
+
+# === 3. Google / GCP 官方 STUN & TURN 纯 IP 中继（涵盖 IPv4 UDP 与 TCP/TLS TURN；no-resolve 不干扰 YouTube 等域名分流） ===
 IP-ASN, 15169, PROXY, no-resolve
 IP-ASN, 396982, PROXY, no-resolve
 
-# === 3. 秒拒上游普遍屏蔽的 19302 黑洞与所有非 Google STUN 探测（省去 ICE 空等超时并防国内真实 IP 泄露） ===
+# === 4. 秒拒上游普遍屏蔽的 19302 黑洞与所有非 Google STUN 探测（省去 ICE 空等超时并防国内真实 IP 泄露） ===
 DOMAIN-SUFFIX, stun.l.google.com, REJECT
 PROTOCOL, STUN, REJECT
