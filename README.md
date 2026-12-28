@@ -7,9 +7,9 @@
 ### Antigravity 5G 远程放行
 
 - **功能**：
-  - 精准放行 Antigravity 信令域名与 Google/GCP 官方 STUN/TURN 自治域（`AS15169` / `AS396982`，`no-resolve` 不干扰 YouTube 等域名分流），并强制锁定走指定策略（如美国专线）；
-  - 插件置顶安装后，自动优先于其他去广告插件的全局 `PROTOCOL, QUIC, REJECT`；
-  - 插件末尾保留 `PROTOCOL, STUN, REJECT`，将其余所有非 Google App 的 STUN 探测全部拦死，防止泄露国内真实 IP（需关闭 Loon 通用设置中的 `disable-stun`，电脑端同步开启 Clash TUN）。
+  - 顶部内置 `PROTOCOL, QUIC, REJECT`，避免信令撞上订阅 `block-quic` 超时，强制 0ms 走高速 TCP 443；
+  - 精准放行 Antigravity 专属域名与 Google/GCP 的 `STUN` / `UDP` 中继（`AS15169` / `AS396982`，`AND` 协议限定 + `no-resolve`，不误抓纯 IP TCP，也不干扰 YouTube 等原有分流），统一锁定走指定策略（如 `MainProxy`）；
+  - 末尾保留 `PROTOCOL, STUN, REJECT`，将其余非 Google App 的 STUN 探测全部拦死防国内真实 IP 泄露（电脑端免开 Clash TUN；建议排在置顶去广告插件之后，并在 Loon 通用设置关闭 `disable-stun`）。
 - **插件订阅链接（Raw）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Antigravity_Remote_5G.plugin

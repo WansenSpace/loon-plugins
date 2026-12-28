@@ -1,5 +1,5 @@
 #!name = Antigravity 5G 远程放行
-#!desc = 精准放行 Antigravity 与 Google 远程控制信令及 STUN/TURN 走指定代理（如美国专线），同时拦截所有非 Google 的 STUN 探测防国内真实 IP 泄露（需在通用设置关闭 disable-stun，电脑端需开启 Clash TUN）
+#!desc = 精准放行 Antigravity 信令域名及 Google/GCP 的 STUN/UDP 中继走指定代理（如 MainProxy），不误抓纯 IP TCP，同时拦截所有非 Google 的 STUN 探测防国内真实 IP 泄露（电脑端免开 Clash TUN；建议排在置顶去广告插件之后，并在 Loon 通用设置关闭 disable-stun）
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
 #!system = iOS
@@ -22,9 +22,11 @@ DOMAIN, sts.googleapis.com, PROXY
 DOMAIN, auth.cloud.google, PROXY
 DOMAIN-SUFFIX, stun.l.google.com, PROXY
 
-# === 2. Google / GCP 官方 STUN & TURN 纯 IP 中继（no-resolve 不影响 YouTube 等域名分流） ===
-IP-ASN, 15169, PROXY, no-resolve
-IP-ASN, 396982, PROXY, no-resolve
+# === 2. 仅放行 Google / GCP 官方 STUN & UDP 中继（精确限定协议，不误抓纯 IP TCP，零干扰域名分流） ===
+AND, ((PROTOCOL, STUN), (IP-ASN, 15169, no-resolve)), PROXY
+AND, ((PROTOCOL, STUN), (IP-ASN, 396982, no-resolve)), PROXY
+AND, ((PROTOCOL, UDP), (IP-ASN, 15169, no-resolve)), PROXY
+AND, ((PROTOCOL, UDP), (IP-ASN, 396982, no-resolve)), PROXY
 
 # === 3. 其余所有非 Google 的 STUN 探测一律 REJECT（防国内真实 IP 泄露） ===
 PROTOCOL, STUN, REJECT
