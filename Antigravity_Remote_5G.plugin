@@ -11,9 +11,12 @@
 # === 0. 秒拒 HTTP/3 QUIC，强制信令 0ms 回落 TCP 443（避免撞上订阅 block-quic 静默超时；不影响 WebRTC STUN/TURN） ===
 PROTOCOL, QUIC, REJECT
 
-# === 1. Antigravity 核心域名与 Google 信令/中继 ===
+# === 1. Antigravity 专属精准域名（不泛匹配 googleapis.com，零干扰 YouTube 等原有分流） ===
 DOMAIN-SUFFIX, antigravity.google, PROXY
-DOMAIN-SUFFIX, googleapis.com, PROXY
+DOMAIN, jetski-webchannel.googleapis.com, PROXY
+DOMAIN, daily-cloudcode-pa.googleapis.com, PROXY
+DOMAIN, cloudcode-pa.googleapis.com, PROXY
+DOMAIN, businessaicode.googleapis.com, PROXY
 DOMAIN-SUFFIX, stun.l.google.com, PROXY
 
 # === 2. Google / GCP 官方 STUN & TURN 纯 IP 中继（no-resolve 不影响 YouTube 等域名分流） ===
