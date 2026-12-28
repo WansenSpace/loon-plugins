@@ -4,6 +4,17 @@
 
 ## 插件列表
 
+### Antigravity 5G 远程放行
+
+- **功能**：
+  - 精准放行 Antigravity 信令域名与 Google/GCP 官方 STUN/TURN 自治域（`AS15169` / `AS396982`，`no-resolve` 不干扰 YouTube 等域名分流），并强制锁定走指定策略（如美国专线）；
+  - 插件置顶安装后，自动优先于其他去广告插件的全局 `PROTOCOL, QUIC, REJECT`；
+  - 插件末尾保留 `PROTOCOL, STUN, REJECT`，将其余所有非 Google App 的 STUN 探测全部拦死，防止泄露国内真实 IP（需关闭 Loon 通用设置中的 `disable-stun`，电脑端同步开启 Clash TUN）。
+- **插件订阅链接（Raw）**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Antigravity_Remote_5G.plugin
+  ```
+
 ### 航旅纵横去广告V7（Protobuf 精准净化版）
 
 - **功能**：
