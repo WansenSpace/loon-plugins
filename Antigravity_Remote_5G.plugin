@@ -8,7 +8,10 @@
 #!date = 2026-12-28
 
 [Rule]
-# === 1. Antigravity 核心域名与 Google 信令/中继（优先于其他插件的 QUIC 拦截） ===
+# === 0. 秒拒 HTTP/3 QUIC，强制信令 0ms 回落 TCP 443（避免撞上订阅 block-quic 静默超时；不影响 WebRTC STUN/TURN） ===
+PROTOCOL, QUIC, REJECT
+
+# === 1. Antigravity 核心域名与 Google 信令/中继 ===
 DOMAIN-SUFFIX, antigravity.google, PROXY
 DOMAIN-SUFFIX, googleapis.com, PROXY
 DOMAIN-SUFFIX, stun.l.google.com, PROXY
