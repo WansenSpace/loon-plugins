@@ -1,4 +1,4 @@
-#!name = Antigravity 5G 远程放行
+#!name = Antigravity 5G
 #!desc = 精准放行 Antigravity 信令域名及 Google/GCP 的 STUN/UDP 中继走指定代理（如 MainProxy），不误抓纯 IP TCP，同时拦截所有非 Google 的 STUN 探测防国内真实 IP 泄露（电脑端免开 Clash TUN；建议排在置顶去广告插件之后，并在 Loon 通用设置关闭 disable-stun）
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png

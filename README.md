@@ -4,7 +4,7 @@
 
 ## 插件列表
 
-### Antigravity 5G 远程放行
+### Antigravity 5G
 
 - **功能**：
   - 顶部内置 `PROTOCOL, QUIC, REJECT`，避免信令撞上订阅 `block-quic` 超时，强制 0ms 走高速 TCP 443；
