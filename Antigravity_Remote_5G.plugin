@@ -17,10 +17,12 @@ DOMAIN, jetski-webchannel.googleapis.com, PROXY
 DOMAIN, daily-cloudcode-pa.googleapis.com, PROXY
 DOMAIN, cloudcode-pa.googleapis.com, PROXY
 DOMAIN, businessaicode.googleapis.com, PROXY
+DOMAIN, aicode.googleapis.com, PROXY
 DOMAIN, oauth2.googleapis.com, PROXY
 DOMAIN, sts.googleapis.com, PROXY
 DOMAIN, auth.cloud.google, PROXY
 DOMAIN-SUFFIX, stun.l.google.com, PROXY
+DOMAIN-SUFFIX, turns.goog, PROXY
 
 # === 2. Google / GCP 官方 STUN & TURN 纯 IP 中继（涵盖 UDP 与 TCP/TLS TURN；no-resolve 不干扰 YouTube 等域名分流） ===
 IP-ASN, 15169, PROXY, no-resolve
