@@ -8,8 +8,8 @@
 
 - **功能**：
   - 顶部内置 `PROTOCOL, QUIC, REJECT`，避免信令撞上订阅 `block-quic` 超时，强制 0ms 走高速 TCP 443；
-  - 精准放行 Antigravity 专属域名（含 `aicode.googleapis.com`、`oauthaccountmanager.googleapis.com`、`notifications-pa.googleapis.com` 与 WebRTC TLS 中继 `turns.goog`）及 Google/GCP 官方 STUN/TURN 自治域（`AS15169` / `AS396982`，`no-resolve` 不干扰 YouTube 等原有域名分流，共 17 条精准规则，完整涵盖 UDP 与 TCP/TLS 中继），统一锁定走指定策略（推荐独立 `Antigravity` 策略组，默认新加坡低延迟节点）；
-  - 末尾保留 `PROTOCOL, STUN, REJECT`，将其余非 Google App 的 STUN 探测全部拦死防国内真实 IP 泄露（电脑端免开 Clash TUN；建议排在置顶去广告插件之后，并在 Loon 通用设置关闭 `disable-stun`）。
+  - 精准放行 Antigravity 专属域名（含 `aicode.googleapis.com`、`oauthaccountmanager.googleapis.com`、`notifications-pa.googleapis.com`、`people-pa.googleapis.com` 与 WebRTC TLS 中继 `turns.goog`）及 Google/GCP 官方 STUN/TURN 自治域（`AS15169` / `AS396982`，`no-resolve` 不干扰 YouTube 等原有域名分流，共 18 条精准规则，完整涵盖 UDP 与 TCP/TLS 中继），统一锁定走指定策略（推荐独立 `Antigravity` 策略组，默认高质量亚太优选）；
+  - 末尾内置 `DOMAIN-SUFFIX, stun.l.google.com, REJECT` 与 `PROTOCOL, STUN, REJECT`，0ms 跳过上游普遍屏蔽的 19302 黑洞（加速冷启动 ICE 收集）并将非 Google App 的 STUN 探测全部拦死防国内真实 IP 泄露（电脑端免开 Clash TUN；建议排在置顶去广告插件之后，并在 Loon 通用设置关闭 `disable-stun`）。
 - **插件订阅链接（Raw）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Antigravity_Remote_5G.plugin
