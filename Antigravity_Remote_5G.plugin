@@ -1,5 +1,5 @@
 #!name = Antigravity 5G
-#!desc = 精准放行 Antigravity 信令域名及 Google/GCP 官方 STUN/TURN 自治域走指定代理（如 MainProxy），同时拦截所有非 Google 的 STUN 探测防国内真实 IP 泄露（电脑端免开 Clash TUN；建议排在置顶去广告插件之后，并在 Loon 通用设置关闭 disable-stun）
+#!desc = 精准放行 Antigravity 信令、登录授权、推送及 Google/GCP 官方 STUN/TURN 自治域走指定策略（推荐独立 Antigravity 策略组，默认新加坡低延迟节点），同时拦截所有非 Google 的 STUN 探测防国内真实 IP 泄露（电脑端免开 Clash TUN；建议排在置顶去广告插件之后，并在 Loon 通用设置关闭 disable-stun）
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
 #!system = iOS
@@ -19,6 +19,8 @@ DOMAIN, cloudcode-pa.googleapis.com, PROXY
 DOMAIN, businessaicode.googleapis.com, PROXY
 DOMAIN, aicode.googleapis.com, PROXY
 DOMAIN, oauth2.googleapis.com, PROXY
+DOMAIN, oauthaccountmanager.googleapis.com, PROXY
+DOMAIN, notifications-pa.googleapis.com, PROXY
 DOMAIN, sts.googleapis.com, PROXY
 DOMAIN, auth.cloud.google, PROXY
 DOMAIN-SUFFIX, stun.l.google.com, PROXY
