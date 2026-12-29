@@ -15,7 +15,7 @@
   ```
 
 ### 2. Apple PassKey（`Apple_Passkey.plugin`）
-- **功能**：`bypass-tun` 双栈绕过 Apple Passkey/APNs 网段（`17.252.0.0/16`、`2403:300:a42::/48`），`skip-proxy` / `real-ip` 与规则直连 `cable.auth.com`、`push.apple.com` 及 2 个 AASA 域名，实现 2 秒无感扫码直连，与 `Apple_Siri_AI.list` 零冲突。
+- **功能**：`bypass-tun` 双栈绕过 Apple Passkey/APNs 网段（`17.252.0.0/16`、`2403:300:a42::/48`），`skip-proxy` / `real-ip` 与规则直连 `cable.auth.com`、`push.apple.com` 及 2 个 AASA 域名，实现 2 秒无感扫码直连，与 `Apple Siri.list` 零冲突。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Apple_Passkey.plugin
