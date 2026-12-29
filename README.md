@@ -42,8 +42,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Xianyu_AdBlock.plugin
   ```
 
-### 6. cnBeta 图片修复V8（`cnBeta_Folo_Image_Fix.plugin`）
-- **功能**：彻底脱离 Loon MitM 上游单连接瓶颈的边缘网关架构——Loon 仅做本地 0ms 302 转发，全部 cnBeta/TechPowerUp/NASA CloudFront 巨图/NDTV/MichiganMedicine 外链图交由**不开 MitM** 的自有 Cloudflare Worker 边缘网关（`img.wansen.cc.cd`）由 iOS 原生并发 HTTP/3+H2 秒开；内置 `大图智能转WebP` 一键开关（`≤600KB` 普通图原画秒出，PNG 及 `>600KB` 大图瘦身 80%~96% 且超时/失败自动回吐原图）；Loon 3.5+ 原生引擎级响应过滤（200 零唤醒 JS、`403/415/429/5xx` 三级救活含 `assets.folo.is` 头像、`404` 死头像转 68B 透明 PNG 7 天缓存彻底消音）。
+### 6. cnBeta 图片修复V9（`cnBeta_Folo_Image_Fix.plugin`）
+- **功能**：彻底脱离 Loon MitM 上游单连接瓶颈的边缘网关架构——Loon 仅做本地 0ms 302 转发，全部 cnBeta/TechPowerUp/NASA CloudFront 巨图/NDTV/MichiganMedicine 外链图（直连与经 `img.folo.is` 代理均单跳直达）交由**不开 MitM** 的自有 Cloudflare Worker 边缘网关（`img.wansen.cc.cd`）由 iOS 原生并发 HTTP/3+H2 秒开；内置 `大图智能转WebP` 一键开关（`≤600KB` 普通图原画秒出，PNG 及 `>600KB` 大图瘦身 80%~96% 且超时/失败自动回吐原图）；Loon 3.5+ 原生引擎级响应过滤（200 零唤醒 JS、`403/415/429/5xx` 三级救活含 `assets.folo.is` 头像并透传 `avatar=1`、`404` 死头像含 `assets.folo.is/avatars/` 转 68B 透明 PNG 7 天缓存彻底消音）。
 - **订阅链接（推荐在插件页选择日本/香港自动策略）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/cnBeta_Folo_Image_Fix.plugin

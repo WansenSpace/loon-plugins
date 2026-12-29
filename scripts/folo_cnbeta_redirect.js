@@ -175,6 +175,17 @@
     return /\.(?:gif|svg|ico)(?:\?|$)/i.test(targetUrl);
   }
 
+  function isDirectExternalImg(targetUrl) {
+    return (
+      /^https:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$)/i.test(
+        targetUrl
+      ) ||
+      /^https:\/\/(?:d2pn8kiwq2w21t\.cloudfront\.net|c\.ndtvimg\.com|www\.michiganmedicine\.org)\/.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$/i.test(
+        targetUrl
+      )
+    );
+  }
+
   const cfg = parsePluginConfig();
   const gatewayBase = normalizeGatewayBase(cfg.gatewayUrl);
   const usePrivateGateway = Boolean(gatewayBase && cfg.gatewayKey);
@@ -236,26 +247,21 @@
     }
 
     // 阶段 A2：TechPowerUp / NASA CloudFront / NDTV / MichiganMedicine 等高频巨图与 403 外链直脱壳进边缘网关
-    if (
-      /^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$)/i.test(url) ||
-      /^https?:\/\/(?:d2pn8kiwq2w21t\.cloudfront\.net|c\.ndtvimg\.com|www\.michiganmedicine\.org)\/.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$/i.test(
-        url
-      )
-    ) {
-      const normalized = normalizeHttpsUrl(url);
-      if (!normalized || isNonImageStaticAsset(normalized)) {
+    const normalizedA2 = normalizeHttpsUrl(url);
+    if (normalizedA2 && isDirectExternalImg(normalizedA2)) {
+      if (isNonImageStaticAsset(normalizedA2)) {
         return $done({});
       }
       if (usePrivateGateway) {
-        return redirect302(buildGatewayImageUrl(normalized), "no-cache");
+        return redirect302(buildGatewayImageUrl(normalizedA2), "no-cache");
       }
-      if (cfg.optimizeImg && !isGifOrSvg(normalized)) {
-        return redirect302(buildPublicWeservUrl(normalized), "no-cache");
+      if (cfg.optimizeImg && !isGifOrSvg(normalizedA2)) {
+        return redirect302(buildPublicWeservUrl(normalizedA2), "no-cache");
       }
       return $done({});
     }
 
-    // 阶段 A3：Folo 代理请求解码，针对 cnBeta / TechPowerUp 单跳直达边缘网关
+    // 阶段 A3：Folo 代理请求解码，针对 cnBeta / TechPowerUp / NASA / NDTV / MichiganMedicine 单跳直达边缘网关
     if (/^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\//i.test(url)) {
       const targetUrl = extractTargetUrl(url);
       if (!targetUrl || isNonImageStaticAsset(targetUrl)) {
@@ -264,16 +270,17 @@
       const isCnBetaImg = /^https:\/\/(?:[^\/]+\.)?(cnbetacdn|cnbeta)\.(com|com\.tw)\//i.test(
         targetUrl
       );
-      const isTechPowerUpImg =
-        /^https:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$)/i.test(
-          targetUrl
-        );
+      const isExtImg = isDirectExternalImg(targetUrl);
 
-      if (isCnBetaImg || isTechPowerUpImg) {
+      if (isCnBetaImg || isExtImg) {
         if (usePrivateGateway) {
           return redirect302(buildGatewayImageUrl(targetUrl), "no-cache");
         }
-        if (cfg.optimizeImg && !isGifOrSvg(targetUrl) && (isTechPowerUpImg || /\/article\/.+\.png(?:\?.*)?$/i.test(targetUrl))) {
+        if (
+          cfg.optimizeImg &&
+          !isGifOrSvg(targetUrl) &&
+          (isExtImg || /\/article\/.+\.png(?:\?.*)?$/i.test(targetUrl))
+        ) {
           return redirect302(buildPublicWeservUrl(targetUrl), "no-cache");
         }
         return $done({
@@ -317,6 +324,9 @@
     const hostMatch = targetUrl.match(/^https:\/\/([^\/:?#]+)/i);
     if (!hostMatch || !hostMatch[1]) return false;
     const host = hostMatch[1].toLowerCase();
+    if (host === "assets.folo.is") {
+      return /\/avatars?\//i.test(targetUrl);
+    }
     return (
       host === "raw.githubusercontent.com" ||
       host === "avatars.githubusercontent.com" ||
@@ -370,7 +380,7 @@
   }
 
   const rescueUrl = usePrivateGateway
-    ? buildGatewayImageUrl(targetUrl)
+    ? buildGatewayImageUrl(targetUrl, isAvatarLikeTarget(targetUrl) ? "avatar=1" : "")
     : "https://external-content.duckduckgo.com/iu/?u=" + encodeURIComponent(targetUrl);
 
   const headers = cloneHeaders(/^(location|cache-control|etag|expires|pragma)$/i);
