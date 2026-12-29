@@ -1,0 +1,26 @@
+#!name = 微信公众号去广告V1
+#!desc = 0 JS 纯规则与 Loon 3.5+ 原生 Rewrite 极简版：精准阻断 mp.weixin.qq.com 域 QUIC 以防绕过 MitM，原生规则拦截微信广告关联域名 wxs.qq.com，并在请求阶段以 reject_dict(200) 极速移除公众号文章内商品推广、信息流广告、监测埋点、相关推荐及底栏「都在搜」模块；严格限定 MitM 仅作用于 mp.weixin.qq.com，与微信小程序及外链解锁插件零重叠
+#!openUrl = https://apps.apple.com/app/id414478124
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weixin.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Rule]
+# === 1. 仅精准阻断公众号文章域名 QUIC，强制回落标准 HTTPS 确保 MitM 稳定生效，不误伤微信主业务 QUIC ===
+AND, ((PROTOCOL, QUIC), (DOMAIN, mp.weixin.qq.com)), REJECT
+# === 2. 拦截微信广告关联域名 ===
+DOMAIN-SUFFIX, wxs.qq.com, REJECT
+
+[Rewrite]
+# === 移除公众号文章中的商品推广、信息流广告与相关推荐 ===
+request if ${url} ~= /^https:\/\/mp\.weixin\.qq\.com\/mp\/(cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle)\?/i then reject_dict(200)
+
+# === 移除微信公众号文章底栏「都在搜」 ===
+request if ${url} ~= /^https:\/\/mp\.weixin\.qq\.com\/mp\/relatedsearchword/i then reject_dict(200)
+
+[MitM]
+hostname = mp.weixin.qq.com

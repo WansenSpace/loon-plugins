@@ -1,0 +1,23 @@
+#!name = 无他相机去广告V1
+#!desc = 移除开屏广告、大日子营销、右小角广告、上传图片广告及拍摄页面推广，精简底栏；精准阻断目标域 QUIC 并前置 200 状态码过滤（0 JS 原生 Rewrite）
+#!openUrl = https://apps.apple.com/app/id1061534032
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/WutaCamera.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Rule]
+# === 仅精准屏蔽目标接口域名 QUIC，防止绕过 MitM 且不误伤其他 App ===
+AND, ((PROTOCOL, QUIC), (DOMAIN, api-release.wuta-cam.com)), REJECT
+
+[Rewrite]
+# 配置精简 - 开屏广告、大日子营销、右小角广告、上传图片时的广告、拍摄页面一键去广告推广（前置 200 状态码过滤）
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/api-release\.wuta-cam\.com\/ad_tree$/i then response.json.delete(["regular.splash", "big_day", "big_day_overrides", "regular.home_bottom_right_entry_v2", "regular.pic_upload_alert", "regular.retouching_before_icon"])
+# 精简底栏（仅保留首页与我的）
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/api-release\.wuta-cam\.com\/ad_tree$/i then response.json.jq(".regular.homepage_25_bottom_nav_bar|=map(.button_list|=map(select(.name|IN(\"home\",\"me\"))))")
+
+[MitM]
+hostname = api-release.wuta-cam.com

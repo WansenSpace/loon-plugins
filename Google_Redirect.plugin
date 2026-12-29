@@ -1,0 +1,23 @@
+#!name = Google搜索重定向V1
+#!desc = 将 Google 中国域名（google.cn / g.cn / ditu.google.cn / maps.google.cn）本地 0ms 307 重定向至对应 .com 域名；仅针对重定向域名精确拦截 QUIC 并补齐 MitM 主机名，不干预 google.com 分流。
+#!openUrl = https://www.google.com
+#!author = WansenSpace
+#!tag = 功能增强
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Google.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Rule]
+# 仅针对待重定向的 Google 中国域名屏蔽 QUIC，确保走 MitM 触发 307 本地重定向（绝不碰 google.com 分流）
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, www.google.cn), (DOMAIN, google.cn), (DOMAIN, ditu.google.cn), (DOMAIN, maps.google.cn)))), REJECT
+
+[Rewrite]
+# 修复原版正则未转义的点号，精确匹配并 307 重定向至对应 .com 域名
+request if ${url} ~= /^https?:\/\/(www\.)?(g|google)\.cn/i then redirect(307, "https://www.google.com")
+request if ${url} ~= /^https?:\/\/(ditu|maps)\.google\.cn/i then redirect(307, "https://maps.google.com")
+
+[MitM]
+# 补齐 google.cn / ditu.google.cn / maps.google.cn，确保 HTTPS 请求均能正常触发本地 307 重定向
+hostname = www.google.cn, google.cn, ditu.google.cn, maps.google.cn

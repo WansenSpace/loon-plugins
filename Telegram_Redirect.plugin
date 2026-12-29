@@ -1,0 +1,25 @@
+#!name = Telegram重定向V1
+#!desc = 零 JS 纯原生 Loon 3.5+ 实现：面向安装多个 Telegram 客户端的用户，将 t.me 公开频道/群组短链与 +invite 私有邀请链接通过 307 重定向一键唤起指定客户端（支持 tg / sg / turrit / ime / ng / lingo）；新增 t.me 精准 QUIC 阻断确保 MitM 稳定生效，绝不注入代理规则以免干扰 Telegram.lsr
+#!openUrl = https://apps.apple.com/app/id1127750481
+#!author = WansenSpace
+#!tag = 功能增强
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Telegram.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Argument]
+app = select, "tg", "sg", "turrit", "ime", "ng", "lingo", tag = 客户端, desc = 指定跳转的客户端
+
+[Rule]
+# === 仅精准阻断 t.me 短链域名 QUIC，确保 MitM 稳定拦截重定向且不干扰 Telegram.lsr 代理分流 ===
+AND, ((PROTOCOL, QUIC), (DOMAIN, t.me)), REJECT
+
+[Rewrite]
+# === Loon 3.5+ Rewrite V2：307 参数化重定向至所选 Telegram 客户端（公开用户名 / 私有 +invite 邀请） ===
+request if ${url} ~= /^https:\/\/t\.me\/([A-Za-z][A-Za-z0-9_]{3,30}[A-Za-z0-9])\/?$/ as item then redirect(307, "${app}://resolve?domain=${item.1}")
+request if ${url} ~= /^https:\/\/t\.me\/\+([A-Za-z0-9_-]+)\/?$/ as item then redirect(307, "${app}://join?invite=${item.1}")
+
+[MitM]
+hostname = t.me

@@ -1,0 +1,44 @@
+#!name = 摩托范去广告V1
+#!desc = 移除摩托范开屏广告、弹窗广告、横幅广告、文末广告与文章/商品推荐及广告下发，移除我的页面商品推荐并精简搜索与配置页面（Loon 3.5+ 引擎层状态码 200 前置过滤 + 精准 QUIC 阻断）
+#!openUrl = https://apps.apple.com/app/id1234889389
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MotorFans.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Rule]
+# === 精准阻断 api.58moto.com QUIC 协议，防止绕过 MitM（绝不全局封禁 QUIC） ===
+AND, ((PROTOCOL, QUIC), (DOMAIN, api.58moto.com)), REJECT
+
+[Rewrite]
+# 广告下发
+request if ${url} ~= /^https:\/\/api\.58moto\.com\/advert\//i then reject_dict(200)
+
+# 商品推荐
+request if ${url} ~= /^https:\/\/api\.58moto\.com\/mall\/goods\/self\/list\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.58moto\.com\/mall\/goods\/self\/homeList\?/i then reject_dict(200)
+
+# 正文 - 底部阅读提示
+request if ${url} ~= /^https:\/\/api\.58moto\.com\/forum\/public\/businessEssayController\.do$/i then reject_dict(200)
+
+# 首页 - 关注 - 作者推荐
+response if ${url} ~= /^https:\/\/api\.58moto\.com\/forum\/public\/businessEssayController\.do\?action=22025/i then response.body.mock("json", "{\"code\":0,\"msg\":\"success\"}", 200)
+
+# 首页 - 关注 - 精选内容
+response if ${url} ~= /^https:\/\/api\.58moto\.com\/forum\/public\/businessEssayController\.do\?action=22038/i then response.body.mock("json", "{\"code\":0,\"msg\":\"success\"}", 200)
+
+# 正文 - 文末文章推荐
+response if ${url} ~= /^https:\/\/api\.58moto\.com\/forum\/public\/labelController\.do\?action=20112/i then response.body.mock("json", "{\"code\":0,\"msg\":\"success\"}", 200)
+
+# 正文 - 文末商品推荐
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/api\.58moto\.com\/forum\/public\/businessEssayController\.do\?action=22004/i then response.json.delete("data.link")
+
+[Script]
+# 修改全局配置（Loon 3.5+ 引擎层过滤状态码 200，减少无效响应体缓冲与 JS 唤醒）
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/api\.58moto\.com\/expands\/config\/appWholeConfig\?key=app_whole_config$/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/motorfans_adblock.js?v=1") with requires_body=true, timeout=5, tag="摩托范配置净化"
+
+[MitM]
+hostname = api.58moto.com

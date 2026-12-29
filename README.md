@@ -76,3 +76,122 @@
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Weixin_ExternalLinks_Unlock.plugin
   ```
+
+### 11. 微信公众号去广告V1（`Weixin_OfficialAccounts_AdBlock.plugin`）
+- **功能**：0 JS 纯规则与 Loon 3.5+ Rewrite，精准阻断 `mp.weixin.qq.com` QUIC、拦截 `wxs.qq.com` 与公众号文章商品推广/信息流广告/相关推荐/底栏「都在搜」，与微信小程序及外链解锁零重叠。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Weixin_OfficialAccounts_AdBlock.plugin
+  ```
+
+### 12. Telegram重定向V1（`Telegram_Redirect.plugin`）
+- **功能**：0 JS 原生 Loon 3.5+ 307 重定向 + `[Argument]` 多客户端切换（`tg/sg/turrit/ime/ng/lingo`），精准阻断 `t.me` QUIC，不干扰 `Telegram.lsr`。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Telegram_Redirect.plugin
+  ```
+
+### 13. Google搜索重定向V1（`Google_Redirect.plugin`）
+- **功能**：0 JS 本地 307 将 `google.cn/g.cn/ditu.google.cn/maps.google.cn` 重定向至 `.com`，修复原版正则未转义点号并补齐 4 个 MitM 域与精准 QUIC 阻断，不干预 `Google.list`。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Google_Redirect.plugin
+  ```
+
+### 14. 小米音箱去广告V1（`XiaomiSpeaker_AdBlock.plugin`）
+- **功能**：0 JS 纯 Rewrite 精准拦截小米音箱开屏/首页横幅/音源弹窗/促销横幅，新增目标域精准 QUIC 阻断。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/XiaomiSpeaker_AdBlock.plugin
+  ```
+
+### 15. 无他相机去广告V1（`WutaCamera_AdBlock.plugin`）
+- **功能**：0 JS 原生 `response.json.delete` + `jq` 移除开屏/大日子营销/角标/上传广告并精简底栏，前置 `status==200` 过滤与精准 QUIC 阻断。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/WutaCamera_AdBlock.plugin
+  ```
+
+### 16. 豆瓣去广告V1（`DouBan_AdBlock.plugin`）
+- **功能**：0 JS 纯请求拦截移除豆瓣开屏/信息流/电影板块/首页横幅/搜索填充词，新增 3 域精准 QUIC 阻断。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/DouBan_AdBlock.plugin
+  ```
+
+### 17. 百度网盘去广告V1（`BaiduNetDisk_AdBlock.plugin`）
+- **功能**：0 JS 原生 Rewrite 拦截配置/签到/活动弹窗/广告/热搜，前置 `status==200` 用 `jq` 净化工具栏（移除小说/短剧/打印/求职推广），新增精准 QUIC 阻断。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/BaiduNetDisk_AdBlock.plugin
+  ```
+
+### 18. 转转去广告V1（`ZhuanZhuan_AdBlock.plugin`）
+- **功能**：0 JS 原生 `reject_dict` / `json.delete` / `json.jq` / `body.mock` 移除转转开屏/悬浮挂件/信息流推广/弹窗并精简「我的」页，前置 `status==200` 与精准 QUIC 阻断。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/ZhuanZhuan_AdBlock.plugin
+  ```
+
+### 19. 驾考宝典去广告V1（`JiaKaoBaoDian_AdBlock.plugin`）
+- **功能**：0 JS 路径级精准拦截 11 个广告/悬浮窗/弹窗/横幅接口，补齐 8 域精准 QUIC 阻断，不误伤题库与刷题。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/JiaKaoBaoDian_AdBlock.plugin
+  ```
+
+### 20. 什么值得买去广告V1（`Smzdm_AdBlock.plugin`）
+- **功能**：0 JS 纯规则 + 原生 Rewrite + 自有 `jq/smzdm_home.jq`（彻底消除 `kelee.one` 外部 JQ 依赖），修复 `util/update` 规则冲突，补齐 10 域精准 QUIC 阻断与全量 `status==200` 过滤。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Smzdm_AdBlock.plugin
+  ```
+
+### 21. 12306去广告V1（`12306_AdBlock.plugin`）
+- **功能**：精准阻断 2 域 QUIC + `ad.12306.cn DIRECT`，原生 `json.delete` 净化开屏/头图广告，自研 `scripts/12306_adblock.js` 修复请求头大小写兼容并精准拦截 5 类广告 `operation-type`（严格放行购票/登录/候补）。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/12306_AdBlock.plugin
+  ```
+
+### 22. 摩托范去广告V1（`MotorFans_AdBlock.plugin`）
+- **功能**：精准阻断 `api.58moto.com` QUIC + 8 条原生 Rewrite + 自研容错 `scripts/motorfans_adblock.js`（前置 `status==200`），移除开屏/弹窗/横幅/推荐并精简配置。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/MotorFans_AdBlock.plugin
+  ```
+
+### 23. 高德地图去广告V1（`Amap_AdBlock.plugin`）
+- **功能**：0 JS 原生 Rewrite + 自有 `jq/amap_updatable.jq` & `jq/amap_search_poi_detail.jq`（彻底脱离 `kelee.one` 外部 JQ），修复 `scene/recommend` 矛盾规则保留搜索历史与快捷入口，新增 6 域精准 QUIC 阻断且绝不影响定位导航。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Amap_AdBlock.plugin
+  ```
+
+### 24. 京东去广告V1（`JD_AdBlock.plugin`）
+- **功能**：精准阻断 `api.m.jd.com` QUIC 与诊断域、原生关闭 HTTPDNS 预解析；自研 `scripts/jd_adblock.js` 修复原版空体漏 `return` 与裸 `JSON.parse` 崩溃隐患，仅 1 个 MitM 且绝不干扰「京东比价」。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/JD_AdBlock.plugin
+  ```
+
+### 25. 淘宝去广告V1（`Taobao_AdBlock.plugin`）
+- **功能**：彻底剔除原版跨 App 误拦闲鱼 `idle.home.welcome` 的冲突规则（与自研闲鱼 100% 共存），精准阻断 4 域 QUIC，自研容错 `scripts/taobao_adblock.js` 前置 `status==200` 净化开屏视频/图片及 Poplayer 弹窗。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Taobao_AdBlock.plugin
+  ```
+
+### 26. 拼多多去广告V1（`PinDuoDuo_AdBlock.plugin`）
+- **功能**：彻底清除上游脚本硬编码的失效内网地址 `http://10.0.0.5:3100/...` Bug、清理重复规则 `titan.pinduoduo.com` 与重复 JSON 删除字段，精准阻断 2 域 QUIC 与 HTTPDNS，保留扫码取件页净化与全量 `status==200` 过滤。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/PinDuoDuo_AdBlock.plugin
+  ```
+
+### 27. 小红书去广告V1（`RedPaper_AdBlock.plugin`）
+- **功能**：精准阻断 `xiaohongshu.com` QUIC + 9 条原生 Rewrite + 12 条 Script V2（全部前置 `status==200`），自研 `scripts/redpaper_adblock.js` 修复空体漏 `return` 与 `JSON.parse`/`$persistentStore` 裸奔崩溃隐患，全面保留去广告与无水印保存。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/RedPaper_AdBlock.plugin
+  ```

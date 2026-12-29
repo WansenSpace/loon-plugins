@@ -1,0 +1,33 @@
+#!name = 豆瓣去广告V1
+#!desc = 移除豆瓣开屏广告、各页面信息流广告、电影板块广告、首页横幅及搜索填充词。0 JS 纯规则与精准 Rewrite 架构，定向禁用目标域名 QUIC 保障 MitM 稳定命中（App Store 原版受证书校验限制，需可 MitM 环境方能生效）。
+#!openUrl = https://apps.apple.com/app/id907002334
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DouBan.png
+#!system = iOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Rule]
+# 定向屏蔽豆瓣目标域名 QUIC（UDP 443），防止 HTTP/3 绕过 MitM，绝不使用全局 QUIC 拦截
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, api.douban.com), (DOMAIN, frodo.douban.com), (DOMAIN, m.douban.com)))), REJECT
+
+[Rewrite]
+# 开屏广告
+request if ${url} ~= /^https:\/\/api\.douban\.com\/v\d\/app_ads\/splash/i then reject_dict(200)
+
+# 信息流广告
+request if ${url} ~= /^https:\/\/frodo\.douban\.com\/api\/v\d\/erebor\/feed_ad/i then reject_dict(200)
+
+# 电影板块广告
+request if ${url} ~= /^https:\/\/m\.douban\.com\/rexxar\/api\/v\d\/market\/products\//i then reject_dict(200)
+request if ${url} ~= /^https:\/\/frodo\.douban\.com\/api\/v\d\/movie\/ad/i then reject_dict(200)
+
+# 首页横幅
+request if ${url} ~= /^https:\/\/frodo\.douban\.com\/api\/v\d\/home_banner/i then reject_dict(200)
+
+# 搜索填充词
+request if ${url} ~= /^https:\/\/frodo\.douban\.com\/api\/v\d\/search\/found_words/i then reject_dict(200)
+
+[MitM]
+hostname = api.douban.com, frodo.douban.com, m.douban.com

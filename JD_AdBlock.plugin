@@ -1,0 +1,25 @@
+#!name = 京东去广告V1
+#!desc = 自研纯净去广告版：阻断京东诊断域名与 api.m.jd.com QUIC 防止绕过 MitM；拦截搜索框热词/拉取服务/统一推荐并禁用 HTTPDNS 预解析；Loon 3.5+ 引擎层前置 ${response.status} == 200 过滤并安全净化开屏、首页、新品、物流、订单与个人页推广内容（仅 MitM api.m.jd.com，绝不触碰京东比价 in.m.jd.com）
+#!openUrl = https://apps.apple.com/app/id414245413
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Rule]
+AND, ((PROTOCOL, QUIC), (DOMAIN, api.m.jd.com)), REJECT
+URL-REGEX, "^http:\/\/\w{32}\.jddebug\.com\/diagnose\?", REJECT
+
+[Rewrite]
+request if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(searchBoxWord|stationPullService|uniformRecommend[06])/i then reject_dict(200)
+
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=basicConfig/i then response.json.replace(["data.JDMessage.socketmonitor.isSocketEstablishedAhead", "data.JDMessage.socketmonitor.isSocketReport", "data.JDHttpToolKit.httpdns.httpdns"], [0, 0, 0])
+
+[Script]
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/jd_adblock.js?v=1") with requires_body=true, timeout=10, tag="移除京东广告"
+
+[MitM]
+hostname = api.m.jd.com

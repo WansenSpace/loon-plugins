@@ -1,0 +1,43 @@
+#!name = 淘宝去广告V1
+#!desc = 自研纯净版淘宝去广告（替代含跨 App 误杀及外部脚本依赖的第三方原版插件）：彻底剔除跨 App 拦截闲鱼欢迎页的冲突规则，与「闲鱼去广告」100% 共存；精准阻断目标域 QUIC 防止绕过 MitM 并拦截阿里/优酷广告域及飞猪/淘票票/一淘/开屏广告接口；Loon 3.5+ Script V2 引擎层前置 status==200 过滤并配合自研容错脚本净化开屏视频、开屏图片及 Poplayer 活动弹窗
+#!openUrl = https://apps.apple.com/app/id387682726
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Taobao.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Rule]
+# === 1. 仅精准阻断淘宝 MitM 目标域名 QUIC，确保强制回落 HTTPS 且不误伤其他 App ===
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, acs.m.taobao.com), (DOMAIN, heic.alicdn.com), (DOMAIN, guide-acs.m.taobao.com), (DOMAIN, poplayer.template.alibaba.com)))), REJECT
+
+# === 2. 阿里 / 优酷广告与统计域名 0ms 拦截 ===
+DOMAIN, adashx.m.taobao.com, REJECT
+DOMAIN, ossgw.alicdn.com, REJECT
+DOMAIN, ems.youku.com, REJECT
+DOMAIN, hudong.alicdn.com, REJECT
+DOMAIN, h-adashx.ut.taobao.com, REJECT
+DOMAIN, ut.taobao.com, REJECT
+
+[Rewrite]
+# === 纯淘宝系 / 飞猪 / 淘票票 / 一淘开屏与广告接口（已移除跨 App 误伤闲鱼欢迎页的冲突规则） ===
+request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.(allresource|predict)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba\.advertisementservice\.getadv/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alimama\.etao\.config\.query\/.+?etao_advertise/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alimusic\.common\.mobileservice\.startinit/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.etao\.noah\.query\/.+tao_splash/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopadvertiseapi\.queryadvertise/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.o2o\.ad\.gateway\.get/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.activity\.querytmsresources/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/(?:gw|heic)\.alicdn\.com\/imgextra\/i\d\/\d*\/?[\w!]+-\d-(?:octopus|tps)-(?:1080|1125)-\d{4}\.(?:jpg|png)_(?:1\d{3}|9\d{2})x(?:\d|1\d{3}|9\d{2})q[59]0/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(volvo\.secondfloor\.getconfig|wireless\.home\.newface\.awesome\.get)/i then reject_dict(200)
+
+[Script]
+# === Loon 3.5+ Script V2：引擎层前置 status==200 过滤，净化开屏视频/图片及 Poplayer 活动 ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(cloudvideo\.video\.query|wireless\.home\.splash\.awesome\.get)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/taobao_adblock.js?v=1") with requires_body=true, timeout=10, tag="移除淘宝开屏广告"
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/poplayer\.template\.alibaba\.com\/\w+\.json/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/taobao_adblock.js?v=1") with requires_body=true, timeout=10, tag="移除淘宝开屏活动"
+
+[MitM]
+hostname = acs.m.taobao.com, heic.alicdn.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com

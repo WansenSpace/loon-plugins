@@ -1,0 +1,40 @@
+#!name = 百度网盘去广告V1
+#!desc = 自研纯净版（0 JS 纯规则与 Loon 3.5+ Rewrite）：精准阻断 pan.baidu.com 的 QUIC 防止绕过 MitM；拦截应用配置、签到任务、活动弹窗、广告配置、插件下发及热搜推荐接口；使用 response.json.jq 在响应状态码 200 时净化工具栏推荐项（移除小说、短剧、打印、求职推广入口）
+#!openUrl = https://apps.apple.com/app/id547166701
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/BaiduNetDisk.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Rule]
+# === 精准屏蔽百度网盘主域名 QUIC，强制回落标准 HTTPS 防止绕过 MitM ===
+AND, ((PROTOCOL, QUIC), (DOMAIN, pan.baidu.com)), REJECT
+
+[Rewrite]
+# === 1. 应用配置 ===
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getconfig\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then reject_dict(200)
+
+# === 2. 签到任务配置 ===
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist\?/i then reject_dict(200)
+
+# === 3. 弹窗配置、信息流广告 ===
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/act\/api\/activityentry\?/i then reject_dict(200)
+
+# === 4. 广告配置 ===
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/rest\/\d\.\d\/pcs\/adv\?/i then reject_dict(200)
+
+# === 5. 插件配置 ===
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/plugin\/get\?/i then reject_dict(200)
+
+# === 6. 搜索 - 热搜、智能推荐 ===
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/recommend\/query\/list\?/i then reject_dict(200)
+
+# === 7. 工具栏净化（前置 200 状态码过滤，避免非 200 响应触发 jq 解析） ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/pan\.baidu\.com\/feed\/kingkongdistrict\?/i then response.json.jq(".data.data |= map(select(.type != \"novel\" and .type != \"shortplay\" and .type != \"print\" and .type != \"job_hunt\"))")
+
+[MitM]
+hostname = pan.baidu.com
