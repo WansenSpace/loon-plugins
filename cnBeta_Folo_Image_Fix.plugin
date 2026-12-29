@@ -1,5 +1,5 @@
-#!name = cnBeta 图片修复V6
-#!desc = 全面解决 Folo 订阅 cnBeta 图床加载慢、裂图、403 与死头像刷屏：内置 PNG 巨图转 WebP 一键开关（瘦身 90%+ 根治 15s 超时雪崩）；补齐 TechPowerUp Sec-Fetch 头绕过 Kestrel 403；解绑网页 MitM 并放行 api/icons/assets.folo.is 高速 QUIC；全系图床/Folo/GitHub头像统一走插件可调 PROXY 策略；img.folo.is 403/429/5xx 自动兜底救活、404 死链 7 天缓存防刷屏
+#!name = cnBeta 图片修复V7
+#!desc = 彻底脱离 Loon MitM 上游单连接瓶颈的边缘网关架构：Loon 仅对 cnBeta/TechPowerUp/Folo 图床做本地 0ms 302 转发，全部图片字节交给不开 MitM 的边缘网关（默认 img.wansen.cc.cd）由 iOS 原生并发 HTTP/3+H2 秒开；内置大图智能转 WebP 开关（≤400KB 普通图原画秒出、PNG 及 >400KB 大图瘦身 80%~96% 失败自动回原图）；403/429/5xx 三级救活，404 死头像转 68B 透明图 7 天缓存彻底闭嘴；未填私钥时自动降级公共通道
 #!author = WansenSpace
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e2/71/4a/e2714ad7-e11d-0525-e599-e310befca80d/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
 #!system = iOS
@@ -8,13 +8,16 @@
 #!date = 2026-12-29
 
 [Argument]
-compressPng = switch, true, tag = PNG巨图转WebP, desc = 开启后将 cnBeta 文章内 .png 巨图经 images.weserv.nl 自动转为高清 WebP（w=1400, q=85，体积缩小 90%+），彻底避免 4~7MB 巨图堵死连接；如需查看无损原图可一键关闭
+optimizeImg = switch, true, tag = 大图智能转WebP, desc = 开启后 PNG 巨图及 >400KB 大图自动转高清 WebP（体积缩小 80%~96%），≤400KB 普通图原画秒出；关闭则全图边缘原画直出
+gatewayUrl = input, "https://img.wansen.cc.cd", tag = 边缘图片网关, desc = 私有 Cloudflare Worker 边缘图片网关地址（不开 MitM，iOS 原生满血并发；留空自动降级公共加速）
+gatewayKey = input, "", tag = 网关密钥, desc = 私有图片网关访问密钥（仅存于本机 Loon 配置，绝不公开上传；留空自动降级公共加速）
 
 [Rule]
-# === 仅对实际开启 MitM 的图片域名精准屏蔽 QUIC，保留 api/icons/assets.folo.is 与网页高速 HTTP/3 ===
+# === 仅对本地 0ms 转发的 MitM 图片入口屏蔽 QUIC；边缘网关 img.wansen.cc.cd 与 api/icons/assets.folo.is 保留原生高速协议 ===
 AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, cnbetacdn.com), (DOMAIN-SUFFIX, techpowerup.com), (DOMAIN, img.folo.is), (DOMAIN, img-proxy.folo.is), (DOMAIN, webp.folo.is), (DOMAIN, img.follow.is), (DOMAIN, webp.follow.is)))), REJECT
 
-# === cnBeta 全系、TechPowerUp、Folo 全域、GitHub 头像与图片加速代理统一走插件策略（建议在插件页选择香港/日本低延迟策略组） ===
+# === 边缘网关、cnBeta 全系、TechPowerUp、Folo 全域、GitHub 头像与兜底代理统一走插件可调策略（推荐香港/日本 IEPL 节点） ===
+DOMAIN, img.wansen.cc.cd, PROXY
 DOMAIN-SUFFIX, cnbetacdn.com, PROXY
 DOMAIN-SUFFIX, cnbeta.com.tw, PROXY
 DOMAIN-SUFFIX, cnbeta.com, PROXY
@@ -26,12 +29,10 @@ DOMAIN, external-content.duckduckgo.com, PROXY
 DOMAIN, avatars.githubusercontent.com, PROXY
 
 [Rewrite]
-# === 原生 Rewrite 修复 cnBeta 图床防盗链（零 JS 开销） ===
+# === 仅当未配置私钥且关闭压缩时兜底生效；启用私有边缘网关时请求已在 0ms 本地 302 脱离 MitM，零上游开销 ===
 ^https?:\/\/(?:[^\/]+\.)?cnbetacdn\.com\/ header-del Origin
 ^https?:\/\/(?:[^\/]+\.)?cnbetacdn\.com\/ header-del Referer
 ^https?:\/\/(?:[^\/]+\.)?cnbetacdn\.com\/ header-add Referer https://www.cnbeta.com.tw/
-
-# === 原生 Rewrite 修复 TechPowerUp 外链图 403（移除 Origin/Referer 并补齐 Sec-Fetch 头绕过 Kestrel WAF） ===
 ^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?|$)) header-del Origin
 ^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?|$)) header-del Referer
 ^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?|$)) header-del Sec-Fetch-Dest
@@ -42,14 +43,18 @@ DOMAIN, avatars.githubusercontent.com, PROXY
 ^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?|$)) header-add Sec-Fetch-Site same-origin
 
 [Script]
-# === 阶段 A1：cnBeta 文章内 .png 巨图转高清 WebP 加速（由上方 compressPng 开关一键控制，不碰 logo/topics 小图标与 gif/jpg/webp） ===
-http-request ^https?:\/\/(?:[^\/]+\.)?cnbetacdn\.com\/article\/.+\.png(?:\?.*)?$ script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=6b, enable={compressPng}, timeout=5, tag=cnBeta_PNG转WebP加速
+# === 阶段 A1：cnBeta 全格式图片 0ms 本地 302 交由不开 MitM 的边缘网关（彻底根治 21s 断流与 8.5s H2 串行排队） ===
+http-request ^https?:\/\/(?:[^\/]+\.)?cnbetacdn\.com\/(?:article\/|thumb\/|topics\/|.+?\.(?:jpe?g|png|webp|gif|avif|bmp|ico)(?:\?.*)?$) script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=7a, argument=[{gatewayUrl},{gatewayKey},{optimizeImg}], timeout=5, tag=cnBeta边缘网关秒开
 
-# === 阶段 A2：仅匹配目标主机为 cnbetacdn/cnbeta/techpowerup 的 Folo 代理请求转直链（兼容大小写 %2f 与 follow.is） ===
-http-request ^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*url=[^&]*?(?:%252[Ff]|%2[Ff]|\/){2}[^&/%]*?(?:cnbetacdn|cnbeta|techpowerup)\. script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=6b, timeout=5, tag=Folo代理转直链
+# === 阶段 A2：TechPowerUp 外链图片 0ms 本地 302 交由边缘网关（彻底根治 15s+15s 死连接双重锁死） ===
+http-request ^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$) script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=7a, argument=[{gatewayUrl},{gatewayKey},{optimizeImg}], timeout=5, tag=TechPowerUp边缘网关秒开
 
-# === 阶段 B：img/img-proxy/webp.(folo|follow).is 响应优化（403/429/5xx 自动 DDG 救活，404 死头像 7 天缓存防刷屏，200 零干预） ===
-http-response ^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*[?&]url= script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=6b, requires-body=false, timeout=5, tag=Folo代理403兜底救活
+# === 阶段 A3：Folo 代理请求（目标为 cnBeta/TechPowerUp）单跳直转边缘网关（消除二次 MitM 回跳） ===
+http-request ^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*url=[^&]*?(?:%252[Ff]|%2[Ff]|\/){2}[^&/%]*?(?:cnbetacdn|cnbeta|techpowerup)\. script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=7a, argument=[{gatewayUrl},{gatewayKey},{optimizeImg}], timeout=5, tag=Folo代理直转边缘网关
+
+# === 阶段 B：img/img-proxy/webp.(folo|follow).is 响应兜底（403/429/5xx 交边缘网关三级救活，404 死头像转 68B 透明图 7 天缓存彻底闭嘴） ===
+http-response ^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*[?&]url= script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=7a, requires-body=false, argument=[{gatewayUrl},{gatewayKey},{optimizeImg}], timeout=5, tag=Folo代理响应救活与404消音
 
 [MitM]
+# 绝不把 img.wansen.cc.cd 或 images.weserv.nl 放进 MitM，确保全部图片流量走 iOS 原生并发通道
 hostname = *.cnbetacdn.com, www.techpowerup.com, techpowerup.com, img.folo.is, img-proxy.folo.is, webp.folo.is, img.follow.is, webp.follow.is
