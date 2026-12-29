@@ -1,5 +1,5 @@
-#!name = Apple PassKey
-#!desc = 解决 iOS 开启美国等高延迟代理后，使用苹果通行密钥（Passkey）扫描电脑卡顿、长时间显示“正在连接”或超时失败的问题；同时绕过 Apple IPv4/IPv6 TUN 虚拟网卡与 Fake-IP，实现 2 秒无感直连，不影响其他代理流量
+#!name = Apple PassKey V2
+#!desc = 解决 iOS 开启美国等高延迟代理后，使用苹果通行密钥（Passkey）扫描电脑卡顿、长时间显示“正在连接”或超时失败的问题；双栈绕过 Apple caBLE/APNs IPv4+IPv6 TUN 虚拟网卡与 Fake-IP，不影响其他代理流量
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/icons/Apple_Passkey.png
 #!system = iOS
@@ -8,11 +8,11 @@
 #!date = 2026-12-29
 
 [General]
-# === 绕过 TUN 虚拟网卡（苹果 Passkey / APNs 专属 IPv4 + 亚太 IPv6 网段），解决双栈 IPv6 下绕不过 TUN 的拖慢 ===
-bypass-tun = 17.252.0.0/16, 2403:300:a42::/48
-# === 跳过 HTTP 代理与 Fake-IP，避免虚假 IP 导致 caBLE / AASA / APNs 握手延迟 ===
+# === 绕过 TUN 虚拟网卡（Apple caBLE IPv4 + APNs 亚太 IPv4 + 亚太 IPv6 网段），彻底免进 TUN 拖慢 ===
+bypass-tun = 17.252.0.0/16, 17.57.144.0/22, 2403:300:a42::/48
+# === 跳过 HTTP 代理与 Fake-IP，统一使用 Loon 标准通配符 *. 避免握手延迟 ===
 skip-proxy = cable.auth.com, *.push.apple.com, app-site-association.cdn-apple.com, app-site-association.networking.apple
-real-ip = cable.auth.com, +.push.apple.com, app-site-association.cdn-apple.com, app-site-association.networking.apple
+real-ip = cable.auth.com, *.push.apple.com, app-site-association.cdn-apple.com, app-site-association.networking.apple
 
 [Rule]
 # === 1. 跨设备通行密钥中继隧道（caBLE / Hybrid） ===
