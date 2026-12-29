@@ -9,7 +9,7 @@
 
 [Rule]
 # === 0. 精准阻断 Rex 海外代理域名的 HTTP/3 QUIC（0ms 回落 TCP，绝不误伤国内直连与抖音/微信/App Store QUIC） ===
-AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, feimu.tv), (DOMAIN, emby.fool.im), (DOMAIN, ani.cappuccino.moe), (DOMAIN-SUFFIX, rexnow.app), (DOMAIN, rex.fwd.ccwu.cc), (DOMAIN, rex.778477.xyz), (DOMAIN, image.tmdb.org), (DOMAIN-SUFFIX, themoviedb.org), (DOMAIN-SUFFIX, tmdb.org), (DOMAIN-SUFFIX, trakt.tv), (DOMAIN-SUFFIX, introdb.app), (DOMAIN-SUFFIX, theintrodb.org), (DOMAIN-SUFFIX, missav.fans), (DOMAIN-SUFFIX, missav.mrst.one)))), REJECT
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, feimu.tv), (DOMAIN, emby.fool.im), (DOMAIN, ani.cappuccino.moe), (DOMAIN-SUFFIX, rexnow.app), (DOMAIN, rex.fwd.ccwu.cc), (DOMAIN, rex.778477.xyz), (DOMAIN, image.tmdb.org), (DOMAIN-SUFFIX, themoviedb.org), (DOMAIN-SUFFIX, tmdb.org), (DOMAIN-SUFFIX, trakt.tv), (DOMAIN-SUFFIX, introdb.app), (DOMAIN-SUFFIX, theintrodb.org), (DOMAIN-SUFFIX, theotherdb.org), (DOMAIN-SUFFIX, missav.fans), (DOMAIN-SUFFIX, missav.mrst.one)))), REJECT
 
 # === 1. 国内极速直连与海外代理屏蔽服（0ms 显式锁定 DIRECT，严禁走海外节点） ===
 DOMAIN-SUFFIX, rexnow.tv, DIRECT
@@ -34,5 +34,6 @@ DOMAIN-SUFFIX, tmdb.org, 新加坡自动策略
 DOMAIN-SUFFIX, trakt.tv, 新加坡自动策略
 DOMAIN-SUFFIX, introdb.app, 新加坡自动策略
 DOMAIN-SUFFIX, theintrodb.org, 新加坡自动策略
+DOMAIN-SUFFIX, theotherdb.org, 新加坡自动策略
 DOMAIN-SUFFIX, missav.fans, 新加坡自动策略
 DOMAIN-SUFFIX, missav.mrst.one, 新加坡自动策略
