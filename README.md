@@ -21,8 +21,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Apple_Passkey.plugin
   ```
 
-### 3. 航旅纵横去广告V8（`Umetrip_AdBlock.plugin`）
-- **功能**：精准拦截 `umetrip.com` QUIC 与 `DNSBackupIP`，ProtoBuf 字节级净化开屏/弹窗/首页推广/动态底部榜单/隐藏底部「经验」Tab/精简「我的」页，9 个干净 MitM。
+### 3. 航旅纵横去广告V9（`Umetrip_AdBlock.plugin`）
+- **功能**：精准拦截 `umetrip.com` QUIC 与 `DNSBackupIP`，Loon 3.5+ Script V2 引擎层按状态码 200 及 19 个目标 `rpid` 请求头前置过滤（砍掉 ~80%~90% 无关响应体缓冲与 JS 唤醒），ProtoBuf 字节级净化开屏/弹窗/首页推广/动态底部榜单/隐藏底部「经验」Tab/精简「我的」页，9 个干净 MitM。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Umetrip_AdBlock.plugin
