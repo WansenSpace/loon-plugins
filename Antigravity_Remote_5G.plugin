@@ -13,17 +13,24 @@ PROTOCOL, QUIC, REJECT
 
 # === 1. Antigravity 专属精准域名 + 边缘谷歌配套域名（不泛匹配 googleapis.com，零干扰 YouTube 等原有分流） ===
 DOMAIN-SUFFIX, antigravity.google, PROXY
+DOMAIN, accounts.google.com, PROXY
 DOMAIN, jetski-webchannel.googleapis.com, PROXY
 DOMAIN, daily-cloudcode-pa.googleapis.com, PROXY
 DOMAIN, cloudcode-pa.googleapis.com, PROXY
 DOMAIN, businessaicode.googleapis.com, PROXY
 DOMAIN, aicode.googleapis.com, PROXY
 DOMAIN, appsgenaiserver-pa.googleapis.com, PROXY
+DOMAIN, robinfrontend-pa.googleapis.com, PROXY
+DOMAIN, signaler-pa.googleapis.com, PROXY
 DOMAIN, oauth2.googleapis.com, PROXY
 DOMAIN, oauthaccountmanager.googleapis.com, PROXY
 DOMAIN, notifications-pa.googleapis.com, PROXY
 DOMAIN, people-pa.googleapis.com, PROXY
+DOMAIN, peoplestack-pa.googleapis.com, PROXY
 DOMAIN, reach-pa.googleapis.com, PROXY
+DOMAIN, feedback-pa.googleapis.com, PROXY
+DOMAIN, push.clients6.google.com, PROXY
+DOMAIN, encrypted-tbn0.gstatic.com, PROXY
 DOMAIN, play.googleapis.com, PROXY
 DOMAIN, www.googleapis.com, PROXY
 DOMAIN, sts.googleapis.com, PROXY
