@@ -15,6 +15,22 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Antigravity_Remote_5G.plugin
   ```
 
+### 抖音汽水音乐去广告
+
+- **功能**：专属零报错纯规则版——彻底避开新版汽水音乐 `api5-lq.qishui.com` SSL Pinning 证书固定（清零 100% MitM 失败报错），不碰 `*.douyin.com` 与抖音正常影音/搜索/图文域名，在规则层 0ms 拦截汽水音乐广告接口、穿山甲广告联盟与字节系遥测埋点，与 `Douyin.list` 100% 共存。
+- **插件订阅链接（Raw）**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/QishuiMusic_AdBlock.plugin
+  ```
+
+### 微信小程序去广告（专属轻量版）
+
+- **功能**：替代原 93 域名第三方大杂烩插件，大幅释放 Loon 内存；第 1 层通过零 MitM 纯规则拦截微信小程序通用腾讯广点通/优量汇/视频广告与遥测，第 2 层根据 Loon 实际使用监控记录持续增量补充个人真正常用的高频小程序精准净化规则。
+- **插件订阅链接（Raw）**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/WeChatMiniProgram_AdBlock.plugin
+  ```
+
 ### 航旅纵横去广告V7（Protobuf 精准净化版）
 
 - **功能**：

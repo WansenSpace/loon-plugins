@@ -5,7 +5,7 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.0
-#!date = 2026-11-27
+#!date = 2026-12-29
 
 [Rule]
 # === 1. 屏蔽 QUIC 与腾讯 HTTPDNS，防止绕过域名规则和 MitM ===
@@ -116,16 +116,9 @@ DOMAIN, newsentry.qidian.com, REJECT
 # === V会员页不拦截（V5 起恢复正常），仅保留导航栏促销提示拦截 ===
 ^https?:\/\/(iphone\.)?ac\.qq\.com\/.*\/VClub\/navigationBarTip reject-200
 
-# === 通用广告与推广接口 ===
+# === 通用广告与推广接口（广点通/穿山甲/字节广告已在 [Rule] 层 0ms 拦截，移除无效及会触发 SSL Pinning 失败的字节 MitM） ===
 ^https?:\/\/.*\.ac\.qq\.com\/.*(splash|getSplash|bootScreen|adRealTime|promotion\/|getAd|advert) reject-200
 ^https?:\/\/img0\.qidian\.com\/upload\/gamesy\/.* reject-img
-^https?:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/pangle\/.* reject-dict
-^https?:\/\/lf-cdn-tos\.bytescm\.com\/obj\/static\/ad\/.* reject-dict
-^https?:\/\/tnc\d+-[a-z0-9]+\.zijieapi\.com\/get_domains\/.* reject-dict
-^https?:\/\/vod-license-m\.volccdn\.com\/vod-license\/.*webcast.* reject
-^https?:\/\/.*\.gdt\.qq\.com\/.* reject-dict
-^https?:\/\/.*\.pangolin-sdk-toutiao[0-9a-z-]*\.com\/.* reject-dict
-^https?:\/\/.*\.pglstatp-toutiao\.com\/.* reject-dict
 
 [MitM]
-hostname = ac.qq.com, iphone.ac.qq.com, m.ac.qq.com, *.ac.qq.com, *.gdt.qq.com, *.pangolin-sdk-toutiao.com, *.pangolin-sdk-toutiao1.com, *.pangolin-sdk-toutiao-b.com, *.pglstatp-toutiao.com, webcast-open.douyin.com, img0.qidian.com, lf-cdn-tos.bytescm.com, tnc3-alisc1.zijieapi.com, vod-license-m.volccdn.com
+hostname = ac.qq.com, iphone.ac.qq.com, m.ac.qq.com, *.ac.qq.com, img0.qidian.com

@@ -1,0 +1,30 @@
+#!name = 微信小程序去广告
+#!desc = 专属轻量自研版（替代原 93 域名第三方大杂烩）：第 1 层通过零 MitM 纯规则拦截微信小程序通用广点通/优量汇/视频广告与埋点，零误伤微信支付、视频号与小程序加载；第 2 层根据 Loon 实测监控记录持续增量收录个人高频小程序精准净化规则
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/WeixinMiniPrograms.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.2.1
+#!date = 2026-12-29
+
+[Rule]
+# === 1. 微信小程序通用广点通 / 优量汇 / 广告与遥测底座（纯规则 0ms 拦截，零 MitM 内存开销，不影响微信支付与正常小程序） ===
+DOMAIN, wxsnsdy.wxs.qq.com, REJECT
+DOMAIN, wxsnsdythumb.wxs.qq.com, REJECT
+DOMAIN, adsmind.gdtimg.com, REJECT
+DOMAIN, adsmind.ugdtimg.com, REJECT
+DOMAIN, pgdt.gtimg.cn, REJECT
+DOMAIN, pgdt.ugdtimg.com, REJECT
+DOMAIN-SUFFIX, gdt.qq.com, REJECT
+DOMAIN, tangram.e.qq.com, REJECT
+DOMAIN, sdk.e.qq.com, REJECT
+DOMAIN, sdkreport.e.qq.com, REJECT
+DOMAIN, us.l.qq.com, REJECT
+DOMAIN, l.qq.com, REJECT
+DOMAIN, oth.eve.mdt.qq.com, REJECT
+DOMAIN, oth.str.mdt.qq.com, REJECT
+DOMAIN, h.trace.qq.com, REJECT
+DOMAIN, badjs.weixinbridge.com, REJECT
+
+# === 2. 专属高频小程序精准净化（随 Loon 监控账本「微信小程序使用监控.md」实测结果增量补录） ===
