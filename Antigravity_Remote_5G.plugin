@@ -27,10 +27,15 @@ DOMAIN, oauthaccountmanager.googleapis.com, PROXY
 DOMAIN, notifications-pa.googleapis.com, PROXY
 DOMAIN, people-pa.googleapis.com, PROXY
 DOMAIN, peoplestack-pa.googleapis.com, PROXY
+DOMAIN, growth-pa.googleapis.com, PROXY
+DOMAIN, accountcapabilities-pa.googleapis.com, PROXY
 DOMAIN, reach-pa.googleapis.com, PROXY
 DOMAIN, feedback-pa.googleapis.com, PROXY
 DOMAIN, push.clients6.google.com, PROXY
 DOMAIN, encrypted-tbn0.gstatic.com, PROXY
+DOMAIN, encrypted-tbn1.gstatic.com, PROXY
+DOMAIN, encrypted-tbn2.gstatic.com, PROXY
+DOMAIN, encrypted-tbn3.gstatic.com, PROXY
 DOMAIN, play.googleapis.com, PROXY
 DOMAIN, www.googleapis.com, PROXY
 DOMAIN, sts.googleapis.com, PROXY
