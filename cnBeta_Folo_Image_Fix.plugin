@@ -1,20 +1,21 @@
-#!name = cnBeta 图片修复V3
-#!desc = 解决 Folo 订阅 cnBeta 新闻图片不显示或加载慢的问题：强制 cnBeta 图床走 PROXY 覆盖国内直连限速，修复 TechPowerUp 外链图 403，精准 301 转直链并屏蔽 QUIC 防止绕过 MitM
+#!name = cnBeta 图片修复V4
+#!desc = 解决 Folo 订阅 cnBeta 新闻图片不显示或加载慢的问题：强制 cnBeta 图床与 TechPowerUp 外链图走 PROXY，原生 Rewrite 修复防盗链与 403，精准 301 转直链并仅屏蔽相关域名 QUIC 防止绕过 MitM
 #!author = WansenSpace
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e2/71/4a/e2714ad7-e11d-0525-e599-e310befca80d/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.1
-#!date = 2026-12-12
+#!date = 2026-12-29
 
 [Rule]
-# === 屏蔽 QUIC，防止 Folo 图片代理走 HTTP/3 绕过 MitM 导致超时回退 ===
-PROTOCOL, QUIC, REJECT
+# === 仅精准屏蔽 cnBeta / TechPowerUp / Folo 域名的 QUIC，防止绕过 MitM 且不误伤其他 App ===
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, cnbetacdn.com), (DOMAIN-SUFFIX, cnbeta.com.tw), (DOMAIN-SUFFIX, cnbeta.com), (DOMAIN-SUFFIX, techpowerup.com), (DOMAIN-SUFFIX, folo.is)))), REJECT
 
-# === 强制 cnBeta 全系图床走代理（覆盖主配置/国内规则集的 cnbetacdn.com,DIRECT，避免直连香港 101.32.31.2 限速） ===
+# === 强制 cnBeta 全系图床及 TechPowerUp 外链图走代理（覆盖国内规则集限速并防止 Final 分离失配） ===
 DOMAIN-SUFFIX, cnbetacdn.com, PROXY
 DOMAIN-SUFFIX, cnbeta.com.tw, PROXY
 DOMAIN-SUFFIX, cnbeta.com, PROXY
+DOMAIN-SUFFIX, techpowerup.com, PROXY
 
 [Rewrite]
 # === 原生 Rewrite 修复 cnBeta 全系图床防盗链（零 JS 开销） ===

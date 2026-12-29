@@ -1,4 +1,4 @@
-#!name = 航旅纵横去广告V7
+#!name = 航旅纵横去广告V8
 #!desc = 阻断 QUIC 与航旅纵横自研 HTTPDNS (UmeDNS) 防止绕过 MitM；拦截开屏聚合竞价 (fantasy.umetrip.com)、广告素材图及埋点上报；字节级精准净化 Protobuf 响应，移除开屏广告、全站运营弹窗、行程页会员条幅、首页右上角积分入口/机上商城/活动推广卡片及底部营销瀑布流、动态页底部榜单（热门/风景/盘旋/延误/准点榜）；直接隐藏底部导航栏「经验」Tab 并清空社区接口；深度精简「我的」页面（移除腰部 Banner、会员卡、航旅会、礼金中心、票券权益与底部运营位）
 #!openUrl = https://apps.apple.com/app/id566847338
 #!author = WansenSpace
@@ -10,8 +10,8 @@
 #!date = 2026-12-29
 
 [Rule]
-# === 1. 屏蔽 QUIC 与航旅纵横 DNSBackupIP，防止绕过 MitM ===
-PROTOCOL, QUIC, REJECT
+# === 1. 仅精准屏蔽航旅纵横域名 QUIC 与 DNSBackupIP，防止绕过 MitM 且不误伤其他 App ===
+AND, ((PROTOCOL, QUIC), (DOMAIN-SUFFIX, umetrip.com)), REJECT
 IP-CIDR, 180.184.58.223/32, REJECT, no-resolve
 
 # === 2. 航旅纵横自有广告竞价与统计埋点上报 ===

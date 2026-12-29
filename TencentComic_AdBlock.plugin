@@ -1,4 +1,4 @@
-#!name = 腾讯动漫去广告V5
+#!name = 腾讯动漫去广告V6
 #!desc = 极限净化：拦截开屏/弹窗/气泡/签到领奖、我的页面福利中心/游戏中心/八宫格、书架推荐/红点、AI/限免卡/成长任务、搜索热词及主流聚合广告 SDK
 #!author = WansenSpace
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/63/5f/7f/635f7fbf-22c8-feb9-c8db-acda372d6ca3/AppIcon-0-1x_U007emarketing-0-8-0-0-sRGB-85-220-0.png/512x512bb.jpg
@@ -8,8 +8,8 @@
 #!date = 2026-12-29
 
 [Rule]
-# === 1. 屏蔽 QUIC 与腾讯 HTTPDNS，防止绕过域名规则和 MitM ===
-PROTOCOL, QUIC, REJECT
+# === 1. 仅精准屏蔽腾讯动漫域名 QUIC 与腾讯 HTTPDNS，防止绕过 MitM 且不误伤其他 App ===
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, ac.qq.com), (DOMAIN, img0.qidian.com)))), REJECT
 IP-CIDR, 119.29.29.98/32, REJECT, no-resolve
 
 # === 2. 腾讯动漫广告子域 ===
@@ -121,4 +121,4 @@ DOMAIN, newsentry.qidian.com, REJECT
 ^https?:\/\/img0\.qidian\.com\/upload\/gamesy\/.* reject-img
 
 [MitM]
-hostname = ac.qq.com, iphone.ac.qq.com, m.ac.qq.com, *.ac.qq.com, img0.qidian.com
+hostname = ac.qq.com, *.ac.qq.com, img0.qidian.com

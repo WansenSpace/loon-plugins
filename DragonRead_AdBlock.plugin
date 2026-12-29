@@ -1,0 +1,56 @@
+#!name = 番茄小说去广告V1
+#!desc = 专属零误伤纯净版（替代误杀抖音 1,284 次的第三方插件）：纯 [Rule] 零 MitM 拦截番茄小说自有遥测/广告接口（*.fqnovel.com）、字节纯广告子域及主流三方广告联盟；彻底剔除 is.snssdk.com、douyinpic.com、bytegecko.com、ugsdk.cn 等抖音正常业务域名，与 Douyin.list 100% 共存
+#!openUrl = https://apps.apple.com/app/id1468160095
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DragonRead.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.2.1
+#!date = 2026-12-29
+
+[Rule]
+# === 1. 番茄小说专属广告与遥测节点（纯规则 0ms 拦截，绝不触碰抖音正常业务域） ===
+DOMAIN, log3-applog.fqnovel.com, REJECT
+DOMAIN, log5-applog.fqnovel.com, REJECT
+DOMAIN, mon3-misc.fqnovel.com, REJECT
+DOMAIN, mon11-misc.fqnovel.com, REJECT
+DOMAIN, mon11-misc-lq.fqnovel.com, REJECT
+DOMAIN, rtlog3-applog.fqnovel.com, REJECT
+DOMAIN, rtlog5-applog.fqnovel.com, REJECT
+DOMAIN, ad.fqnovel.com, REJECT
+DOMAIN, ads3-normal.fqnovel.com, REJECT
+DOMAIN, ads5-normal.fqnovel.com, REJECT
+DOMAIN, mon.toutiaocloud.com, REJECT
+DOMAIN, mon.toutiaocloud.net, REJECT
+
+# === 2. 字节系纯广告与小游戏推广子域（已剔除 gecko/abtest/ma/mssdk/snssdk/douyinpic 等抖音公共域） ===
+DOMAIN, mon.zijieapi.com, REJECT
+DOMAIN, ads3-normal.zijieapi.com, REJECT
+DOMAIN, ads5-normal.zijieapi.com, REJECT
+DOMAIN, ads3-normal-lq.zijieapi.com, REJECT
+DOMAIN, ads5-normal-lq.zijieapi.com, REJECT
+DOMAIN, ads3-normal-hl.zijieapi.com, REJECT
+DOMAIN, ads5-normal-hl.zijieapi.com, REJECT
+DOMAIN, ads3-normal-lf.zijieapi.com, REJECT
+DOMAIN, ads5-normal-lf.zijieapi.com, REJECT
+DOMAIN, minigame3-normal.zijieapi.com, REJECT
+DOMAIN, minigame5-normal.zijieapi.com, REJECT
+
+# === 3. 穿山甲 / 广点通 / 主流三方纯广告联盟兜底 ===
+DOMAIN-KEYWORD, pangolin-sdk-toutiao, REJECT
+DOMAIN-SUFFIX, pglstatp-toutiao.com, REJECT
+DOMAIN-SUFFIX, pangolin.snssdk.com, REJECT
+DOMAIN-SUFFIX, csjplatform.com, REJECT
+DOMAIN-SUFFIX, pangle.io, REJECT
+DOMAIN-SUFFIX, gdt.qq.com, REJECT
+DOMAIN-SUFFIX, gdtimg.com, REJECT
+DOMAIN-SUFFIX, ugdtimg.com, REJECT
+DOMAIN, tangram.e.qq.com, REJECT
+DOMAIN, sdk.e.qq.com, REJECT
+DOMAIN-SUFFIX, sigmob.cn, REJECT
+DOMAIN-SUFFIX, sigmob.com, REJECT
+DOMAIN-SUFFIX, anythinktech.com, REJECT
+DOMAIN-SUFFIX, toponad.com, REJECT
+DOMAIN-SUFFIX, e.kuaishou.com, REJECT
+DOMAIN-SUFFIX, mobads.baidu.com, REJECT

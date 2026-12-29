@@ -1,4 +1,4 @@
-#!name = 闲鱼去广告V3
+#!name = 闲鱼去广告V4
 #!desc = 阻断阿里 AMDC 纯 IP 调度与 QUIC 防止绕过 MitM；毫秒级缓存瞬时遮蔽首页右上角签到入口、移除顶栏补贴动图、开屏广告、商品信息流与搜索广告、搜索框填充词、悬浮弹窗并禁用首页摇一摇；深度精简「我的」页面（移除闲鱼回收、中部工具栏、活动磁贴区及底部猜你喜欢）
 #!openUrl = https://apps.apple.com/app/id510909506
 #!author = WansenSpace
@@ -7,11 +7,11 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.1
-#!date = 2026-11-28
+#!date = 2026-12-29
 
 [Rule]
-# === 1. 屏蔽 QUIC 与阿里 AMDC 调度，强制闲鱼回落标准 HTTPS 以确保 MitM 生效 ===
-PROTOCOL, QUIC, REJECT
+# === 1. 仅精准屏蔽闲鱼与淘宝网关 QUIC 及阿里 AMDC 调度，强制回落标准 HTTPS 且不误伤其他 App ===
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, goofish.com), (DOMAIN, acs.m.taobao.com), (DOMAIN, guide-acs.m.taobao.com)))), REJECT
 DOMAIN, amdc.m.taobao.com, REJECT
 DOMAIN, amdc.wapa.taobao.com, REJECT
 DOMAIN, amdc.taobao.net, REJECT
