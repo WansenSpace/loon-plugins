@@ -28,15 +28,15 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Umetrip_AdBlock.plugin
   ```
 
-### 4. 腾讯动漫去广告V6（`TencentComic_AdBlock.plugin`）
-- **功能**：精准拦截 `ac.qq.com` / `img0.qidian.com` QUIC 与腾讯 HTTPDNS，纯 Rewrite + 规则净化开屏/弹窗/「我的」页推广（保留 V 会员页正常显示），精简至 3 个干净 MitM。
+### 4. 腾讯动漫去广告V7（`TencentComic_AdBlock.plugin`）
+- **功能**：升级 Loon 3.5.1 原生 Rewrite V2 并收窄 MitM（剔除宽通配符 `*.ac.qq.com`，精准收敛至 `ac/iphone/m/gtimgcdn.ac.qq.com` 与 `img0.qidian.com` 5 域零误伤漫画图床）；0 JS 纯规则 + Rewrite 净化开屏/弹窗/「我的」页推广，保留 V 会员页正常显示。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/TencentComic_AdBlock.plugin
   ```
 
-### 5. 闲鱼去广告V4（`Xianyu_AdBlock.plugin`）
-- **功能**：精准拦截闲鱼/淘宝网关 QUIC 与阿里 AMDC 调度，毫秒级本地缓存透明遮蔽首页签到图标，深度净化开屏/信息流/搜索/「我的」页及订单详情推荐流。
+### 5. 闲鱼去广告V5（`Xianyu_AdBlock.plugin`）
+- **功能**：升级 Loon 3.5.1 Script V2 与原生 Rewrite V2（全量响应脚本前置 `${response.status} == 200` 引擎层过滤，大幅减少无效响应体缓冲与 JS 唤醒）；精准拦截闲鱼/淘宝网关 QUIC 与阿里 AMDC 调度，毫秒级本地缓存透明遮蔽首页签到图标，深度净化开屏/信息流/搜索/「我的」页及订单详情推荐流。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Xianyu_AdBlock.plugin
@@ -91,8 +91,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Telegram_Redirect.plugin
   ```
 
-### 13. Google搜索重定向V1（`Google_Redirect.plugin`）
-- **功能**：0 JS 本地 307 将 `google.cn/g.cn/ditu.google.cn/maps.google.cn` 重定向至 `.com`，修复原版正则未转义点号并补齐 4 个 MitM 域与精准 QUIC 阻断，不干预 `Google.list`。
+### 13. Google搜索重定向V2（`Google_Redirect.plugin`）
+- **功能**：0 JS 本地 307 将全部 8 个 Google 中国域名（`google.cn / www.google.cn / g.cn / www.g.cn / ditu.google.cn / maps.google.cn / translate.google.cn / scholar.google.cn`）重定向至对应国际 `.com` 域名并完整保留原路径与查询参数；补齐全部 8 域 MitM 与精准 QUIC 阻断，不干预 `google.com` 分流。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Google_Redirect.plugin

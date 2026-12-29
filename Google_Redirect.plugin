@@ -1,5 +1,5 @@
-#!name = Google搜索重定向V1
-#!desc = 将 Google 中国域名（google.cn / g.cn / ditu.google.cn / maps.google.cn）本地 0ms 307 重定向至对应 .com 域名；仅针对重定向域名精确拦截 QUIC 并补齐 MitM 主机名，不干预 google.com 分流。
+#!name = Google搜索重定向V2
+#!desc = 将全部 Google 中国域名（google.cn / www.google.cn / g.cn / www.g.cn / ditu.google.cn / maps.google.cn / translate.google.cn / scholar.google.cn）本地 0ms 307 重定向至对应国际 .com 域名并完整保留原路径与查询参数；补齐全部 8 域精准 QUIC 阻断与 MitM 主机名，不干预 google.com 分流。
 #!openUrl = https://www.google.com
 #!author = WansenSpace
 #!tag = 功能增强
@@ -10,14 +10,16 @@
 #!date = 2026-12-30
 
 [Rule]
-# 仅针对待重定向的 Google 中国域名屏蔽 QUIC，确保走 MitM 触发 307 本地重定向（绝不碰 google.com 分流）
-AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, www.google.cn), (DOMAIN, google.cn), (DOMAIN, ditu.google.cn), (DOMAIN, maps.google.cn)))), REJECT
+# === 精准阻断全部 8 个 Google 中国域名的 QUIC，确保走 MitM 触发 0ms 本地 307 重定向至国际 .com（绝不碰 google.com 分流） ===
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, www.google.cn), (DOMAIN, google.cn), (DOMAIN, www.g.cn), (DOMAIN, g.cn), (DOMAIN, ditu.google.cn), (DOMAIN, maps.google.cn), (DOMAIN, translate.google.cn), (DOMAIN, scholar.google.cn)))), REJECT
 
 [Rewrite]
-# 修复原版正则未转义的点号，精确匹配并 307 重定向至对应 .com 域名
-request if ${url} ~= /^https?:\/\/(www\.)?(g|google)\.cn/i then redirect(307, "https://www.google.com")
-request if ${url} ~= /^https?:\/\/(ditu|maps)\.google\.cn/i then redirect(307, "https://maps.google.com")
+# === 全面将 Google 中国域名 307 重定向至国际 .com 域名，并完整保留原路径与查询参数 ===
+request if ${url} ~= /^https?:\/\/(?:www\.)?(?:g|google)\.cn\/(.*)$/i as item then redirect(307, "https://www.google.com/${item.1}")
+request if ${url} ~= /^https?:\/\/(?:ditu|maps)\.google\.cn\/(.*)$/i as item then redirect(307, "https://maps.google.com/${item.1}")
+request if ${url} ~= /^https?:\/\/translate\.google\.cn\/(.*)$/i as item then redirect(307, "https://translate.google.com/${item.1}")
+request if ${url} ~= /^https?:\/\/scholar\.google\.cn\/(.*)$/i as item then redirect(307, "https://scholar.google.com/${item.1}")
 
 [MitM]
-# 补齐 google.cn / ditu.google.cn / maps.google.cn，确保 HTTPS 请求均能正常触发本地 307 重定向
-hostname = www.google.cn, google.cn, ditu.google.cn, maps.google.cn
+# === 覆盖全部 8 个待重定向 Google 中国域名，确保 HTTPS 请求均能稳定触发本地 307 跳转 ===
+hostname = www.google.cn, google.cn, www.g.cn, g.cn, ditu.google.cn, maps.google.cn, translate.google.cn, scholar.google.cn
