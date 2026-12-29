@@ -42,9 +42,9 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Xianyu_AdBlock.plugin
   ```
 
-### 6. cnBeta 图片修复V5（`cnBeta_Folo_Image_Fix.plugin`）
-- **功能**：精准拦截相关域名 QUIC，强制 cnBeta 图床、TechPowerUp、Folo 图片代理及 DuckDuckGo 救援代理走代理，原生 Rewrite 修复防盗链/403，Folo 代理请求 301 转直链并自动对 `img.folo.is` 返回的 `403/429/5xx` 执行 302 兜底救活。
-- **订阅链接（`policy=MainProxy`）**：
+### 6. cnBeta 图片修复V6（`cnBeta_Folo_Image_Fix.plugin`）
+- **功能**：内置 `PNG巨图转WebP` 一键开关（`wsrv.nl` `w=1400, q=85`，瘦身 90%+ 根治 15s 超时雪崩）；补齐 TechPowerUp `Sec-Fetch-*` 绕过 Kestrel 403；解绑网页 MitM 并放行 `api/icons/assets.folo.is` 高速 QUIC；全系图床/Folo/GitHub 头像统一走插件可调策略；`img.folo.is` `403/429/5xx` 自动 DDG 兜底救活、`404` 死链 7 天缓存防刷屏。
+- **订阅链接（推荐在插件页选择香港/日本低延迟策略组）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/cnBeta_Folo_Image_Fix.plugin
   ```
