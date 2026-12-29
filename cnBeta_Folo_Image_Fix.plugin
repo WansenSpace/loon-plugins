@@ -1,5 +1,5 @@
-#!name = cnBeta 图片修复V4
-#!desc = 解决 Folo 订阅 cnBeta 新闻图片不显示或加载慢的问题：强制 cnBeta 图床与 TechPowerUp 外链图走 PROXY，原生 Rewrite 修复防盗链与 403，精准 301 转直链并仅屏蔽相关域名 QUIC 防止绕过 MitM
+#!name = cnBeta 图片修复V5
+#!desc = 解决 Folo 订阅 cnBeta 及外链新闻图片不显示或加载慢的问题：强制 cnBeta 图床、TechPowerUp、Folo 图片代理与 DuckDuckGo 兜底代理走 PROXY；原生 Rewrite 修复防盗链与 403；精准 301 转直链并新增 img.folo.is 403/429/5xx 自动兜底救活（突破 Cloudflare 盾与 Akamai WAF），仅精准屏蔽相关域名 QUIC
 #!author = WansenSpace
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e2/71/4a/e2714ad7-e11d-0525-e599-e310befca80d/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
 #!system = iOS
@@ -8,28 +8,37 @@
 #!date = 2026-12-29
 
 [Rule]
-# === 仅精准屏蔽 cnBeta / TechPowerUp / Folo 域名的 QUIC，防止绕过 MitM 且不误伤其他 App ===
-AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, cnbetacdn.com), (DOMAIN-SUFFIX, cnbeta.com.tw), (DOMAIN-SUFFIX, cnbeta.com), (DOMAIN-SUFFIX, techpowerup.com), (DOMAIN-SUFFIX, folo.is)))), REJECT
+# === 仅精准屏蔽 cnBeta / TechPowerUp / Folo / DDG 图片代理域名的 QUIC，防止绕过 MitM 且不误伤其他 App ===
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, cnbetacdn.com), (DOMAIN-SUFFIX, cnbeta.com.tw), (DOMAIN-SUFFIX, cnbeta.com), (DOMAIN-SUFFIX, techpowerup.com), (DOMAIN-SUFFIX, folo.is), (DOMAIN-SUFFIX, follow.is), (DOMAIN, external-content.duckduckgo.com)))), REJECT
 
-# === 强制 cnBeta 全系图床及 TechPowerUp 外链图走代理（覆盖国内规则集限速并防止 Final 分离失配） ===
+# === 强制 cnBeta 全系图床、TechPowerUp、Folo 图片代理与 DDG 救援代理走代理（覆盖国内限速、跳过本地 DoH 并防 Final 分裂） ===
 DOMAIN-SUFFIX, cnbetacdn.com, PROXY
 DOMAIN-SUFFIX, cnbeta.com.tw, PROXY
 DOMAIN-SUFFIX, cnbeta.com, PROXY
 DOMAIN-SUFFIX, techpowerup.com, PROXY
+DOMAIN, img.folo.is, PROXY
+DOMAIN, img-proxy.folo.is, PROXY
+DOMAIN, webp.folo.is, PROXY
+DOMAIN, img.follow.is, PROXY
+DOMAIN, webp.follow.is, PROXY
+DOMAIN, external-content.duckduckgo.com, PROXY
 
 [Rewrite]
-# === 原生 Rewrite 修复 cnBeta 全系图床防盗链（零 JS 开销） ===
-^https?:\/\/[^\/]+\.(cnbetacdn|cnbeta)\.(com|com\.tw)\/ header-del Origin
-^https?:\/\/[^\/]+\.(cnbetacdn|cnbeta)\.(com|com\.tw)\/ header-del Referer
-^https?:\/\/[^\/]+\.(cnbetacdn|cnbeta)\.(com|com\.tw)\/ header-add Referer https://www.cnbeta.com.tw/
+# === 原生 Rewrite 修复 cnBeta 全系图床防盗链（零 JS 开销，兼容根域名与任意子域） ===
+^https?:\/\/(?:[^\/]+\.)?(cnbetacdn|cnbeta)\.(com|com\.tw)\/ header-del Origin
+^https?:\/\/(?:[^\/]+\.)?(cnbetacdn|cnbeta)\.(com|com\.tw)\/ header-del Referer
+^https?:\/\/(?:[^\/]+\.)?(cnbetacdn|cnbeta)\.(com|com\.tw)\/ header-add Referer https://www.cnbeta.com.tw/
 
-# === 原生 Rewrite 修复 cnBeta 外链 TechPowerUp 图片 403（移除 Folo 附带的 Origin/Referer 头） ===
-^https?:\/\/(?:www\.)?techpowerup\.com\/img\/ header-del Origin
-^https?:\/\/(?:www\.)?techpowerup\.com\/img\/ header-del Referer
+# === 原生 Rewrite 修复 cnBeta 外链 TechPowerUp 图片 403（覆盖 /img/ 及评测/论坛图片路径，移除 Folo 附带的 Origin/Referer 头） ===
+^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?|$)) header-del Origin
+^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?|$)) header-del Referer
 
 [Script]
-# === 仅匹配目标主机为 cnbetacdn/cnbeta/techpowerup 的 Folo 代理请求，排除 icons.folo.is 等误触发 ===
-http-request ^https?:\/\/(img|img-proxy|webp)\.folo\.is\/.*url=[^&]*?(?:%252F|%2F|\/){2}[^&/%]*?(?:cnbetacdn|cnbeta|techpowerup)\. script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js, tag=Folo代理转直链
+# === 阶段 A：仅匹配目标主机为 cnbetacdn/cnbeta/techpowerup 的 Folo 代理请求，301 长效缓存转直链（兼容大小写 %2f 与 follow.is） ===
+http-request ^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*url=[^&]*?(?:%252[Ff]|%2[Ff]|\/){2}[^&/%]*?(?:cnbetacdn|cnbeta|techpowerup)\. script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=5, timeout=5, tag=Folo代理转直链
+
+# === 阶段 B：兜底救活 img/img-proxy/webp.(folo|follow).is 返回的 403/429/5xx（requires-body=false，200/404 零开销原样放行） ===
+http-response ^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*[?&]url= script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=5, requires-body=false, timeout=5, tag=Folo代理403兜底救活
 
 [MitM]
-hostname = *.cnbetacdn.com, *.cnbeta.com.tw, *.cnbeta.com, www.techpowerup.com, techpowerup.com, img.folo.is, img-proxy.folo.is, webp.folo.is
+hostname = *.cnbetacdn.com, *.cnbeta.com.tw, *.cnbeta.com, www.techpowerup.com, techpowerup.com, img.folo.is, img-proxy.folo.is, webp.folo.is, img.follow.is, webp.follow.is
