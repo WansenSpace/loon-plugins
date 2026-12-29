@@ -196,12 +196,12 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/RedPaper_AdBlock.plugin
   ```
 
-### 28. Rex影视分流V1（`Rex_Emby_Routing.plugin`）
-- **功能**：纯 `[Rule]` 零 MitM 专属 Rex / Emby 媒体服全链路分流（基于 iPhone Loon 真机三路实测，全程仅使用 `DIRECT` / `日本自动策略` / `新加坡自动策略`，绝不走香港、不烧主力美线）：
-  - **国内直连与海外拒代理服（`DIRECT`）**：`rexnow.tv`（Rex 主服）、`drivemby.com`（Drivemby）、`eb.atrct.cn`（乐蛙，拒海外代理）、`goemby.entertang.work`（ETFLIX EMBY，拒海外代理）；
-  - **日本自动策略**：`ap-cn01.emby.bangumi.ca` / `emby.bangumi.ca`（nyamedia AWS 东京服）、`feimu.tv`（飞幕）、`emby.fool.im`（Phoenix）、`rex.fwd.ccwu.cc`、`rex.778477.xyz`、`rexnow.app`；
-  - **新加坡自动策略**：`ani.cappuccino.moe`（AniHub）、`image.tmdb.org` / `themoviedb.org` / `tmdb.org`、`trakt.tv`、`introdb.app` / `theintrodb.org` / `theotherdb.org`、`missav.fans` / `missav.mrst.one`；
-  - 仅对海外代理域精准 `AND` 阻断 QUIC（0ms 回落 TCP），不误伤任何国内高速 QUIC。
+### 28. Rex影视分流V2（`Rex_Emby_Routing.plugin`）
+- **功能**：纯 `[Rule]` 零 MitM 专属 Rex / Emby 媒体服全链路分流（基于 iPhone Loon 真机 21 域×3 路×3 轮实测，“能直连绝不走代理”，代理仅用新加坡/日本最快线，绝不走香港、不烧主力美线）：
+  - **实测直连最快 / 拒代理（`DIRECT` · 10 组）**：`rexnow.tv`（76ms）、`drivemby.com`（58ms）、`eb.atrct.cn`（乐蛙 63ms）+ `cmecloud.cn`（移动云直链）、`goemby.entertang.work`（ETFLIX 194ms）、`ap-cn01.emby.bangumi.ca` / `emby.bangumi.ca`（nyamedia 280ms）、`ani.cappuccino.moe`（AniHub 154ms）、`rex.fwd.ccwu.cc`（54ms）、`trakt.tv`（185ms）、`media-imdb.com`（IMDb 预告片 181ms）、`lrclib.net`（歌词库 208ms）；
+  - **新加坡自动策略（6 组）**：`image.tmdb.org`（77ms，置于 `tmdb.org` 前）、`emby.fool.im`（Phoenix 106ms）、`feimu.tv`（飞幕 3/3 稳通）、`rexnow.app`（221ms）、`theotherdb.org`、`missav.fans` / `missav.mrst.one`；
+  - **日本自动策略（4 组）**：`themoviedb.org` / `tmdb.org`（TMDB API 225ms）、`rex.778477.xyz`（159ms）、`introdb.app`（493ms）、`theintrodb.org`（671ms）；
+  - 仅对海外代理域精准 `AND` 阻断 QUIC（0ms 回落 TCP），完整释放全部直连域高速 QUIC。
 - **订阅链接（安装时不覆盖默认策略，保留内置三路分流）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Rex_Emby_Routing.plugin
