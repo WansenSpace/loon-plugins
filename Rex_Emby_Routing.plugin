@@ -1,5 +1,5 @@
 #!name = Rex影视分流V1
-#!desc = Rex 播放器专属全链路分流插件（纯规则零 MitM、零无差别 QUIC 误伤）：① 国内直连服（Rex 官方 rexnow.tv / Drivemby / 乐蛙 / ETFLIX EMBY）0ms 显式直连 DIRECT；② AWS 东京服 nyamedia 默认走「日本自动策略」（终结绕美高延迟与超时失败）；③ 海外/Cloudflare 服（飞幕 feimu.tv / Phoenix / AniHub）默认走「新加坡自动策略」（替代直连 CF 丢包）；④ TMDB 海报、Trakt/IntroDB 刮削、Widgets 模块默认走「新加坡自动策略」，AV 模块默认走「日本自动策略」，全程仅使用新加坡与日本高速低延迟节点（不走香港、不烧主力美线），且支持在插件参数页一键切换各模块策略
+#!desc = Rex 播放器专属全链路分流插件（纯规则零 MitM、基于 iPhone Loon 真机三路实测精准分流，全程仅走 DIRECT / 日本自动策略 / 新加坡自动策略，绝不走香港、绝不烧主力美线）：① 国内直连与拒代理服（Rex 官方 rexnow.tv / Drivemby 51ms / 乐蛙 130ms / ETFLIX 207ms）0ms 锁定 DIRECT；② 东京与日本快线服（nyamedia 东京服 / Phoenix 555ms / 飞幕 feimu.tv / rex.fwd.ccwu.cc 481ms / rex.778477.xyz / accel.rexnow.app）锁定「日本自动策略」；③ 新加坡快线服与刮削/AV（AniHub / TMDB 海报 / Trakt / IntroDB / MissAV 模块）锁定「新加坡自动策略」；仅对海外代理域精准屏蔽 QUIC，绝不误伤国内高速 QUIC
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png
 #!system = iOS
@@ -7,42 +7,32 @@
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-30
 
-[Argument]
-nyamediaPolicy = select, "日本自动策略", "新加坡自动策略", "DIRECT", tag = nyamedia(东京服)策略, desc = AWS 东京节点，默认日本自动策略同城低延迟落地
-overseasEmbyPolicy = select, "新加坡自动策略", "日本自动策略", "DIRECT", tag = 海外Emby(飞幕/Phoenix/AniHub), desc = Cloudflare 与美西 Emby 服，默认新加坡自动策略，绝不走香港
-rexAuxPolicy = select, "新加坡自动策略", "日本自动策略", tag = 海报刮削与Widgets模块, desc = TMDB 海报、Trakt、IntroDB 片头跳过与 Rex Widgets 模块策略
-avPolicy = select, "日本自动策略", "新加坡自动策略", tag = AV模块策略, desc = MissAV 相关模块域名策略，默认日本自动策略
-
 [Rule]
 # === 0. 精准阻断 Rex 海外代理域名的 HTTP/3 QUIC（0ms 回落 TCP，绝不误伤国内直连与抖音/微信/App Store QUIC） ===
 AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, feimu.tv), (DOMAIN, emby.fool.im), (DOMAIN, ani.cappuccino.moe), (DOMAIN-SUFFIX, rexnow.app), (DOMAIN, rex.fwd.ccwu.cc), (DOMAIN, rex.778477.xyz), (DOMAIN, image.tmdb.org), (DOMAIN-SUFFIX, themoviedb.org), (DOMAIN-SUFFIX, tmdb.org), (DOMAIN-SUFFIX, trakt.tv), (DOMAIN-SUFFIX, introdb.app), (DOMAIN-SUFFIX, theintrodb.org), (DOMAIN-SUFFIX, missav.fans), (DOMAIN-SUFFIX, missav.mrst.one)))), REJECT
 
-# === 1. 国内极速直连：Rex 官方主服务 + 国内 3 大 Emby 服（0ms 命中，无需等待末尾 GeoIP 解析） ===
+# === 1. 国内极速直连与海外代理屏蔽服（0ms 显式锁定 DIRECT，严禁走海外节点） ===
 DOMAIN-SUFFIX, rexnow.tv, DIRECT
 DOMAIN-SUFFIX, drivemby.com, DIRECT
 DOMAIN, eb.atrct.cn, DIRECT
 DOMAIN, goemby.entertang.work, DIRECT
 
-# === 2. 亚太 AWS 东京服：nyamedia（默认日本自动策略，彻底告别绕美高延迟与超时断流） ===
-DOMAIN, ap-cn01.emby.bangumi.ca, {nyamediaPolicy}
-DOMAIN-SUFFIX, emby.bangumi.ca, {nyamediaPolicy}
+# === 2. 日本自动策略（AWS 东京服 nyamedia + 真机实测日本显著快于新加坡的 CF/Emby 与 Widgets 域） ===
+DOMAIN, ap-cn01.emby.bangumi.ca, 日本自动策略
+DOMAIN-SUFFIX, emby.bangumi.ca, 日本自动策略
+DOMAIN-SUFFIX, feimu.tv, 日本自动策略
+DOMAIN, emby.fool.im, 日本自动策略
+DOMAIN, rex.fwd.ccwu.cc, 日本自动策略
+DOMAIN, rex.778477.xyz, 日本自动策略
+DOMAIN-SUFFIX, rexnow.app, 日本自动策略
 
-# === 3. 海外 / Cloudflare Emby 媒体服：飞幕 / Phoenix / AniHub（默认新加坡自动策略） ===
-DOMAIN-SUFFIX, feimu.tv, {overseasEmbyPolicy}
-DOMAIN, emby.fool.im, {overseasEmbyPolicy}
-DOMAIN, ani.cappuccino.moe, {overseasEmbyPolicy}
-
-# === 4. Rex 海报图床 / 刮削 / 片头跳过 / Widgets 加速模块（默认新加坡自动策略，替主力美线省流） ===
-DOMAIN, image.tmdb.org, {rexAuxPolicy}
-DOMAIN-SUFFIX, themoviedb.org, {rexAuxPolicy}
-DOMAIN-SUFFIX, tmdb.org, {rexAuxPolicy}
-DOMAIN-SUFFIX, trakt.tv, {rexAuxPolicy}
-DOMAIN-SUFFIX, introdb.app, {rexAuxPolicy}
-DOMAIN-SUFFIX, theintrodb.org, {rexAuxPolicy}
-DOMAIN-SUFFIX, rexnow.app, {rexAuxPolicy}
-DOMAIN, rex.fwd.ccwu.cc, {rexAuxPolicy}
-DOMAIN, rex.778477.xyz, {rexAuxPolicy}
-
-# === 5. AV 模块（国内已屏蔽，默认日本自动策略） ===
-DOMAIN-SUFFIX, missav.fans, {avPolicy}
-DOMAIN-SUFFIX, missav.mrst.one, {avPolicy}
+# === 3. 新加坡自动策略（真机实测新加坡更快的 AniHub、海量 TMDB 海报/刮削/片头库与 AV 模块） ===
+DOMAIN, ani.cappuccino.moe, 新加坡自动策略
+DOMAIN, image.tmdb.org, 新加坡自动策略
+DOMAIN-SUFFIX, themoviedb.org, 新加坡自动策略
+DOMAIN-SUFFIX, tmdb.org, 新加坡自动策略
+DOMAIN-SUFFIX, trakt.tv, 新加坡自动策略
+DOMAIN-SUFFIX, introdb.app, 新加坡自动策略
+DOMAIN-SUFFIX, theintrodb.org, 新加坡自动策略
+DOMAIN-SUFFIX, missav.fans, 新加坡自动策略
+DOMAIN-SUFFIX, missav.mrst.one, 新加坡自动策略
