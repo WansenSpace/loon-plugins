@@ -8,7 +8,7 @@
 #!date = 2026-12-29
 
 [Argument]
-compressPng = switch, true, tag = PNG巨图转WebP, desc = 开启后将 cnBeta 文章内 .png 巨图经 wsrv.nl 自动转为高清 WebP（w=1400, q=85，体积缩小 90%+），彻底避免 4~7MB 巨图堵死连接；如需查看无损原图可一键关闭
+compressPng = switch, true, tag = PNG巨图转WebP, desc = 开启后将 cnBeta 文章内 .png 巨图经 images.weserv.nl 自动转为高清 WebP（w=1400, q=85，体积缩小 90%+），彻底避免 4~7MB 巨图堵死连接；如需查看无损原图可一键关闭
 
 [Rule]
 # === 仅对实际开启 MitM 的图片域名精准屏蔽 QUIC，保留 api/icons/assets.folo.is 与网页高速 HTTP/3 ===
@@ -21,7 +21,7 @@ DOMAIN-SUFFIX, cnbeta.com, PROXY
 DOMAIN-SUFFIX, techpowerup.com, PROXY
 DOMAIN-SUFFIX, folo.is, PROXY
 DOMAIN-SUFFIX, follow.is, PROXY
-DOMAIN, wsrv.nl, PROXY
+DOMAIN, images.weserv.nl, PROXY
 DOMAIN, external-content.duckduckgo.com, PROXY
 DOMAIN, avatars.githubusercontent.com, PROXY
 
@@ -43,13 +43,13 @@ DOMAIN, avatars.githubusercontent.com, PROXY
 
 [Script]
 # === 阶段 A1：cnBeta 文章内 .png 巨图转高清 WebP 加速（由上方 compressPng 开关一键控制，不碰 logo/topics 小图标与 gif/jpg/webp） ===
-http-request ^https?:\/\/(?:[^\/]+\.)?cnbetacdn\.com\/article\/.+\.png(?:\?.*)?$ script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=6, enable={compressPng}, timeout=5, tag=cnBeta_PNG转WebP加速
+http-request ^https?:\/\/(?:[^\/]+\.)?cnbetacdn\.com\/article\/.+\.png(?:\?.*)?$ script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=6b, enable={compressPng}, timeout=5, tag=cnBeta_PNG转WebP加速
 
 # === 阶段 A2：仅匹配目标主机为 cnbetacdn/cnbeta/techpowerup 的 Folo 代理请求转直链（兼容大小写 %2f 与 follow.is） ===
-http-request ^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*url=[^&]*?(?:%252[Ff]|%2[Ff]|\/){2}[^&/%]*?(?:cnbetacdn|cnbeta|techpowerup)\. script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=6, timeout=5, tag=Folo代理转直链
+http-request ^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*url=[^&]*?(?:%252[Ff]|%2[Ff]|\/){2}[^&/%]*?(?:cnbetacdn|cnbeta|techpowerup)\. script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=6b, timeout=5, tag=Folo代理转直链
 
 # === 阶段 B：img/img-proxy/webp.(folo|follow).is 响应优化（403/429/5xx 自动 DDG 救活，404 死头像 7 天缓存防刷屏，200 零干预） ===
-http-response ^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*[?&]url= script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=6, requires-body=false, timeout=5, tag=Folo代理403兜底救活
+http-response ^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*[?&]url= script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=6b, requires-body=false, timeout=5, tag=Folo代理403兜底救活
 
 [MitM]
 hostname = *.cnbetacdn.com, www.techpowerup.com, techpowerup.com, img.folo.is, img-proxy.folo.is, webp.folo.is, img.follow.is, webp.follow.is

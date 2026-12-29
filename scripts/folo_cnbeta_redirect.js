@@ -1,9 +1,9 @@
 /**
  * Folo / cnBeta 图片加速、转直链与 403/5xx 兜底救活脚本（V6 三阶段版）
  * - 阶段 A1 (http-request, 受插件 [Argument] compressPng 开关控制)：
- *     拦截 static.cnbetacdn.com/article/.../*.png 巨图（常达 3~7MB），0ms 本地 302 跳转至 wsrv.nl
+ *     拦截 static.cnbetacdn.com/article/.../*.png 巨图（常达 3~7MB），0ms 本地 302 跳转至 images.weserv.nl
  *     转为高清 WebP（w=1400&we&output=webp&q=85，体积缩小 90%+，彻底杜绝单条 H2 队头阻塞与 15s 超时雪崩）；
- *     返回 no-cache 保证用户在 Loon 里一键关闭开关后立即恢复无损原图（wsrv.nl 自身自带 1 年强缓存）
+ *     返回 no-cache 保证用户在 Loon 里一键关闭开关后立即恢复无损原图（images.weserv.nl 自身自带 1 年强缓存）
  * - 阶段 A2 (http-request)：
  *     拦截 img/img-proxy/webp.(folo|follow).is 对 cnBeta / TechPowerUp 的代理请求，多层解码 url 并返回
  *     301/302 转直链（其中 cnBeta .png 用 302 避免与开关冲突，其余用 301 长效缓存）
@@ -65,6 +65,7 @@
       host === "localhost" ||
       host.endsWith(".local") ||
       host.endsWith("duckduckgo.com") ||
+      host.endsWith("weserv.nl") ||
       host.endsWith("wsrv.nl") ||
       host.endsWith("folo.is") ||
       host.endsWith("follow.is") ||
@@ -82,12 +83,12 @@
       return $done({});
     }
 
-    // 阶段 A1：cnBeta 文章内 .png 巨图自动经 wsrv.nl 转为高清 WebP（受插件 compressPng 开关控制）
+    // 阶段 A1：cnBeta 文章内 .png 巨图自动经 images.weserv.nl 转为高清 WebP（受插件 compressPng 开关控制）
     if (/^https?:\/\/(?:[^\/]+\.)?cnbetacdn\.com\/article\/.+\.png(?:\?.*)?$/i.test(url)) {
       const normalized = normalizeHttpsUrl(url);
       if (!normalized) return $done({});
       const wsrvUrl =
-        "https://wsrv.nl/?url=" +
+        "https://images.weserv.nl/?url=" +
         encodeURIComponent(normalized) +
         "&w=1400&we&output=webp&q=85";
       return $done({
