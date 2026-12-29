@@ -1,5 +1,5 @@
-#!name = cnBeta 图片修复V7
-#!desc = 彻底脱离 Loon MitM 上游单连接瓶颈的边缘网关架构：Loon 仅对 cnBeta/TechPowerUp/Folo 图床做本地 0ms 302 转发，全部图片字节交给不开 MitM 的边缘网关（默认 img.wansen.cc.cd）由 iOS 原生并发 HTTP/3+H2 秒开；内置大图智能转 WebP 开关（≤400KB 普通图原画秒出、PNG 及 >400KB 大图瘦身 80%~96% 失败自动回原图）；Loon 3.5+ 原生引擎级响应过滤（200 零唤醒 JS，403/429/5xx 三级救活，404 死头像转 68B 透明图 7 天缓存彻底闭嘴）；未填私钥时自动降级公共通道
+#!name = cnBeta 图片修复V8
+#!desc = 彻底脱离 Loon MitM 上游单连接瓶颈的边缘网关架构：Loon 仅对 cnBeta/TechPowerUp/NASA巨图/403外链/Folo图床做本地 0ms 302 转发，全部图片字节交给不开 MitM 的边缘网关（默认 img.wansen.cc.cd）由 iOS 原生并发 HTTP/3+H2 秒开；内置大图智能转 WebP 开关（≤600KB 普通图原画秒出、PNG 及 >600KB 大图瘦身 80%~96% 失败自动回原图）；Loon 3.5+ 原生引擎级响应过滤（200 零唤醒 JS，403/415/429/5xx 三级救活，404 死头像转 68B 透明图 7 天缓存彻底闭嘴）；未填私钥时自动降级公共通道
 #!author = WansenSpace
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e2/71/4a/e2714ad7-e11d-0525-e599-e310befca80d/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
 #!system = iOS
@@ -8,20 +8,23 @@
 #!date = 2026-12-29
 
 [Argument]
-optimizeImg = switch, true, type=boolean, tag = 大图智能转WebP, desc = 开启后 PNG 巨图及 >400KB 大图自动转高清 WebP（体积缩小 80%~96%），≤400KB 普通图原画秒出；关闭则全图边缘原画直出
+optimizeImg = switch, true, type=boolean, tag = 大图智能转WebP, desc = 开启后 PNG 巨图及 >600KB 大图自动转高清 WebP（体积缩小 80%~96%），≤600KB 普通图原画秒出；关闭则全图边缘原画直出
 gatewayUrl = input, "https://img.wansen.cc.cd", type=string, tag = 边缘图片网关, desc = 私有 Cloudflare Worker 边缘图片网关地址（不开 MitM，iOS 原生满血并发；留空自动降级公共加速）
 gatewayKey = input, "", type=string, tag = 网关密钥, desc = 私有图片网关访问密钥（仅存于本机 Loon 配置，绝不公开上传；留空自动降级公共加速）
 
 [Rule]
 # === 仅对本地 0ms 转发的 MitM 图片入口屏蔽 QUIC；边缘网关 img.wansen.cc.cd 与 api/icons/assets.folo.is 保留原生高速协议 ===
-AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, cnbetacdn.com), (DOMAIN-SUFFIX, techpowerup.com), (DOMAIN, img.folo.is), (DOMAIN, img-proxy.folo.is), (DOMAIN, webp.folo.is), (DOMAIN, img.follow.is), (DOMAIN, webp.follow.is)))), REJECT
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, cnbetacdn.com), (DOMAIN-SUFFIX, techpowerup.com), (DOMAIN, d2pn8kiwq2w21t.cloudfront.net), (DOMAIN, c.ndtvimg.com), (DOMAIN, www.michiganmedicine.org), (DOMAIN, img.folo.is), (DOMAIN, img-proxy.folo.is), (DOMAIN, webp.folo.is), (DOMAIN, img.follow.is), (DOMAIN, webp.follow.is)))), REJECT
 
-# === 边缘网关、cnBeta 全系、TechPowerUp、Folo 全域、GitHub 头像与兜底代理统一走插件可调策略（推荐日本/香港自动策略或 IEPL） ===
+# === 边缘网关、cnBeta 全系、高频外链图床、Folo 全域、GitHub 头像与兜底代理统一走插件可调策略（推荐日本/香港自动策略） ===
 DOMAIN, img.wansen.cc.cd, PROXY
 DOMAIN-SUFFIX, cnbetacdn.com, PROXY
 DOMAIN-SUFFIX, cnbeta.com.tw, PROXY
 DOMAIN-SUFFIX, cnbeta.com, PROXY
 DOMAIN-SUFFIX, techpowerup.com, PROXY
+DOMAIN, d2pn8kiwq2w21t.cloudfront.net, PROXY
+DOMAIN, c.ndtvimg.com, PROXY
+DOMAIN, www.michiganmedicine.org, PROXY
 DOMAIN-SUFFIX, folo.is, PROXY
 DOMAIN-SUFFIX, follow.is, PROXY
 DOMAIN, images.weserv.nl, PROXY
@@ -44,17 +47,17 @@ DOMAIN, avatars.githubusercontent.com, PROXY
 
 [Script]
 # === 阶段 A1：cnBeta 全格式图片 0ms 本地 302 交由不开 MitM 的边缘网关（强类型对象传参，彻底根治 21s 断流与 8.5s H2 串行排队） ===
-request if (${request.method} == "GET" || ${request.method} == "HEAD") && ${url} ~= /^https?:\/\/(?:[^\/]+\.)?cnbetacdn\.com\/(?:article\/|thumb\/|topics\/|.+?\.(?:jpe?g|png|webp|gif|avif|bmp|ico)(?:\?.*)?$)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=7b", {${gatewayUrl}, ${gatewayKey}, ${optimizeImg}}) with timeout=5, tag="cnBeta边缘网关秒开"
+request if (${request.method} == "GET" || ${request.method} == "HEAD") && ${url} ~= /^https?:\/\/(?:[^\/]+\.)?cnbetacdn\.com\/(?:article\/|thumb\/|topics\/|.+?\.(?:jpe?g|png|webp|gif|avif|bmp|ico)(?:\?.*)?$)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=8a", {${gatewayUrl}, ${gatewayKey}, ${optimizeImg}}) with timeout=5, tag="cnBeta边缘网关秒开"
 
-# === 阶段 A2：TechPowerUp 外链图片 0ms 本地 302 交由边缘网关（彻底根治 15s+15s 死连接双重锁死） ===
-request if (${request.method} == "GET" || ${request.method} == "HEAD") && ${url} ~= /^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=7b", {${gatewayUrl}, ${gatewayKey}, ${optimizeImg}}) with timeout=5, tag="TechPowerUp边缘网关秒开"
+# === 阶段 A2：TechPowerUp / NASA 3.7MB 巨图 / NDTV / MichiganMedicine 外链图 0ms 直转边缘网关（彻底根治 15s 灰框与慢三跳） ===
+request if (${request.method} == "GET" || ${request.method} == "HEAD") && ${url} ~= /^https?:\/\/(?:(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$)|(?:d2pn8kiwq2w21t\.cloudfront\.net|c\.ndtvimg\.com|www\.michiganmedicine\.org)\/.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=8a", {${gatewayUrl}, ${gatewayKey}, ${optimizeImg}}) with timeout=5, tag="外链巨图边缘网关秒开"
 
 # === 阶段 A3：Folo 代理请求（目标为 cnBeta/TechPowerUp）单跳直转边缘网关（消除二次 MitM 回跳） ===
-request if (${request.method} == "GET" || ${request.method} == "HEAD") && ${url} ~= /^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*url=[^&]*?(?:%252[Ff]|%2[Ff]|\/){2}[^&/%]*?(?:cnbetacdn|cnbeta|techpowerup)\./i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=7b", {${gatewayUrl}, ${gatewayKey}, ${optimizeImg}}) with timeout=5, tag="Folo代理直转边缘网关"
+request if (${request.method} == "GET" || ${request.method} == "HEAD") && ${url} ~= /^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*url=[^&]*?(?:%252[Ff]|%2[Ff]|\/){2}[^&/%]*?(?:cnbetacdn|cnbeta|techpowerup)\./i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=8a", {${gatewayUrl}, ${gatewayKey}, ${optimizeImg}}) with timeout=5, tag="Folo代理直转边缘网关"
 
-# === 阶段 B：原生引擎级响应过滤（200 零唤醒 JS，仅 403/404/410/429/5xx 触发边缘救活与 404 死头像 68B 透明图彻底消音） ===
-response if ${url} ~= /^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*[?&]url=/i && (${response.status} == 403 || ${response.status} == 404 || ${response.status} == 410 || ${response.status} == 429 || ${response.status} == 500 || ${response.status} == 502 || ${response.status} == 503 || ${response.status} == 504 || ${response.status} == 520 || ${response.status} == 521 || ${response.status} == 522 || ${response.status} == 523 || ${response.status} == 524 || ${response.status} == 525 || ${response.status} == 526) then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=7b", {${gatewayUrl}, ${gatewayKey}, ${optimizeImg}}) with requires_body=false, timeout=5, tag="Folo代理响应救活与404消音"
+# === 阶段 B：原生引擎级响应过滤（200 零唤醒 JS，仅 403/404/410/415/429/5xx 触发边缘救活与 404 死头像 68B 透明图彻底消音） ===
+response if ${url} ~= /^https?:\/\/(img|img-proxy|webp)\.(folo|follow)\.is\/.*[?&]url=/i && (${response.status} == 403 || ${response.status} == 404 || ${response.status} == 410 || ${response.status} == 415 || ${response.status} == 429 || ${response.status} == 500 || ${response.status} == 502 || ${response.status} == 503 || ${response.status} == 504 || ${response.status} == 520 || ${response.status} == 521 || ${response.status} == 522 || ${response.status} == 523 || ${response.status} == 524 || ${response.status} == 525 || ${response.status} == 526) then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/folo_cnbeta_redirect.js?v=8a", {${gatewayUrl}, ${gatewayKey}, ${optimizeImg}}) with requires_body=false, timeout=5, tag="Folo代理响应救活与404消音"
 
 [MitM]
 # 绝不把 img.wansen.cc.cd 或 images.weserv.nl 放进 MitM，确保全部图片流量走 iOS 原生并发通道
-hostname = *.cnbetacdn.com, www.techpowerup.com, techpowerup.com, img.folo.is, img-proxy.folo.is, webp.folo.is, img.follow.is, webp.follow.is
+hostname = *.cnbetacdn.com, www.techpowerup.com, techpowerup.com, d2pn8kiwq2w21t.cloudfront.net, c.ndtvimg.com, www.michiganmedicine.org, img.folo.is, img-proxy.folo.is, webp.folo.is, img.follow.is, webp.follow.is

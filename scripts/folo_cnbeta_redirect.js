@@ -150,8 +150,11 @@
       host.endsWith("duckduckgo.com") ||
       host.endsWith("weserv.nl") ||
       host.endsWith("wsrv.nl") ||
-      host.endsWith("folo.is") ||
-      host.endsWith("follow.is") ||
+      host === "img.folo.is" ||
+      host === "img-proxy.folo.is" ||
+      host === "webp.folo.is" ||
+      host === "img.follow.is" ||
+      host === "webp.follow.is" ||
       /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|0\.)/.test(
         host
       ) ||
@@ -232,9 +235,10 @@
       return $done({});
     }
 
-    // 阶段 A2：TechPowerUp 图片直接脱壳进边缘网关（彻底终结 15s+15s H2 死连接复用）
+    // 阶段 A2：TechPowerUp / NASA CloudFront / NDTV / MichiganMedicine 等高频巨图与 403 外链直脱壳进边缘网关
     if (
-      /^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$)/i.test(
+      /^https?:\/\/(?:www\.)?techpowerup\.com\/(?:img\/|.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$)/i.test(url) ||
+      /^https?:\/\/(?:d2pn8kiwq2w21t\.cloudfront\.net|c\.ndtvimg\.com|www\.michiganmedicine\.org)\/.+\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$/i.test(
         url
       )
     ) {
@@ -353,8 +357,9 @@
     });
   }
 
-  // 2) 403 / 429 / 5xx：交私有边缘网关三级救活（无头源站 -> 同源 Referer -> DDG）；无私钥降级 DDG
-  const shouldRescue = status === 403 || status === 429 || (status >= 500 && status <= 599);
+  // 2) 403 / 415 / 429 / 5xx：交私有边缘网关三级救活（无头源站 -> 同源 Referer -> DDG）；无私钥降级 DDG
+  const shouldRescue =
+    status === 403 || status === 415 || status === 429 || (status >= 500 && status <= 599);
   if (!shouldRescue) {
     return $done({});
   }
