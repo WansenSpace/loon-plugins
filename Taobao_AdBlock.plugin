@@ -1,4 +1,4 @@
-#!name = 淘宝去广告V1
+#!name = 淘宝去广告V1.0
 #!desc = 自研纯净版淘宝去广告（替代含跨 App 误杀及外部脚本依赖的第三方原版插件）：彻底剔除跨 App 拦截闲鱼欢迎页的冲突规则，与「闲鱼去广告」100% 共存；精准阻断目标域 QUIC 防止绕过 MitM 并拦截阿里/优酷广告域及飞猪/淘票票/一淘/开屏广告接口；Loon 3.5+ Script V2 引擎层前置 status==200 过滤并配合自研容错脚本净化开屏视频、开屏图片及 Poplayer 活动弹窗
 #!openUrl = https://apps.apple.com/app/id387682726
 #!author = WansenSpace

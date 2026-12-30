@@ -1,4 +1,4 @@
-#!name = Google搜索重定向V2
+#!name = Google搜索重定向V1.0
 #!desc = 将全部 Google 中国域名（google.cn / www.google.cn / g.cn / www.g.cn / ditu.google.cn / maps.google.cn / translate.google.cn / scholar.google.cn）本地 0ms 307 重定向至对应国际 .com 域名并完整保留原路径与查询参数；补齐全部 8 域精准 QUIC 阻断与 MitM 主机名，不干预 google.com 分流。
 #!openUrl = https://www.google.com
 #!author = WansenSpace

@@ -1,4 +1,4 @@
-#!name = 微信公众号去广告V1
+#!name = 微信公众号去广告V1.0
 #!desc = 0 JS 纯规则与 Loon 3.5+ 原生 Rewrite 极简版：精准阻断 mp.weixin.qq.com 域 QUIC 以防绕过 MitM，原生规则拦截微信广告关联域名 wxs.qq.com，并在请求阶段以 reject_dict(200) 极速移除公众号文章内商品推广、信息流广告、监测埋点、相关推荐及底栏「都在搜」模块；严格限定 MitM 仅作用于 mp.weixin.qq.com，与微信小程序及外链解锁插件零重叠
 #!openUrl = https://apps.apple.com/app/id414478124
 #!author = WansenSpace

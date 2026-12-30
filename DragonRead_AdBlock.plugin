@@ -1,4 +1,4 @@
-#!name = 番茄小说去广告V1
+#!name = 番茄小说去广告V1.0
 #!desc = 专属零误伤纯净版（替代误杀抖音 1,284 次的第三方插件）：纯 [Rule] 零 MitM 拦截番茄小说自有遥测/广告接口（*.fqnovel.com）、字节纯广告子域及主流三方广告联盟；彻底剔除 is.snssdk.com、douyinpic.com、bytegecko.com、ugsdk.cn 等抖音正常业务域名，与 Douyin.list 100% 共存
 #!openUrl = https://apps.apple.com/app/id1468160095
 #!author = WansenSpace
@@ -7,7 +7,7 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.1
-#!date = 2026-12-29
+#!date = 2026-12-30
 
 [Rule]
 # === 1. 番茄小说专属广告与遥测节点（纯规则 0ms 拦截，绝不触碰抖音正常业务域） ===

@@ -1,4 +1,4 @@
-#!name = Rex影视分流V5
+#!name = Rex影视分流V1.0
 #!desc = Rex 播放器专属全链路分流插件（30 条纯规则零 MitM、基于实机与链路实测，“能直连绝不走代理”，代理仅用新加坡/日本最快线，绝不走香港、不烧主力美线）：① 精准阻断代理域 QUIC + 0ms 秒拒失效死链 rex.openharbor.dpdns.org（2 条）；② 11 组能直连且更快/拒代理服务锁定 DIRECT（12 条：Rex 主服 / Drivemby 58ms / 乐蛙 63ms + 移动云 cmecloud.cn / ETFLIX 194ms / nyamedia 280ms / AniHub 154ms / cdn.aurx.top 351ms 直连媒体 CDN / rex.fwd.ccwu.cc 54ms / Trakt 185ms / IMDb 预告片 181ms / LRCLIB 歌词 208ms）；③ 11 组新加坡极速组锁定「新加坡自动策略」（12 条：TMDB 海报 77ms / Phoenix 106ms / 飞幕 3/3 稳通 / yuchu.tv CF 源站免绕美 / emby.aurx.top CF 前端 / orrin.20031104.xyz CF Emby 免绕美 / TheIntroDB / rexnow.app 221ms / TheOtherDB / MissAV / StreamBridge 章节标记 274ms）；④ 3 组日本极速组锁定「日本自动策略」（4 条：TMDB API 225ms / rex.778477.xyz 159ms / IntroDB）；完整保留所有国内与直连服高速 QUIC
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png

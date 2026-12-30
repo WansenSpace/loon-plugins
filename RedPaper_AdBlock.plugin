@@ -1,4 +1,4 @@
-#!name = 小红书去广告V3
+#!name = 小红书去广告V1.0
 #!desc = 自研纯净健壮版：精准拦截小红书纯广告图床/视频 CDN（ads-i*/ads-img*/ads-video*.xhscdn.com，零误伤正常笔记/头像/视频 CDN），仅对 5 个 MitM 域名精准阻断 QUIC（放行其余图床/CDN 子域原生 QUIC 提速），原生 Rewrite 拦截水印/惊喜弹窗/信息流引导与搜索热榜推广；Loon 3.5+ Script V2 引擎层前置 status==200 过滤，移除开屏广告、信息流及搜索广告、关注页/详情页推荐，全面解锁图片/视频/评论区及正文实况照片无水印保存；脚本全量异常与空缓存保护零崩溃
 #!openUrl = https://apps.apple.com/app/id741292507
 #!author = WansenSpace

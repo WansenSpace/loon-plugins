@@ -1,4 +1,4 @@
-#!name = cnBeta 图片修复V9
+#!name = cnBeta 图片修复V1.0
 #!desc = 彻底脱离 Loon MitM 上游单连接瓶颈的边缘网关架构：Loon 仅对 cnBeta/TechPowerUp/NASA巨图/NDTV/MichiganMedicine（含直连与 Folo 代理单跳）做本地 0ms 302 转发，全部图片字节交给不开 MitM 的边缘网关（默认 img.wansen.cc.cd）由 iOS 原生并发 HTTP/3+H2 秒开；内置大图智能转 WebP 开关（≤600KB 普通图原画秒出、PNG 及 >600KB 大图瘦身 80%~96% 失败自动回原图）；Loon 3.5+ 原生引擎级响应过滤（200 零唤醒 JS，403/415/429/5xx 三级救活含 assets.folo.is 头像，404 死头像含 Folo/GitHub/Google/Gravatar 转 68B 透明图 7 天缓存彻底闭嘴）；未填私钥时自动降级公共通道
 #!author = WansenSpace
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e2/71/4a/e2714ad7-e11d-0525-e599-e310befca80d/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg

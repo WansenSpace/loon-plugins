@@ -1,4 +1,4 @@
-#!name = Telegram重定向V1
+#!name = Telegram重定向V1.0
 #!desc = 零 JS 纯原生 Loon 3.5+ 实现：面向安装多个 Telegram 客户端的用户，将 t.me 公开频道/群组短链与 +invite 私有邀请链接通过 307 重定向一键唤起指定客户端（支持 tg / sg / turrit / ime / ng / lingo）；新增 t.me 精准 QUIC 阻断确保 MitM 稳定生效，绝不注入代理规则以免干扰 Telegram.lsr
 #!openUrl = https://apps.apple.com/app/id1127750481
 #!author = WansenSpace

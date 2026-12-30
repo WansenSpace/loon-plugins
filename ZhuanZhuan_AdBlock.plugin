@@ -1,4 +1,4 @@
-#!name = 转转去广告V1
+#!name = 转转去广告V1.0
 #!desc = 移除转转开屏广告、应用内悬浮挂件、信息流推广、猜你想搜、商品推荐、首页/回收弹窗并精简我的页面；纯 [Rewrite] 0 JS 架构（Loon 3.5.1+ 原生 json.delete/jq/body.mock），仅精准阻断 app.zhuanzhuan.com 的 QUIC 流量并前置 ${response.status} == 200 状态码过滤，零无效响应缓冲与脚本唤醒
 #!openUrl = https://apps.apple.com/app/id1002355194
 #!author = WansenSpace

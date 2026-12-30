@@ -1,4 +1,4 @@
-#!name = 小米音箱去广告V1
+#!name = 小米音箱去广告V1.0
 #!desc = 专属零误伤纯净版：0 JS 纯原生 Rewrite，精准拦截小米音箱开屏广告、首页横幅推广、音源弹窗及促销横幅；新增 marketing-aibox.v.mitvos.com 精准 QUIC 阻断防止绕过 MitM，不误伤付费页外正常接口
 #!openUrl = https://apps.apple.com/app/id1270594280
 #!author = WansenSpace

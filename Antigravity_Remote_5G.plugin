@@ -1,11 +1,11 @@
-#!name = Antigravity 5G V2
+#!name = Antigravity 5G V1.0
 #!desc = 精准放行 Antigravity 信令、登录授权、推送及 Google/GCP 官方 IPv4 STUN/TURN 走指定策略，仅精准秒拒 Google/Antigravity 域名的 HTTP/3 QUIC（零误伤国内 App QUIC），秒拒无 IPv6 出口节点会触发异常诊断的 Google IPv6 TURN，并拦截所有非 Google STUN 防真实 IP 泄露（与 Loon ip-mode=dual / ipv6-vif=auto 及 Tailscale/Apollo 串流 100% 共存）
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.1
-#!date = 2026-12-29
+#!date = 2026-12-30
 
 [Rule]
 # === 0. 精准秒拒 Google/Antigravity 域名的 HTTP/3 QUIC，强制信令 0ms 回落 TCP 443（绝不误伤抖音/微信/App Store 等国内直连 QUIC） ===

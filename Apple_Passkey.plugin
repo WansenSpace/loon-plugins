@@ -1,11 +1,11 @@
-#!name = Apple PassKey V2
+#!name = Apple PassKey V1.0
 #!desc = 解决 iOS 开启美国等高延迟代理后，使用苹果通行密钥（Passkey）扫描电脑卡顿、长时间显示“正在连接”或超时失败的问题；双栈绕过 Apple caBLE/APNs IPv4+IPv6 TUN 虚拟网卡与 Fake-IP，不影响其他代理流量
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/icons/Apple_Passkey.png
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.1
-#!date = 2026-12-29
+#!date = 2026-12-30
 
 [General]
 # === 绕过 TUN 虚拟网卡（Apple caBLE IPv4 + APNs 亚太 IPv4 + 亚太 IPv6 网段），彻底免进 TUN 拖慢 ===

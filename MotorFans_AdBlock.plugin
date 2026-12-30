@@ -1,4 +1,4 @@
-#!name = 摩托范去广告V1
+#!name = 摩托范去广告V1.0
 #!desc = 移除摩托范开屏广告、弹窗广告、横幅广告、文末广告与文章/商品推荐及广告下发，移除我的页面商品推荐并精简搜索与配置页面（Loon 3.5+ 引擎层状态码 200 前置过滤 + 精准 QUIC 阻断）
 #!openUrl = https://apps.apple.com/app/id1234889389
 #!author = WansenSpace

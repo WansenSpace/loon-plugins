@@ -1,4 +1,4 @@
-#!name = 什么值得买去广告V1
+#!name = 什么值得买去广告V1.0
 #!desc = 自研纯净版（0 JS 纯规则 + Loon 3.5+ 原生 Rewrite + 自有 JQ）：阻断 adx-api 广告下发并精准拦截 10 个 MitM 域 QUIC 防绕过；全量 response if 前置状态码 200 引擎过滤；消除外部 JQ 依赖及 util/update 规则冲突，移除开屏、首页信息流/悬浮窗、好价、搜索、文章及「我的」页面广告
 #!openUrl = https://apps.apple.com/app/id518213356
 #!author = WansenSpace

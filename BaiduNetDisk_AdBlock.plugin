@@ -1,4 +1,4 @@
-#!name = 百度网盘去广告V1
+#!name = 百度网盘去广告V1.0
 #!desc = 自研纯净版（0 JS 纯规则与 Loon 3.5+ Rewrite）：精准阻断 pan.baidu.com 的 QUIC 防止绕过 MitM；拦截应用配置、签到任务、活动弹窗、广告配置、插件下发及热搜推荐接口；使用 response.json.jq 在响应状态码 200 时净化工具栏推荐项（移除小说、短剧、打印、求职推广入口）
 #!openUrl = https://apps.apple.com/app/id547166701
 #!author = WansenSpace

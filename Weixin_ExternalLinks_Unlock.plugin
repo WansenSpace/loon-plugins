@@ -1,4 +1,4 @@
-#!name = 微信外部链接解锁V1
+#!name = 微信外部链接解锁V1.0
 #!desc = 零 BoxJs 臃肿外壳的纯 Loon 3.5+ 原生实现：精准识别微信外部链接确认页（gray / newgray / empty / block），普通外链默认自动 302 跳过中间页并可选弹窗打开系统浏览器，支付宝收款/扫码链接一键通知唤起支付宝，Spotify 短链直提真实网址，被封禁链接解析并可选跳转 Wayback Machine 网页快照；引擎层按状态码 200 前置过滤与精准 QUIC 阻断，任何异常或非目标页面均原样透传绝不白屏
 #!openUrl = https://apps.apple.com/app/id414478124
 #!author = WansenSpace

@@ -1,4 +1,4 @@
-#!name = 闲鱼去广告V5
+#!name = 闲鱼去广告V1.0
 #!desc = 升级 Loon 3.5.1 Script V2 与原生 Rewrite V2：全量响应脚本前置 ${response.status} == 200 引擎层过滤，大幅减少无效响应缓冲与 JS 唤醒；精准阻断闲鱼/淘宝网关 QUIC 与阿里 AMDC 纯 IP 调度；毫秒级本地缓存透明遮蔽首页签到图标，深度净化开屏、信息流、搜索、弹窗及「我的」页面
 #!openUrl = https://apps.apple.com/app/id510909506
 #!author = WansenSpace

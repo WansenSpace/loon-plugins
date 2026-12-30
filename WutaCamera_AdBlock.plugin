@@ -1,4 +1,4 @@
-#!name = 无他相机去广告V1
+#!name = 无他相机去广告V1.0
 #!desc = 移除开屏广告、大日子营销、右小角广告、上传图片广告及拍摄页面推广，精简底栏；精准阻断目标域 QUIC 并前置 200 状态码过滤（0 JS 原生 Rewrite）
 #!openUrl = https://apps.apple.com/app/id1061534032
 #!author = WansenSpace

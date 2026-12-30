@@ -1,4 +1,4 @@
-#!name = 高德地图去广告V1
+#!name = 高德地图去广告V1.0
 #!desc = 移除开屏广告、首页推荐、搜索推荐、打车广告、地点推荐及广告，精简我的页面；纯原生 Rewrite 0 JS 架构，自有化两份 JQ 过滤规则，精准阻断 6 个 MitM 域 QUIC 防止绕过且绝不影响定位与导航。
 #!openUrl = https://apps.apple.com/app/id461703208
 #!author = WansenSpace

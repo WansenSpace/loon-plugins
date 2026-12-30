@@ -1,4 +1,4 @@
-#!name = 豆瓣去广告V1
+#!name = 豆瓣去广告V1.0
 #!desc = 移除豆瓣开屏广告、各页面信息流广告、电影板块广告、首页横幅及搜索填充词。0 JS 纯规则与精准 Rewrite 架构，定向禁用目标域名 QUIC 保障 MitM 稳定命中（App Store 原版受证书校验限制，需可 MitM 环境方能生效）。
 #!openUrl = https://apps.apple.com/app/id907002334
 #!author = WansenSpace

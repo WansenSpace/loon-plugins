@@ -1,4 +1,4 @@
-#!name = 抖音汽水音乐去广告
+#!name = 抖音汽水音乐去广告V1.0
 #!desc = 专属零报错纯净版：采用纯 [Rule] 规则层拦截汽水音乐广告接口、穿山甲广告联盟与字节遥测统计；彻底移除会触发新版 SSL Pinning 100% 失败的 api5-lq.qishui.com MitM，且不碰 *.douyin.com 与抖音正常影音/搜索/图文域名，零 MitM 失败、零内存负担、与 Douyin.list 100% 共存
 #!openUrl = https://apps.apple.com/app/id1596070895
 #!author = WansenSpace
@@ -7,7 +7,7 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.1
-#!date = 2026-12-29
+#!date = 2026-12-30
 
 [Rule]
 # === 1. 汽水音乐专属广告与遥测节点（纯规则层 0ms 拦截，绝不对 api5-lq.qishui.com 做 MitM 防 SSL Pinning 失败） ===

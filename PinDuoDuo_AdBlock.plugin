@@ -1,4 +1,4 @@
-#!name = 拼多多去广告V1
+#!name = 拼多多去广告V1.0
 #!desc = 移除开屏广告、底栏多多视频、会场入口、聊天页面精选推荐及推广，精简首页、个人中心与扫码取件页；自研 V1 彻底删除上游失效内网 JS 替换 Bug、去重规则与 JSON 删除字段，引擎层前置 status==200 过滤与精准 QUIC 阻断
 #!openUrl = https://apps.apple.com/app/id1044283059
 #!author = WansenSpace

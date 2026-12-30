@@ -1,4 +1,4 @@
-#!name = 京东去广告V2
+#!name = 京东去广告V1.0
 #!desc = 自研纯净去广告版 V2：阻断京东诊断域名与 api.m.jd.com QUIC 防止绕过 MitM；支持 /client.action、/api 及根路径 /，修复仅匹配 ?functionId= 导致前置 appid= 等参数 (&functionId=) 或 POST 请求体传参全漏判的 0 触发根因；引擎层前置 ${response.status} == 200 过滤并安全净化开屏、首页、新品、物流、订单与个人页推广内容（仅 MitM api.m.jd.com，绝不触碰京东比价 in.m.jd.com）
 #!openUrl = https://apps.apple.com/app/id414245413
 #!author = WansenSpace
