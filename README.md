@@ -189,26 +189,26 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/PinDuoDuo_AdBlock.plugin
   ```
 
-### 27. 小红书去广告V2（`RedPaper_AdBlock.plugin`）
-- **功能**：V2 将 QUIC 阻断精准收窄至 5 个 MitM 域（放行其余图床/视频 CDN 原生 QUIC 提速）+ 9 条原生 Rewrite + 12 条 Script V2（全部前置 `status==200`），自研 `scripts/redpaper_adblock.js` 零崩溃保障去广告与无水印保存。
+### 27. 小红书去广告V3（`RedPaper_AdBlock.plugin`）
+- **功能**：V3 新增精准拦截小红书纯广告图床/视频 CDN（`ads-i*`/`ads-img*`/`ads-video*.xhscdn.com`，零误伤正常 `sns-*`/`fe-static`/`ci` 笔记图片与视频 CDN）；延续 V2 仅对 5 个 MitM 域精准阻断 QUIC（放行其余图床/视频 CDN 原生 QUIC 提速）+ 9 条原生 Rewrite + 12 条 Script V2（全部前置 `status==200`），自研 `scripts/redpaper_adblock.js` 零崩溃保障去广告与无水印保存。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/RedPaper_AdBlock.plugin
   ```
 
-### 28. Rex影视分流V4（`Rex_Emby_Routing.plugin`）
-- **功能**：纯 `[Rule]` 零 MitM 专属 Rex / Emby 媒体服全链路分流（29 条规则，“能直连绝不走代理”，代理仅用新加坡/日本最快线，绝不走香港、不烧主力美线）：
+### 28. Rex影视分流V5（`Rex_Emby_Routing.plugin`）
+- **功能**：纯 `[Rule]` 零 MitM 专属 Rex / Emby 媒体服全链路分流（30 条规则，“能直连绝不走代理”，代理仅用新加坡/日本最快线，绝不走香港、不烧主力美线）：
   - **精准阻断 QUIC + 秒拒死链（2 条）**：仅对海外代理域精准 `AND` 阻断 QUIC（完整释放全部直连域高速 QUIC），并 `0ms REJECT` 失效死链 `rex.openharbor.dpdns.org`；
-  - **实测直连最快 / 拒代理（`DIRECT` · 11 组 / 12 条）**：`rexnow.tv`、`drivemby.com`、`eb.atrct.cn` + `cmecloud.cn`、`goemby.entertang.work`、`emby.bangumi.ca`、`ani.cappuccino.moe`、`cdn.aurx.top`（V4 新增直连高速 CDN）、`rex.fwd.ccwu.cc`、`trakt.tv`、`media-imdb.com`、`lrclib.net`；
-  - **新加坡自动策略（10 组 / 11 条）**：`image.tmdb.org`、`emby.fool.im`、`feimu.tv`、`yuchu.tv`（V4 新增免绕美）、`emby.aurx.top`（V4 新增）、`rexnow.app`、`theotherdb.org`、`missav.fans` / `missav.mrst.one`、`streambridge-studio-markers.vercel.app`、`theintrodb.org`（V4 由日本迁新加坡消除 4.5s 抖动）；
+  - **实测直连最快 / 拒代理（`DIRECT` · 11 组 / 12 条）**：`rexnow.tv`、`drivemby.com`、`eb.atrct.cn` + `cmecloud.cn`、`goemby.entertang.work`、`emby.bangumi.ca`、`ani.cappuccino.moe`、`cdn.aurx.top`（直连高速 CDN）、`rex.fwd.ccwu.cc`、`trakt.tv`、`media-imdb.com`、`lrclib.net`；
+  - **新加坡自动策略（11 组 / 12 条）**：`image.tmdb.org`、`emby.fool.im`、`feimu.tv`、`yuchu.tv`、`emby.aurx.top`、`orrin.20031104.xyz`（V5 新增 Cloudflare Emby 免绕美）、`rexnow.app`、`theotherdb.org`、`missav.fans` / `missav.mrst.one`、`streambridge-studio-markers.vercel.app`、`theintrodb.org`；
   - **日本自动策略（3 组 / 4 条）**：`themoviedb.org` / `tmdb.org`、`rex.778477.xyz`、`introdb.app`。
 - **订阅链接（安装时不覆盖默认策略，保留内置三路分流）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Rex_Emby_Routing.plugin
   ```
 
-### 29. 通用广告与悬浮窗补充V1（`General_AdBlock_Supplement.plugin`）
-- **功能**：0-MitM、0-JS、零耗电纯 `[Rule]` 补充底座（207 条精挑零误杀规则，与 #1 HTTPDNS、#2 广告平台拦截器互补）：精准拦截后台偷跑 52MB 的 TikTok 小游戏（`tiktok-minis.us/.com`）及日本区激励挂件/SSP 域（`ug-incentive` / `sf-ssp.tiktokcdn.com`）、Speedtest/Ookla 与海外聚合横幅 SSP、国内中小 App 互动悬浮小组件/摇一摇 SDK（推啊/兑吧/变现猫/倍孜/章鱼/TopOn/Sigmob 等）及四大联盟与厂商纯广告子域，严守金融/支付/微信/支付宝/系统核心域零误杀红线。
+### 29. 通用广告与悬浮窗补充V2（`General_AdBlock_Supplement.plugin`）
+- **功能**：0-MitM、0-JS、零耗电纯 `[Rule]` 补充底座（209 条精挑零误杀规则，与 #1 HTTPDNS、#2 广告平台拦截器互补）：精准拦截后台偷跑 52MB 的 TikTok 小游戏（`tiktok-minis.us/.com`）及日本区激励挂件/SSP 域（`ug-incentive` / `sf-ssp.tiktokcdn.com`）、V2 新增拦截字节国内内置小游戏引擎偷跑包（`dailygn.com` 仅限 `mgsdk` 子域 + `bdgp.cc` 仅限 `stark-cdn` 子域，零误伤抖音/番茄小说/TikTok 主业务）、Speedtest/Ookla 与海外聚合横幅 SSP、国内中小 App 互动悬浮小组件/摇一摇 SDK（推啊/兑吧/变现猫/倍孜/章鱼/TopOn/Sigmob 等）及四大联盟与厂商纯广告子域，严守金融/支付/微信/支付宝/系统核心域零误杀红线。
 - **订阅链接（安装后排在 #1 HTTPDNS 与 #2 广告平台拦截器之后）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/General_AdBlock_Supplement.plugin
