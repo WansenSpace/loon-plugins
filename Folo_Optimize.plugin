@@ -1,0 +1,37 @@
+#!name = Folo优化V1.0
+#!desc = Folo (Follow) App 本体专属优化插件（0 JS 极速架构，与 cnBeta 图片修复V1.0 职责解耦、零冲突）：1）Folo 全系本体子域（api/icons/img/img-proxy/webp/ota/assets/tts 等 *.folo.is 与 *.follow.is）独立分流至可调低延迟策略（推荐日本/香港自动策略）；2）精准拦截 Folo 启动与刷新时漏网的 PostHog 行为追踪遥测（us/eu/app.posthog.com），0ms 秒拒省电省流；3）Loon 3.5+ 原生 0-JS Rewrite 根治 Folo 客户端拼接 icons.folo.is/undefined 或空 url 导致的 img.folo.is 反复 HTTP 400 脏请求，0ms 本地返回合法透明图。严格最小化 MitM（仅 5 个图片代理域，绝不碰 api/icons/ota/assets/tts.folo.is 与 img.wansen.cc.cd）。
+#!author = WansenSpace
+#!tag = Folo, 优化
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e2/71/4a/e2714ad7-e11d-0525-e599-e310befca80d/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Rule]
+# === 1. 仅对 5 个 MitM 图片代理域精准屏蔽 QUIC（UDP 443），确保原生 Rewrite 稳定命中；api/icons/ota/assets/tts.folo.is 保留原生协议 ===
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, img.folo.is), (DOMAIN, img-proxy.folo.is), (DOMAIN, webp.folo.is), (DOMAIN, img.follow.is), (DOMAIN, webp.follow.is)))), REJECT
+
+# === 2. 精准拦截 Folo 客户端漏网的 PostHog 行为追踪与遥测上报（保留 posthog.com 官网可正常访问） ===
+DOMAIN, us.posthog.com, REJECT
+DOMAIN, us.i.posthog.com, REJECT
+DOMAIN, us-assets.i.posthog.com, REJECT
+DOMAIN, eu.posthog.com, REJECT
+DOMAIN, eu.i.posthog.com, REJECT
+DOMAIN, eu-assets.i.posthog.com, REJECT
+DOMAIN, app.posthog.com, REJECT
+
+# === 3. Folo (Follow) App 本体全系子域独立分流（api/icons/img/img-proxy/webp/ota/assets/tts 等，推荐绑定日本/香港自动策略） ===
+DOMAIN-SUFFIX, folo.is, PROXY
+DOMAIN-SUFFIX, follow.is, PROXY
+
+[Rewrite]
+# === 0-JS 原生请求级拦截：根治 Folo 客户端拼接 icons.folo.is/undefined 或 undefined/null 导致的 img.folo.is 反复 HTTP 400 脏请求 ===
+request if ${url} ~= /^https?:\/\/(?:img|img-proxy|webp)\.(?:folo|follow)\.is\/.*[?&]url=(?:https?(?:%253A|%3A|:)(?:%252F|%2F|\/){2}icons\.(?:folo|follow)\.is(?:%252F|%2F|\/)(?:undefined|null)(?:%252F|%2F|\/)?|(?:undefined|null))(?:[&#]|$)/i then reject_img(200)
+
+# === 0-JS 原生请求级拦截：拦截 img.folo.is 缺失目标 url 值（url=& 或 url= 结尾）的无效 400 请求 ===
+request if ${url} ~= /^https?:\/\/(?:img|img-proxy|webp)\.(?:folo|follow)\.is\/.*[?&]url=(?:[&#]|$)/i then reject_img(200)
+
+[MitM]
+# 最小化 MitM：仅覆盖已开启 MitM 的 5 个图片代理域（零新增证书开销）；绝不把 api/icons/ota/assets/tts.folo.is 或 img.wansen.cc.cd 放进 MitM
+hostname = img.folo.is, img-proxy.folo.is, webp.folo.is, img.follow.is, webp.follow.is
