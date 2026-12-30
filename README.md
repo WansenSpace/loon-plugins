@@ -213,3 +213,32 @@
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/General_AdBlock_Supplement.plugin
   ```
+
+
+### 30. 节点质量查询V1.0（`Node_IP_Quality.plugin`）
+- **功能**：0 `[Rule]`、0 `[MitM]`、0 后台定时，1:1 复刻原版长按节点 IP 质量查询（归属地、ASN、原生/广播、IPPure / ipapi.is / Scamalytics / IP2Location / DB-IP / ipregistry / ipinfo.io 纯净度评分），支持 `MaskIP` 打码开关，彻底脱离外部脚本依赖。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Node_IP_Quality.plugin
+  ```
+
+### 31. 节点TCPing连通性测试V1.0（`Node_TCP_Check.plugin`）
+- **功能**：0 `[MitM]`、0 后台定时，1:1 复刻原版长按节点全球多地 TCPing 入口连通性测试（调用 `api.globalping.io`，仅含 1 条对应分流规则，推荐策略选 `MainProxy`），支持 `MaskIP` 打码开关，彻底脱离外部脚本依赖。
+- **订阅链接（推荐策略选 `MainProxy`）**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Node_TCP_Check.plugin
+  ```
+
+### 32. 节点流媒体检测V1.0（`Node_Media_Check.plugin`）
+- **功能**：0 `[Rule]`、0 `[MitM]`、0 后台定时，长按节点一键并发检测出口 GeoIP + 全部主流流媒体与 AI 解锁（YouTube Premium、Netflix、Disney+、TikTok、ChatGPT、Google Gemini、Claude、Spotify、Bilibili 港澳台），支持 `MaskIP` 打码开关。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Node_Media_Check.plugin
+  ```
+
+### 33. 自动加入TF V1.0（`Auto_Join_TF.plugin`）
+- **功能**：防呆自研版 TestFlight 自动抢名额插件（平时保持关闭、抢满员名额时按需启停）：默认关闭令牌捕获与定时任务，未抓令牌或未填 `APP_ID` 时静默退出绝不炸错；支持直接粘贴完整 `https://testflight.apple.com/join/xxx` 链接自动提取短码；仅精准阻断 `testflight.apple.com` QUIC，抢到后自动移出待抢列表。
+- **订阅链接（默认关闭，抢名额时按需启用）**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Auto_Join_TF.plugin
+  ```

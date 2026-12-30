@@ -1,0 +1,13 @@
+#!name = 节点质量查询V1.0
+#!desc = 适用于Loon的节点质量查询。在节点（策略）页面选择一个节点长按，出现菜单后点击。测试某些出站倾向（使用）IPv6的节点会导致ippure查询不到。由于某些网站是抓取内容分析，可能会偶尔失败。MaskIP:是否对IP后一半进行打码（需要截图分享则打开）。
+#!author = WansenSpace
+#!select = MaskIP,false,true
+#!tag = 节点质量
+#!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Speedtest.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Script]
+generic script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/node_ip_quality.js, timeout=15, tag=节点质量查询, img-url=globe.asia.australia.system

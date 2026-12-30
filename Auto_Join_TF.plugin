@@ -1,0 +1,25 @@
+#!name = 自动加入TF V1.0
+#!desc = 防呆自研版 TestFlight 自动抢名额插件：仅精准拦截 testflight.apple.com 的 QUIC（绝不全局屏蔽 QUIC），未抓令牌或未填邀请码时静默退出绝不炸弹窗；支持直接粘贴完整 https://testflight.apple.com/join/xxx 链接自动提取短码，抢到名额后自动发送通知并将对应短码移出待抢列表。
+#!openUrl = https://apps.apple.com/app/id899247664
+#!author = WansenSpace
+#!tag = 功能增强
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TestFlight.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+
+[Argument]
+APP_ID = input, "", tag = TF邀请码(逗号分隔), desc = 填 https://testflight.apple.com/join/ 后面的字母数字短码，不是纯数字ID
+CaptureToken = switch, false, tag = 捕获账号令牌(抓完即关), desc = 开启后打开TestFlight点一下，弹窗提示成功后再立刻关闭
+RunTask = switch, false, tag = 启用定时抢名额, desc = 默认关闭，抓完令牌并填好邀请码后再开启（每5分钟自动检查一次），抢到后请关闭整个插件
+
+[Rule]
+AND, ((PROTOCOL, QUIC), (DOMAIN, testflight.apple.com)), REJECT
+
+[Script]
+http-request ^https:\/\/testflight\.apple\.com\/v3\/accounts\/.*\/apps$ script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/auto_join_tf.js, requires-body=false, tag=TF捕获令牌, enable={CaptureToken}
+cron "*/5 * * * *" script-path=https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/auto_join_tf.js, tag=TF自动加入, timeout=30, enable={RunTask}, argument="APP_ID={APP_ID}"
+
+[MitM]
+hostname = testflight.apple.com
