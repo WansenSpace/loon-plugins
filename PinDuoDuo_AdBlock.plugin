@@ -1,5 +1,5 @@
-#!name = 拼多多去广告V1.0
-#!desc = 移除开屏广告、底栏多多视频、会场入口、聊天页面精选推荐及推广，精简首页、个人中心与扫码取件页；自研 V1 彻底删除上游失效内网 JS 替换 Bug、去重规则与 JSON 删除字段，引擎层前置 status==200 过滤与精准 QUIC 阻断
+#!name = 拼多多去广告V1.1
+#!desc = 移除开屏广告（/api/cappuccino/splash）、首页/个人中心/聊天全局营销弹窗、底栏多多视频、会场入口及活动预加载，精简首页、个人中心与扫码取件页；V1.1 基于实机抓包修复 IPv6 无参数 HTTPDNS 绕过（/d5、/v3/d）、补齐 homepage/hub/refresh 增量刷新裁剪与 mhu_lucky_prefetch 拦截，全程引擎层前置 status==200 过滤与精准 QUIC 阻断
 #!openUrl = https://apps.apple.com/app/id1044283059
 #!author = WansenSpace
 #!tag = 去广告
@@ -7,12 +7,12 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2026-12-31
 
 [Rule]
-# === 1. 拦截拼多多 HTTPDNS 与精准 QUIC 阻断（防止绕过 MitM 且不误伤其他 App） ===
-AND, ((URL-REGEX, "^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/d(\d)?"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT
-AND, ((URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT
+# === 1. 拦截拼多多 HTTPDNS 与精准 QUIC 阻断（覆盖 /d、/d5、/v3/d 及无查询参数 POST，防止绕过 MitM） ===
+AND, ((URL-REGEX, "^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/v\d+)?\/d\d?(?:\?|$)"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT
+AND, ((URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\](?:\/v\d+)?\/d\d?(?:\?|$)"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT
 AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, api.pinduoduo.com), (DOMAIN, m.pinduoduo.net)))), REJECT
 
 # === 2. 拼多多自有遥测、推送与广告跟踪域（已去重，保留评价/客服关键域） ===
@@ -33,10 +33,12 @@ DOMAIN, apm-a.pinduoduo.com, REJECT
 # DOMAIN, m.pinduoduo.net, REJECT // 导致无法发送客服消息
 
 [Rewrite]
-# === 1. 请求层直接拦截推广、推荐与冗余营销接口 ===
+# === 1. 请求层直接拦截开屏、全局弹窗、活动预加载与冗余营销接口 ===
+request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/cappuccino\/splash(?:\?|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m\.pinduoduo\.net\/mhu_lucky_prefetch\.json(?:\?|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/aristotle\/unrated_order_for_unreceived_tab\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/aristotle\/query_order_list_tabs_element\?/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/aquarius\/hungary\/global\/homepage\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/aquarius\/hungary\/global\/(?:homepage|personal_center|chat)(?:\?|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/caterham\/v3\/query\/order_express_group\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/search_hotquery\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/zaire_biz\/chat\/resource\/get_list_data\?/i then reject_dict(200)
@@ -57,12 +59,12 @@ request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/buffon\/nasus\/recomm
 # 商品详情 - 精选推荐
 request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/caterham\/v2\/query\/goods_detail_with_tags\?/i then reject_dict(200)
 
-# === 2. 响应层 JSON 原生裁剪（前置 status==200 过滤，免无效缓冲） ===
+# === 2. 响应层 JSON 原生裁剪（前置 status==200 过滤，覆盖首次加载与 refresh 刷新，免无效缓冲） ===
 # 首页活动横幅与热搜（已去重 irregular_banner_dy）
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub\?/i then response.json.delete(["result.dy_module.irregular_banner_dy", "result.icon_set", "result.search_bar_hot_query"])
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub(?:\/refresh)?\?/i then response.json.delete(["result.dy_module.irregular_banner_dy", "result.icon_set", "result.search_bar_hot_query"])
 
-# 精简底栏入口、移除顶部标签图片
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub\?/i then response.json.jq(".result.bottom_tabs? |= map(select(.link | IN(\"index.html\", \"chat_list.html\", \"personal.html\"))) | .result.buffer_bottom_tabs? |= map(select(.link | IN(\"index.html\", \"chat_list.html\", \"personal.html\"))) | .result.all_top_opts |= map(del(.selected_image, .image, .height, .width))")
+# 精简底栏入口、移除顶部标签图片（对 partial refresh 响应安全判空）
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub(?:\/refresh)?\?/i then response.json.jq("(if (try (.result.bottom_tabs | type) catch null) == \"array\" then .result.bottom_tabs |= map(select(.link | IN(\"index.html\", \"chat_list.html\", \"personal.html\"))) else . end) | (if (try (.result.buffer_bottom_tabs | type) catch null) == \"array\" then .result.buffer_bottom_tabs |= map(select(.link | IN(\"index.html\", \"chat_list.html\", \"personal.html\"))) else . end) | (if (try (.result.all_top_opts | type) catch null) == \"array\" then .result.all_top_opts |= map(del(.selected_image, .image, .height, .width)) else . end)")
 
 response if ${response.status} == 200 && ${url} ~= /^https:\/\/api\.pinduoduo\.com\/search\?/i then response.json.delete("expansion")
 
