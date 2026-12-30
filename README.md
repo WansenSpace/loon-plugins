@@ -215,22 +215,22 @@
   ```
 
 
-### 30. 节点质量查询V1.0（`Node_IP_Quality.plugin`）
-- **功能**：0 `[Rule]`、0 `[MitM]`、0 后台定时，1:1 复刻原版长按节点 IP 质量查询（归属地、ASN、原生/广播、IPPure / ipapi.is / Scamalytics / IP2Location / DB-IP / ipregistry / ipinfo.io 纯净度评分），支持 `MaskIP` 打码开关，彻底脱离外部脚本依赖。
+### 30. 节点质量查询V1.1（`Node_IP_Quality.plugin`）
+- **功能**：0 `[Rule]`、0 `[MitM]`、0 后台定时，1:1 复刻原版长按节点 IP 质量查询（归属地、ASN、原生/广播、IPPure / ipapi.is / Scamalytics / IP2Location / DB-IP / ipregistry / ipinfo.io 纯净度评分），V1.1 新增四源 IPv4 并发竞速彻底消灭机场共享 IP 在 `ip-api.com` 报 429 限流失败，支持 `MaskIP` 打码开关。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Node_IP_Quality.plugin
   ```
 
-### 31. 节点TCPing连通性测试V1.0（`Node_TCP_Check.plugin`）
-- **功能**：0 `[MitM]`、0 后台定时，1:1 复刻原版长按节点全球多地 TCPing 入口连通性测试（调用 `api.globalping.io`，仅含 1 条对应分流规则，推荐策略选 `MainProxy`），支持 `MaskIP` 打码开关，彻底脱离外部脚本依赖。
+### 31. 节点TCPing连通性测试V1.1（`Node_TCP_Check.plugin`）
+- **功能**：0 `[MitM]`、0 后台定时，1:1 复刻原版长按节点全球多地 TCPing 入口连通性测试（调用 `api.globalping.io`，仅含 1 条对应分流规则，推荐策略选 `MainProxy`），V1.1 新增节点出站三源并发竞速（`ippure`/`ip-api`/`ipinfo`）消除 `ip-api.com` 429 误报不可达，支持 `MaskIP` 打码开关。
 - **订阅链接（推荐策略选 `MainProxy`）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Node_TCP_Check.plugin
   ```
 
-### 32. 节点流媒体检测V1.1（`Node_Media_Check.plugin`）
-- **功能**：0 `[Rule]`、0 `[MitM]`、0 后台定时，长按节点一键并发检测出口 GeoIP + 全部主流流媒体与 AI 解锁（YouTube Premium、Netflix、Disney+、TikTok、ChatGPT、Google Gemini、Claude、Spotify、Bilibili 港澳台），支持 `MaskIP` 打码开关。
+### 32. 节点流媒体检测V1.2（`Node_Media_Check.plugin`）
+- **功能**：0 `[Rule]`、0 `[MitM]`、0 后台定时，长按节点全并发 ~4 秒极速检测出口 GeoIP + 10 大主流流媒体与 AI 解锁（YouTube Premium、Netflix、Disney+、TikTok、ChatGPT、Google Gemini、Claude、Google 搜索防送中、Spotify、Bilibili 港澳台），全部接口经 Loon 3.5 真机实测验证，支持 `MaskIP` 打码开关。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Node_Media_Check.plugin

@@ -1,7 +1,14 @@
 const IPPURE_URL = "https://my.ippure.com/v1/info";
 const IPV4_API = "http://ip-api.com/json?lang=zh-CN";
+const IPIFY_V4_URL = "https://api4.ipify.org?format=json";
 const IPAPI_IS_URL = "https://api.ipapi.is/";
 const REQUEST_TIMEOUT_MS = 9000;
+
+function isValidIp(s) {
+  if (!s || typeof s !== "string") return false;
+  const v = s.trim();
+  return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(v) || /^[0-9a-fA-F:]{3,39}$/.test(v);
+}
 
 // 从环境参数获取节点名，兼容 $persistentStore 与 $argument 读取 MaskIP
 const params = typeof $environment !== "undefined" && $environment.params ? $environment.params : {};
@@ -387,34 +394,58 @@ async function fetchIpinfoIo(ip) {
 
   let ip = null;
   let cachedIpapiResponse = null;
+  let cachedIppureBase = null;
 
-  try {
-    const { data: ipv4Data } = await httpGet(IPV4_API);
-    const ipv4Json = safeJsonParse(ipv4Data);
-    ip = ipv4Json?.query || ipv4Json?.ip || String(ipv4Data || "").trim();
-  } catch (_) {}
+  // 并发竞速获取出口 IPv4（避免单一 ip-api.com 对机场共享 IP 返回 429 限流导致失败）
+  const [ipifyRes, ipApiRes, ippureRes] = await Promise.allSettled([
+    httpGet(IPIFY_V4_URL),
+    httpGet(IPV4_API),
+    httpGet(IPPURE_URL)
+  ]);
+
+  if (ippureRes.status === "fulfilled") {
+    cachedIppureBase = safeJsonParse(ippureRes.value.data);
+  }
+
+  if (ipifyRes.status === "fulfilled") {
+    const j = safeJsonParse(ipifyRes.value.data);
+    const cand = (j && j.ip) ? String(j.ip).trim() : String(ipifyRes.value.data || "").trim();
+    if (isValidIp(cand)) ip = cand;
+  }
+
+  if (!ip && ipApiRes.status === "fulfilled") {
+    const j = safeJsonParse(ipApiRes.value.data);
+    const cand = j && (j.query || j.ip) ? String(j.query || j.ip).trim() : "";
+    if (isValidIp(cand)) ip = cand;
+  }
 
   if (!ip) {
     try {
       const { data } = await httpGet(IPAPI_IS_URL);
       cachedIpapiResponse = safeJsonParse(data);
-      if (cachedIpapiResponse && cachedIpapiResponse.ip) {
+      if (cachedIpapiResponse && isValidIp(cachedIpapiResponse.ip)) {
         ip = cachedIpapiResponse.ip;
       }
     } catch (_) {}
   }
 
+  if (!ip && cachedIppureBase && isValidIp(cachedIppureBase.ip)) {
+    ip = cachedIppureBase.ip;
+  }
+
   if (!ip) {
-    $done({ title: "IP 纯净度", content: "获取 IPv4 失败", icon: "exclamationmark.triangle.fill" });
+    $done({ title: "IP 纯净度", content: "获取出口 IP 失败（多源均不可达）", icon: "exclamationmark.triangle.fill" });
     return;
   }
 
-  let ippureFraudScore = null;
-  try {
-    const { data } = await httpGet(IPPURE_URL);
-    const base = safeJsonParse(data);
-    if (base) ippureFraudScore = base.fraudScore;
-  } catch (_) {}
+  let ippureFraudScore = cachedIppureBase ? cachedIppureBase.fraudScore : null;
+  if (ippureFraudScore === null && !cachedIppureBase) {
+    try {
+      const { data } = await httpGet(IPPURE_URL);
+      const base = safeJsonParse(data);
+      if (base) ippureFraudScore = base.fraudScore;
+    } catch (_) {}
+  }
 
   const tasks = {
     ipapi: cachedIpapiResponse ? Promise.resolve(cachedIpapiResponse) : fetchIpapi(ip),

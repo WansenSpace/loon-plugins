@@ -1,4 +1,4 @@
-#!name = 节点TCPing连通性测试V1.0
+#!name = 节点TCPing连通性测试V1.1
 #!desc = 尝试使用全球多个位置对当前节点的入口进行TCPing，以判断入口是否是被运营商/GFW阻断或确认入口位置。一般仅TCP协议有效。在节点（策略）页面选择一个节点长按，出现菜单后点击。MaskIP:是否对IP后一半进行打码（需要截图分享则打开）。PROXY：该策略用于对查询TCPing的网站api发起请求（而非对该策略进行检测），切换策略以解决可能出现的速率限制。
 #!author = WansenSpace
 #!select = MaskIP,false,true

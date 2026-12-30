@@ -1,4 +1,5 @@
 const IP_API = "http://ip-api.com/json?lang=zh-CN";
+const IP_API_IPPURE = "https://my.ippure.com/v1/info";
 const IP_API_BACKUP = "https://ipinfo.io/json"; // 备用数据源
 const GLOBALPING_API = "https://api.globalping.io/v1/measurements";
 
@@ -86,11 +87,36 @@ async function run() {
 }
 
 async function checkGeo(node) {
+  const attempts = [
+    requestJson(IP_API_IPPURE, node, "GET").then((d) => {
+      if (!d || !d.ip) throw new Error("ippure 数据为空");
+      return {
+        ip: d.ip,
+        country: d.country || d.countryCode || "",
+        regionName: d.region || "",
+        city: d.city || "",
+        isp: d.asOrganization || (d.asn ? `AS${d.asn}` : "")
+      };
+    }),
+    requestJson(IP_API, node, "GET").then((data) => {
+      if (!data || data.status === "fail" || !data.query) {
+        throw new Error((data && data.message) || "IP 查询失败");
+      }
+      return data;
+    }),
+    requestJson(IP_API_BACKUP, node, "GET").then((data) => {
+      if (!data || !data.ip) throw new Error("备用源响应异常");
+      return {
+        ip: data.ip,
+        country: data.country || "",
+        region: data.region || "",
+        city: data.city || "",
+        isp: data.org || ""
+      };
+    })
+  ];
   try {
-    const data = await requestJson(IP_API, node, "GET");
-    if (data && data.status === "fail") {
-      return { ok: false, error: data.message || "IP 查询失败" };
-    }
+    const data = await raceForFirstSuccess(attempts);
     return { ok: true, data };
   } catch (error) {
     return { ok: false, error: error.message };
