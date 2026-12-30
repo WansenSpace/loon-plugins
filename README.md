@@ -229,7 +229,7 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Node_TCP_Check.plugin
   ```
 
-### 32. 节点流媒体检测V1.0（`Node_Media_Check.plugin`）
+### 32. 节点流媒体检测V1.1（`Node_Media_Check.plugin`）
 - **功能**：0 `[Rule]`、0 `[MitM]`、0 后台定时，长按节点一键并发检测出口 GeoIP + 全部主流流媒体与 AI 解锁（YouTube Premium、Netflix、Disney+、TikTok、ChatGPT、Google Gemini、Claude、Spotify、Bilibili 港澳台），支持 `MaskIP` 打码开关。
 - **订阅链接**：
   ```

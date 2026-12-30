@@ -87,7 +87,6 @@ function httpGet(url, extraHeaders = {}, optionsOverride = {}) {
     const options = Object.assign(
       {
         url,
-        timeout: Math.ceil(REQUEST_TIMEOUT_MS / 1000),
         headers: Object.assign(
           {
             "User-Agent": DESKTOP_UA,
