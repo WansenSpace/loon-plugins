@@ -1,5 +1,5 @@
-#!name = cnBeta 图片修复V1.0
-#!desc = 彻底脱离 Loon MitM 上游单连接瓶颈的边缘网关架构：Loon 仅对 cnBeta/TechPowerUp/NASA巨图/NDTV/MichiganMedicine（含直连与 Folo 代理单跳）做本地 0ms 302 转发，全部图片字节交给不开 MitM 的边缘网关（默认 img.wansen.cc.cd）由 iOS 原生并发 HTTP/3+H2 秒开；内置大图智能转 WebP 开关（≤600KB 普通图原画秒出、PNG 及 >600KB 大图瘦身 80%~96% 失败自动回原图）；Loon 3.5+ 原生引擎级响应过滤（200 零唤醒 JS，403/415/429/5xx 三级救活含 assets.folo.is 头像，404 死头像含 Folo/GitHub/Google/Gravatar 转 68B 透明图 7 天缓存彻底闭嘴）；未填私钥时自动降级公共通道
+#!name = cnBeta 图片修复V1.1
+#!desc = 已与「Folo优化」职责解耦（Folo 全域分流交由独立插件负责），专注图片边缘加速：Loon 仅对 cnBeta/TechPowerUp/NASA巨图/NDTV/MichiganMedicine（含直连与 Folo 代理单跳）做本地 0ms 302 转发，全部图片字节交给不开 MitM 的边缘网关（默认 img.wansen.cc.cd）由 iOS 原生并发 HTTP/3+H2 秒开；内置大图智能转 WebP 开关（≤600KB 普通图原画秒出、PNG 及 >600KB 大图瘦身 80%~96% 失败自动回原图）；Loon 3.5+ 原生引擎级响应过滤（200 零唤醒 JS，403/415/429/5xx 三级救活含 assets.folo.is 头像，404 死头像含 Folo/GitHub/Google/Gravatar 转 68B 透明图 7 天缓存彻底闭嘴）；未填私钥时自动降级公共通道
 #!author = WansenSpace
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e2/71/4a/e2714ad7-e11d-0525-e599-e310befca80d/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
 #!system = iOS
@@ -16,7 +16,7 @@ gatewayKey = input, "", type=string, tag = 网关密钥, desc = 私有图片网�
 # === 仅对本地 0ms 转发的 MitM 图片入口屏蔽 QUIC；边缘网关 img.wansen.cc.cd 与 api/icons/assets.folo.is 保留原生高速协议 ===
 AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN-SUFFIX, cnbetacdn.com), (DOMAIN-SUFFIX, techpowerup.com), (DOMAIN, d2pn8kiwq2w21t.cloudfront.net), (DOMAIN, c.ndtvimg.com), (DOMAIN, www.michiganmedicine.org), (DOMAIN, img.folo.is), (DOMAIN, img-proxy.folo.is), (DOMAIN, webp.folo.is), (DOMAIN, img.follow.is), (DOMAIN, webp.follow.is)))), REJECT
 
-# === 边缘网关、cnBeta 全系、高频外链图床、Folo 全域、GitHub 头像与兜底代理统一走插件可调策略（推荐日本/香港自动策略） ===
+# === 边缘网关、cnBeta 全系、高频外链图床、GitHub 头像与兜底代理统一走插件可调策略（Folo 本体分流已解耦至 Folo优化；推荐日本/香港自动策略） ===
 DOMAIN, img.wansen.cc.cd, PROXY
 DOMAIN-SUFFIX, cnbetacdn.com, PROXY
 DOMAIN-SUFFIX, cnbeta.com.tw, PROXY
@@ -25,8 +25,6 @@ DOMAIN-SUFFIX, techpowerup.com, PROXY
 DOMAIN, d2pn8kiwq2w21t.cloudfront.net, PROXY
 DOMAIN, c.ndtvimg.com, PROXY
 DOMAIN, www.michiganmedicine.org, PROXY
-DOMAIN-SUFFIX, folo.is, PROXY
-DOMAIN-SUFFIX, follow.is, PROXY
 DOMAIN, images.weserv.nl, PROXY
 DOMAIN, external-content.duckduckgo.com, PROXY
 DOMAIN, avatars.githubusercontent.com, PROXY
