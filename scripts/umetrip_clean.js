@@ -1,5 +1,5 @@
 /*
- * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V7 (Loon http-response, binary-body-mode=true)
+ * 航旅纵横 (Umetrip) 深度去广告与页面精简脚本 V10 (Loon 3.5+ Script V2 response if, binary_body_mode=true)
  * 仓库：https://github.com/WansenSpace/loon-plugins
  * 原理：
  *   航旅纵横 /gateway/api/umetrip/native 使用未加密 Protobuf 响应，外层通用信封为：
@@ -13,10 +13,11 @@
  *   6. rpid=1000028 (umestartup.umetrip.com)      : 关闭自研 HTTPDNS (UmeDNS) 防绕过 MitM，归零弹窗计数与广告超时
  *   7. rpid=1000002 (umehome.umetrip.com)         : 精简首页探索页（移除右上角积分入口、机上商城、周年庆及推广卡片，保留搜索/消息/金刚位）
  *   8. rpid=1000029 (opactivity.umetrip.com)      : 精简无行程首页瀑布流（仅保留机场概览卡片，移除酒店/租车/今日热议等推广）
- *   9. rpid=1100001 (umerp.umetrip.com)           : 精简「我的」页面 26.7 新版（移除腰部 Banner、会员卡、礼金中心、票券权益与底部一元惊喜运营位）
+ *   9. rpid=1100001 (umerp.umetrip.com)           : 精简「我的」页面 26.7 新版（多分区/多 item 扫描、忽略 advert 大小写、整槽移除腰部 Banner/会员卡/礼金中心/礼金待领取横条/票券权益/一元惊喜运营位并设 no-store）
  *  10. rpid=1060060 (umeflightstatus.umetrip.com) : 移除「动态」Tab 底部榜单（热门/风景榜/盘旋榜/延误榜/准点榜/到达榜），保留实时动态与机场特情
- *  11. rpid=1430124 / 1430021 / 1430109 / 1430064 / 1430118 / 1430157 / 1800137 / 1800142 (sns.umetrip.com)
- *                                                 : 清空「经验」Tab 社区内容（1430124 保留 f1~f4 与 f13 触发 1430021 空列表回调以退出骨架屏）
+ *  11. rpid=1430002 (umerp.umetrip.com)           : 隐藏底部导航栏「经验」Tab（f4 置 0 并移除名称/图标/跳转入口）
+ *  12. rpid=1430124 / 1430021 / 1430109 / 1430064 / 1430118 / 1430157 / 1800137 / 1800142 (sns.umetrip.com)
+ *                                                 : 清空「经验」Tab 社区内容（1430021 返回合法空对象 0a 00 优雅退出骨架屏）
  */
 
 (function () {
@@ -206,6 +207,36 @@
       }
     }
     return -1;
+  }
+
+  function isReadableUtf8(bytes) {
+    if (!bytes || bytes.length === 0 || bytes.length > 2048) return false;
+    for (let i = 0; i < bytes.length; i++) {
+      const b = bytes[i];
+      if (b < 0x09 || (b > 0x0d && b < 0x20) || b === 0x7f) return false;
+    }
+    return true;
+  }
+
+  function collectStrings(fields, depth, out) {
+    if (!fields || depth > 2) return out;
+    for (let i = 0; i < fields.length; i++) {
+      const item = fields[i];
+      if (item.w !== 2 || !item.data || item.data.length === 0) continue;
+      if (isReadableUtf8(item.data)) {
+        const s = utf8Decode(item.data);
+        if (s && s.indexOf("\ufffd") === -1) {
+          out.push(s);
+        }
+      }
+      if (depth < 2 && item.data.length <= 4096) {
+        const nested = decodeFields(item.data);
+        if (nested && nested.length > 0) {
+          collectStrings(nested, depth + 1, out);
+        }
+      }
+    }
+    return out;
   }
 
   function getReqHeader(name) {
@@ -460,7 +491,7 @@
                 if (!slotFields) return true;
                 const slotId = getVarintField(slotFields, 2);
                 const slotTag = getStrField(slotFields, 37);
-                if (slotTag === "ADVERT" || DROP_HOME_SLOTS.has(slotId)) {
+                if (/^advert$/i.test(slotTag) || DROP_HOME_SLOTS.has(slotId)) {
                   return false;
                 }
                 const items = slotFields.filter((x) => x.f === 8 && x.w === 2);
@@ -539,53 +570,111 @@
       }
     }
 
-    // 6. 「我的」页面 26.7 新版 (1100001)：保留个人信息/订单栏/客服/发票，移除腰部 Banner、会员卡、礼金、票券与底部运营位
+    // 6. 「我的」页面 26.7 新版 (1100001)：保留个人信息/余额/订单栏/客服/发票，
+    //    遍历全部 f11 页面分区，修复 advert 大小写与多 item 漏网，整槽移除腰部 Banner、会员卡、礼金待领取横条、礼金中心、票券权益与底部运营位
     else if (rpid === "1100001") {
       const f7_1 = f7Fields.find((x) => x.f === 1 && x.w === 2);
       if (f7_1) {
         const myFields = decodeFields(f7_1.data);
         if (myFields) {
-          const pageField = myFields.find((x) => x.f === 11 && x.w === 2);
-          if (pageField) {
+          const DROP_MY_SLOTS = new Set([
+            2043,   // 我的页-腰部banner第三帧 (advert)
+            10664,  // 我的页面-会员卡片V3 (equity)
+            111402, // 礼金中心（优酷/芒果月卡推广）
+            111403, // 票券权益（满减券/礼金推广）
+            111404  // 个人中心_含一元惊喜底部运营位
+          ]);
+          const MY_AD_TAG_RE = /^(?:advert|ad|banner|promo)$/i;
+          const MY_AD_HEADER_RE = /(腰部banner|会员卡片|礼金中心|礼金待领取|票券权益|一元惊喜|运营位)/i;
+          const MY_AD_TEXT_RE = /(banner|会员卡片|会员中心|开通会员|航旅会|礼金中心|礼金待领取|领礼金|待领取.{0,6}礼金|礼金.{0,8}待领取|票券权益|满减券|一元惊喜|优酷|芒果TV|月卡推广|免费试用|运营位|广告)/i;
+          const MY_KEEP_TEXT_RE = /(我的订单|机票订单|酒店订单|火车票订单|全部订单|电子发票|报销凭证|发票报销|在线客服|联系客服|客服中心|常用乘机人|乘机人|账户余额|钱包余额|可用余额|实名认证|退改|值机|系统设置|隐私设置)/;
+
+          let myChanged = false;
+          for (let p = 0; p < myFields.length; p++) {
+            const pageField = myFields[p];
+            if (pageField.f !== 11 || pageField.w !== 2) continue;
             const pageFields = decodeFields(pageField.data);
-            if (pageFields) {
-              const DROP_MY_SLOTS = new Set([
-                2043,   // 我的页-腰部banner第三帧 (advert)
-                10664,  // 我的页面-会员卡片V3 (equity)
-                111402, // 礼金中心（优酷/芒果月卡推广）
-                111403, // 票券权益（满减券/礼金推广）
-                111404  // 个人中心_含一元惊喜底部运营位
-              ]);
-              const kept = pageFields.filter((pf) => {
-                if (pf.f !== 5 || pf.w !== 2) return true;
-                const slotFields = decodeFields(pf.data);
-                if (!slotFields) return true;
-                const slotId = getVarintField(slotFields, 2);
-                const slotTag = getStrField(slotFields, 37);
-                if (slotTag === "ADVERT" || DROP_MY_SLOTS.has(slotId)) {
-                  return false;
-                }
-                const items = slotFields.filter((x) => x.f === 8 && x.w === 2);
-                if (items.length === 1) {
-                  const itFields = decodeFields(items[0].data);
-                  if (itFields) {
-                    const title = getStrField(itFields, 3);
-                    if (/(banner|会员卡片|礼金中心|票券权益|一元惊喜|运营位|广告)/i.test(title)) {
-                      return false;
-                    }
-                  }
-                }
-                return true;
-              });
-              if (kept.length !== pageFields.length) {
-                pageField.data = encodeFields(kept);
-                pageField.dirty = true;
-                f7_1.data = encodeFields(myFields);
-                f7_1.dirty = true;
-                f7Field.data = encodeFields(f7Fields);
-                f7Field.dirty = true;
-                modified = true;
+            if (!pageFields) continue;
+
+            let pageChanged = false;
+            const kept = [];
+            for (let i = 0; i < pageFields.length; i++) {
+              const pf = pageFields[i];
+              if (pf.f !== 5 || pf.w !== 2) {
+                kept.push(pf);
+                continue;
               }
+              const slotFields = decodeFields(pf.data);
+              if (!slotFields) {
+                kept.push(pf);
+                continue;
+              }
+              const slotId = getVarintField(slotFields, 2);
+              const slotTag = getStrField(slotFields, 37);
+              if (MY_AD_TAG_RE.test(slotTag) || DROP_MY_SLOTS.has(slotId)) {
+                pageChanged = true;
+                continue;
+              }
+
+              const nonItemFields = slotFields.filter((x) => !(x.f === 8 && x.w === 2));
+              const items = slotFields.filter((x) => x.f === 8 && x.w === 2);
+              const headerText = collectStrings(nonItemFields, 0, []).join(" ");
+              const allSlotText = headerText + " " + collectStrings(items, 0, []).join(" ");
+
+              if (MY_AD_HEADER_RE.test(headerText) && !MY_KEEP_TEXT_RE.test(allSlotText)) {
+                pageChanged = true;
+                continue;
+              }
+
+              if (items.length > 0) {
+                let itemDropped = false;
+                const keptSlotFields = [];
+                let remainingItems = 0;
+                for (let j = 0; j < slotFields.length; j++) {
+                  const sf = slotFields[j];
+                  if (sf.f !== 8 || sf.w !== 2) {
+                    keptSlotFields.push(sf);
+                    continue;
+                  }
+                  const itFields = decodeFields(sf.data);
+                  const itText = itFields ? collectStrings(itFields, 0, []).join(" ") : "";
+                  if (itText && MY_AD_TEXT_RE.test(itText) && !MY_KEEP_TEXT_RE.test(itText)) {
+                    itemDropped = true;
+                    continue;
+                  }
+                  remainingItems++;
+                  keptSlotFields.push(sf);
+                }
+
+                if (itemDropped) {
+                  pageChanged = true;
+                  // 全部子卡片均被清除时，连同外层 f5 槽位容器整块移除，避免留下空白占位框
+                  if (remainingItems === 0) {
+                    continue;
+                  }
+                  pf.data = encodeFields(keptSlotFields);
+                  pf.dirty = true;
+                }
+              }
+
+              kept.push(pf);
+            }
+
+            if (pageChanged) {
+              pageField.data = encodeFields(kept);
+              pageField.dirty = true;
+              myChanged = true;
+            }
+          }
+
+          if (myChanged) {
+            f7_1.data = encodeFields(myFields);
+            f7_1.dirty = true;
+            f7Field.data = encodeFields(f7Fields);
+            f7Field.dirty = true;
+            modified = true;
+            if ($response.headers) {
+              customHeaders = Object.assign({}, $response.headers, { "Cache-Control": "no-store" });
             }
           }
         }

@@ -1,5 +1,5 @@
-#!name = 小红书去广告V1
-#!desc = 自研纯净健壮版：精准阻断小红书域名 QUIC 防绕过，原生 Rewrite 拦截水印/惊喜弹窗/信息流引导与搜索热榜推广；Loon 3.5+ Script V2 引擎层前置 status==200 过滤，移除开屏广告、信息流及搜索广告、关注页/详情页推荐，全面解锁图片/视频/评论区及正文实况照片无水印保存；脚本全量异常与空缓存保护零崩溃
+#!name = 小红书去广告V2
+#!desc = 自研纯净健壮版：仅对 5 个 MitM 域名精准阻断 QUIC（放行其余图床/CDN 子域原生 QUIC 提速），原生 Rewrite 拦截水印/惊喜弹窗/信息流引导与搜索热榜推广；Loon 3.5+ Script V2 引擎层前置 status==200 过滤，移除开屏广告、信息流及搜索广告、关注页/详情页推荐，全面解锁图片/视频/评论区及正文实况照片无水印保存；脚本全量异常与空缓存保护零崩溃
 #!openUrl = https://apps.apple.com/app/id741292507
 #!author = WansenSpace
 #!tag = 去广告
@@ -10,8 +10,8 @@
 #!date = 2026-12-30
 
 [Rule]
-# === 仅精准阻断小红书域名 QUIC，防止绕过 MitM 且不误伤其他 App ===
-AND, ((PROTOCOL, QUIC), (DOMAIN-SUFFIX, xiaohongshu.com)), REJECT
+# === 仅精准阻断 5 个 MitM 域名的 QUIC，放行其余小红书子域（图床/视频 CDN 等）原生 QUIC 提速 ===
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, ci.xiaohongshu.com), (DOMAIN, edith.xiaohongshu.com), (DOMAIN, rec.xiaohongshu.com), (DOMAIN, so.xiaohongshu.com), (DOMAIN, www.xiaohongshu.com)))), REJECT
 
 [Rewrite]
 # === 小红书水印 ===

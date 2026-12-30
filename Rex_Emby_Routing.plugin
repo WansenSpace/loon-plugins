@@ -1,5 +1,5 @@
-#!name = Rex影视分流V3
-#!desc = Rex 播放器专属全链路分流插件（纯规则零 MitM、基于 iPhone Loon 真机 22 域×3 路实测，“能直连绝不走代理”，代理仅用新加坡/日本最快线，绝不走香港、不烧主力美线）：① 精准阻断代理域 QUIC + 0ms 秒拒失效死链 rex.openharbor.dpdns.org；② 10 组能直连且更快/拒代理服务锁定 DIRECT（Rex 主服 / Drivemby 58ms / 乐蛙 63ms + 移动云 cmecloud.cn / ETFLIX 194ms / nyamedia 280ms / AniHub 154ms / rex.fwd.ccwu.cc 54ms / Trakt 185ms / IMDb 预告片 181ms / LRCLIB 歌词 208ms）；③ 新加坡极速组锁定「新加坡自动策略」（TMDB 海报 77ms / Phoenix 106ms / 飞幕 3/3 稳通 / rexnow.app 221ms / TheOtherDB / MissAV / StreamBridge 章节标记 274ms）；④ 日本极速组锁定「日本自动策略」（TMDB API 225ms / rex.778477.xyz 159ms / IntroDB / TheIntroDB）；完整保留所有国内与直连服高速 QUIC
+#!name = Rex影视分流V4
+#!desc = Rex 播放器专属全链路分流插件（纯规则零 MitM、基于实机与链路实测，“能直连绝不走代理”，代理仅用新加坡/日本最快线，绝不走香港、不烧主力美线）：① 精准阻断代理域 QUIC + 0ms 秒拒失效死链 rex.openharbor.dpdns.org；② 11 组能直连且更快/拒代理服务锁定 DIRECT（Rex 主服 / Drivemby 58ms / 乐蛙 63ms + 移动云 cmecloud.cn / ETFLIX 194ms / nyamedia 280ms / AniHub 154ms / cdn.aurx.top 351ms 直连媒体 CDN / rex.fwd.ccwu.cc 54ms / Trakt 185ms / IMDb 预告片 181ms / LRCLIB 歌词 208ms）；③ 新加坡极速组锁定「新加坡自动策略」（TMDB 海报 77ms / Phoenix 106ms / 飞幕 3/3 稳通 / yuchu.tv CF 源站免绕美 / emby.aurx.top CF 前端 / TheIntroDB 消除日本 4.5s 抖动 / rexnow.app 221ms / TheOtherDB / MissAV / StreamBridge 章节标记 274ms）；④ 日本极速组锁定「日本自动策略」（TMDB API 225ms / rex.778477.xyz 159ms / IntroDB）；完整保留所有国内与直连服高速 QUIC
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png
 #!system = iOS
@@ -9,10 +9,10 @@
 
 [Rule]
 # === 0. 仅对走海外代理的域名精准阻断 HTTP/3 QUIC（0ms 回落 TCP，绝不拦截任何 DIRECT 直连域与国内 App QUIC）+ 秒拒失效死链 ===
-AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, emby.fool.im), (DOMAIN-SUFFIX, feimu.tv), (DOMAIN-SUFFIX, rexnow.app), (DOMAIN-SUFFIX, theotherdb.org), (DOMAIN-SUFFIX, missav.fans), (DOMAIN-SUFFIX, missav.mrst.one), (DOMAIN-SUFFIX, themoviedb.org), (DOMAIN-SUFFIX, tmdb.org), (DOMAIN, rex.778477.xyz), (DOMAIN-SUFFIX, introdb.app), (DOMAIN-SUFFIX, theintrodb.org), (DOMAIN, streambridge-studio-markers.vercel.app)))), REJECT
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, emby.fool.im), (DOMAIN-SUFFIX, feimu.tv), (DOMAIN-SUFFIX, yuchu.tv), (DOMAIN, emby.aurx.top), (DOMAIN-SUFFIX, rexnow.app), (DOMAIN-SUFFIX, theotherdb.org), (DOMAIN-SUFFIX, missav.fans), (DOMAIN-SUFFIX, missav.mrst.one), (DOMAIN-SUFFIX, themoviedb.org), (DOMAIN-SUFFIX, tmdb.org), (DOMAIN, rex.778477.xyz), (DOMAIN-SUFFIX, introdb.app), (DOMAIN-SUFFIX, theintrodb.org), (DOMAIN, streambridge-studio-markers.vercel.app)))), REJECT
 DOMAIN, rex.openharbor.dpdns.org, REJECT
 
-# === 1. 实测直连最快 / 拒海外代理服（10 组 · 0ms 锁定 DIRECT，省流零绕路） ===
+# === 1. 实测直连最快 / 拒海外代理服（11 组 · 0ms 锁定 DIRECT，省流零绕路） ===
 DOMAIN-SUFFIX, rexnow.tv, DIRECT
 DOMAIN-SUFFIX, drivemby.com, DIRECT
 DOMAIN, eb.atrct.cn, DIRECT
@@ -20,6 +20,7 @@ DOMAIN-SUFFIX, cmecloud.cn, DIRECT
 DOMAIN, goemby.entertang.work, DIRECT
 DOMAIN-SUFFIX, emby.bangumi.ca, DIRECT
 DOMAIN, ani.cappuccino.moe, DIRECT
+DOMAIN, cdn.aurx.top, DIRECT
 DOMAIN, rex.fwd.ccwu.cc, DIRECT
 DOMAIN-SUFFIX, trakt.tv, DIRECT
 DOMAIN-SUFFIX, media-imdb.com, DIRECT
@@ -29,15 +30,17 @@ DOMAIN-SUFFIX, lrclib.net, DIRECT
 DOMAIN, image.tmdb.org, 新加坡自动策略
 DOMAIN, emby.fool.im, 新加坡自动策略
 DOMAIN-SUFFIX, feimu.tv, 新加坡自动策略
+DOMAIN-SUFFIX, yuchu.tv, 新加坡自动策略
+DOMAIN, emby.aurx.top, 新加坡自动策略
 DOMAIN-SUFFIX, rexnow.app, 新加坡自动策略
 DOMAIN-SUFFIX, theotherdb.org, 新加坡自动策略
 DOMAIN-SUFFIX, missav.fans, 新加坡自动策略
 DOMAIN-SUFFIX, missav.mrst.one, 新加坡自动策略
 DOMAIN, streambridge-studio-markers.vercel.app, 新加坡自动策略
+DOMAIN-SUFFIX, theintrodb.org, 新加坡自动策略
 
 # === 3. 日本自动策略（被墙或直连 >580ms 且日本实测显著更快的 API / Widgets / 片头库） ===
 DOMAIN-SUFFIX, themoviedb.org, 日本自动策略
 DOMAIN-SUFFIX, tmdb.org, 日本自动策略
 DOMAIN, rex.778477.xyz, 日本自动策略
 DOMAIN-SUFFIX, introdb.app, 日本自动策略
-DOMAIN-SUFFIX, theintrodb.org, 日本自动策略

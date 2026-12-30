@@ -21,8 +21,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Apple_Passkey.plugin
   ```
 
-### 3. 航旅纵横去广告V9（`Umetrip_AdBlock.plugin`）
-- **功能**：精准拦截 `umetrip.com` QUIC 与 `DNSBackupIP`，Loon 3.5+ Script V2 引擎层按状态码 200 及 19 个目标 `rpid` 请求头前置过滤（砍掉 ~80%~90% 无关响应体缓冲与 JS 唤醒），ProtoBuf 字节级净化开屏/弹窗/首页推广/动态底部榜单/隐藏底部「经验」Tab/精简「我的」页，9 个干净 MitM。
+### 3. 航旅纵横去广告V10（`Umetrip_AdBlock.plugin`）
+- **功能**：精准拦截 `umetrip.com` QUIC 与 `DNSBackupIP`，Loon 3.5+ Script V2 引擎层按状态码 200 及 19 个目标 `rpid` 请求头前置过滤（砍掉 ~80%~90% 无关响应体缓冲与 JS 唤醒），ProtoBuf 字节级净化开屏/弹窗/首页推广/动态底部榜单/隐藏底部「经验」Tab/深度精简「我的」页（V10 修复小写 `advert` 标签漏判，支持多分区/多 item 扫描与「礼金待领取」整槽容器移除），9 个干净 MitM。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Umetrip_AdBlock.plugin
@@ -147,8 +147,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Smzdm_AdBlock.plugin
   ```
 
-### 21. 12306去广告V1（`12306_AdBlock.plugin`）
-- **功能**：精准阻断 2 域 QUIC + `ad.12306.cn DIRECT`，原生 `json.delete` 净化开屏/头图广告，自研 `scripts/12306_adblock.js` 修复请求头大小写兼容并精准拦截 5 类广告 `operation-type`（严格放行购票/登录/候补）。
+### 21. 12306去广告V2（`12306_AdBlock.plugin`）
+- **功能**：精准阻断 2 域 QUIC + `ad.12306.cn DIRECT`；V2 升级纯原生 0-JS `response.json.jq`（前置 `status==200`）置空 `materialsList` 并将 `advertParam` 全量 6 项倒计时/跳过字段归零，彻底消除无图开屏停留与手点「跳过」；自研 `scripts/12306_adblock.js` 精准拦截应用内 5 类推广 `operation-type`（严格放行购票/登录/候补）。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/12306_AdBlock.plugin
@@ -168,8 +168,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Amap_AdBlock.plugin
   ```
 
-### 24. 京东去广告V1（`JD_AdBlock.plugin`）
-- **功能**：精准阻断 `api.m.jd.com` QUIC 与诊断域、原生关闭 HTTPDNS 预解析；自研 `scripts/jd_adblock.js` 修复原版空体漏 `return` 与裸 `JSON.parse` 崩溃隐患，仅 1 个 MitM 且绝不干扰「京东比价」。
+### 24. 京东去广告V2（`JD_AdBlock.plugin`）
+- **功能**：精准阻断 `api.m.jd.com` QUIC 与诊断域、原生关闭 HTTPDNS 预解析；V2 扩展兼容 `/client.action` · `/api` · `/` 三路径与任意 query 顺序（修复 `&functionId=` 0 触发根因），新增 POST 请求体 `functionId` 双阶段兜底提取与安全净化，仅 1 个 MitM 且绝不干扰「京东比价」（`in.m.jd.com`）。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/JD_AdBlock.plugin
@@ -189,20 +189,27 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/PinDuoDuo_AdBlock.plugin
   ```
 
-### 27. 小红书去广告V1（`RedPaper_AdBlock.plugin`）
-- **功能**：精准阻断 `xiaohongshu.com` QUIC + 9 条原生 Rewrite + 12 条 Script V2（全部前置 `status==200`），自研 `scripts/redpaper_adblock.js` 修复空体漏 `return` 与 `JSON.parse`/`$persistentStore` 裸奔崩溃隐患，全面保留去广告与无水印保存。
+### 27. 小红书去广告V2（`RedPaper_AdBlock.plugin`）
+- **功能**：V2 将 QUIC 阻断精准收窄至 5 个 MitM 域（放行其余图床/视频 CDN 原生 QUIC 提速）+ 9 条原生 Rewrite + 12 条 Script V2（全部前置 `status==200`），自研 `scripts/redpaper_adblock.js` 零崩溃保障去广告与无水印保存。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/RedPaper_AdBlock.plugin
   ```
 
-### 28. Rex影视分流V3（`Rex_Emby_Routing.plugin`）
-- **功能**：纯 `[Rule]` 零 MitM 专属 Rex / Emby 媒体服全链路分流（基于 iPhone Loon 真机 22 域×3 路实测，“能直连绝不走代理”，代理仅用新加坡/日本最快线，绝不走香港、不烧主力美线，共 26 条规则）：
-  - **精准阻断 QUIC + 秒拒死链（2 条）**：仅对海外代理域精准 `AND` 阻断 QUIC（0ms 回落 TCP，完整释放全部直连域高速 QUIC），并 `0ms REJECT` 失效死链 `rex.openharbor.dpdns.org`；
-  - **实测直连最快 / 拒代理（`DIRECT` · 10 组 / 11 条）**：`rexnow.tv`（76ms）、`drivemby.com`（58ms）、`eb.atrct.cn`（乐蛙 63ms）+ `cmecloud.cn`（移动云直链）、`goemby.entertang.work`（ETFLIX 194ms）、`emby.bangumi.ca`（nyamedia 280ms）、`ani.cappuccino.moe`（AniHub 154ms）、`rex.fwd.ccwu.cc`（54ms）、`trakt.tv`（185ms）、`media-imdb.com`（IMDb 预告片 181ms）、`lrclib.net`（歌词库 208ms）；
-  - **新加坡自动策略（7 组 / 8 条）**：`image.tmdb.org`（77ms，置于 `tmdb.org` 前）、`emby.fool.im`（Phoenix 106ms）、`feimu.tv`（飞幕 3/3 稳通）、`rexnow.app`（221ms）、`theotherdb.org`、`missav.fans` / `missav.mrst.one`、`streambridge-studio-markers.vercel.app`（章节标记 274ms）；
-  - **日本自动策略（4 组 / 5 条）**：`themoviedb.org` / `tmdb.org`（TMDB API 225ms）、`rex.778477.xyz`（159ms）、`introdb.app`（493ms）、`theintrodb.org`（671ms）。
+### 28. Rex影视分流V4（`Rex_Emby_Routing.plugin`）
+- **功能**：纯 `[Rule]` 零 MitM 专属 Rex / Emby 媒体服全链路分流（29 条规则，“能直连绝不走代理”，代理仅用新加坡/日本最快线，绝不走香港、不烧主力美线）：
+  - **精准阻断 QUIC + 秒拒死链（2 条）**：仅对海外代理域精准 `AND` 阻断 QUIC（完整释放全部直连域高速 QUIC），并 `0ms REJECT` 失效死链 `rex.openharbor.dpdns.org`；
+  - **实测直连最快 / 拒代理（`DIRECT` · 11 组 / 12 条）**：`rexnow.tv`、`drivemby.com`、`eb.atrct.cn` + `cmecloud.cn`、`goemby.entertang.work`、`emby.bangumi.ca`、`ani.cappuccino.moe`、`cdn.aurx.top`（V4 新增直连高速 CDN）、`rex.fwd.ccwu.cc`、`trakt.tv`、`media-imdb.com`、`lrclib.net`；
+  - **新加坡自动策略（10 组 / 11 条）**：`image.tmdb.org`、`emby.fool.im`、`feimu.tv`、`yuchu.tv`（V4 新增免绕美）、`emby.aurx.top`（V4 新增）、`rexnow.app`、`theotherdb.org`、`missav.fans` / `missav.mrst.one`、`streambridge-studio-markers.vercel.app`、`theintrodb.org`（V4 由日本迁新加坡消除 4.5s 抖动）；
+  - **日本自动策略（3 组 / 4 条）**：`themoviedb.org` / `tmdb.org`、`rex.778477.xyz`、`introdb.app`。
 - **订阅链接（安装时不覆盖默认策略，保留内置三路分流）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Rex_Emby_Routing.plugin
+  ```
+
+### 29. 通用广告与悬浮窗补充V1（`General_AdBlock_Supplement.plugin`）
+- **功能**：0-MitM、0-JS、零耗电纯 `[Rule]` 补充底座（207 条精挑零误杀规则，与 #1 HTTPDNS、#2 广告平台拦截器互补）：精准拦截后台偷跑 52MB 的 TikTok 小游戏（`tiktok-minis.us/.com`）及日本区激励挂件/SSP 域（`ug-incentive` / `sf-ssp.tiktokcdn.com`）、Speedtest/Ookla 与海外聚合横幅 SSP、国内中小 App 互动悬浮小组件/摇一摇 SDK（推啊/兑吧/变现猫/倍孜/章鱼/TopOn/Sigmob 等）及四大联盟与厂商纯广告子域，严守金融/支付/微信/支付宝/系统核心域零误杀红线。
+- **订阅链接（安装后排在 #1 HTTPDNS 与 #2 广告平台拦截器之后）**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/General_AdBlock_Supplement.plugin
   ```

@@ -1,5 +1,5 @@
-#!name = 12306去广告V1
-#!desc = 自研纯净版 12306 去广告插件：精准拦截 ad.12306.cn 与 mobile.12306.cn QUIC 防止绕过 MitM；Loon 3.5+ 引擎层前置 ${response.status} == 200 过滤并原生删除开屏/首页头图广告 JSON 字段（零 JS 唤醒）；Script V2 精准拦截应用内 5 类推广 operation-type 接口（兼容 HTTP/2 小写与 HTTP/1.1 混合大小写请求头），严格放行购票、查询、登录与候补等全部正常业务请求
+#!name = 12306去广告V2
+#!desc = 自研纯净版 12306 去广告插件：精准拦截 ad.12306.cn 与 mobile.12306.cn QUIC 防止绕过 MitM；Loon 3.5+ 原生 Rewrite V2 前置 ${response.status} == 200 过滤，通过 response.json.jq 清空 materialsList 并将 advertParam 全量倒计时/跳过参数（skipTime/showSkipBtn/skipTimeAgain/chacheTime/fixedTime/isDefault）置 0，彻底消除无图开屏停留与手点「跳过」（零 JS 唤醒）；Script V2 精准拦截应用内 5 类推广 operation-type 接口（兼容 HTTP/2 小写与 HTTP/1.1 混合大小写请求头），严格放行购票、查询、登录与候补等全部正常业务请求
 #!openUrl = https://apps.apple.com/app/id564818797
 #!author = WansenSpace
 #!tag = 去广告
@@ -17,8 +17,8 @@ AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, ad.12306.cn), (DOMAIN, mobile.12306.cn)))
 DOMAIN, ad.12306.cn, DIRECT
 
 [Rewrite]
-# === 开屏广告、首页头图广告（Loon 3.5+ 前置 200 状态码过滤，零 JS 唤醒） ===
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$/i then response.json.delete(["materialsList", "advertParam"])
+# === 开屏广告、首页头图广告（Loon 3.5+ 前置 200 过滤 + 原生 JQ 零停留净化：置空素材并将倒计时/跳过参数全量置 0，零 JS 唤醒） ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$/i then response.json.jq("if type == \"object\" then .materialsList = [] | .advertParam = ((if (.advertParam | type) == \"object\" then .advertParam else {} end) + {\"skipTime\": 0, \"showSkipBtn\": 0, \"skipTimeAgain\": 0, \"chacheTime\": 0, \"fixedTime\": 0, \"isDefault\": 0}) else . end")
 
 [Script]
 # === 移除 12306 应用内广告（Loon 3.5+ Script V2 请求过滤） ===

@@ -1,24 +1,136 @@
 /*
- * 京东 (JD) 去广告与页面精简脚本 V1 (Loon http-response)
+ * 京东 (JD) 去广告与页面精简脚本 V2 (Loon 3.5+ http-request + http-response)
  * 仓库：https://github.com/WansenSpace/loon-plugins
- * 覆盖 functionId：
- *   - deliverLayer / orderTrackBusiness：移除物流页寄件八折横幅
- *   - getTabHomeInfo：移除新品页悬浮动图与下拉二楼
- *   - myOrderInfo：移除订单页满意度/权益/会员楼层、精选特惠服务及更多服务推广图标
- *   - personinfoBusiness：移除个人页推广楼层、弹窗/浮层、底部工具栏杂项、评价提醒与开通 Plus 卡片
- *   - start：清空开屏广告图并重置每日展示次数
- *   - welcomeHome：移除首页悬浮/通栏/消费券/二楼推广模块
+ * V2 升级要点：
+ *   1. 支持从 URL 任意位置 query (?functionId= / &functionId=)、请求头及 POST 请求体 (form-urlencoded / JSON) 提取 functionId
+ *   2. 支持 http-request 阶段拦截 POST 请求体传递的 searchBoxWord / stationPullService / uniformRecommend0 / uniformRecommend6
+ *   3. 支持 http-response 阶段净化 basicConfig（POST 兜底路径）与 7 大去广告 functionId（含 start / basicConfig 兜底特征识别）
+ *   4. 全量容错防护：空响应/空 body、非 JSON 与未修改场景直接 $done({}) 原样透传
  */
 
 (function () {
-  if (typeof $response === "undefined" || !$response || !$response.body) {
+  const BLOCKED_REQUEST_IDS = new Set([
+    "searchboxword",
+    "stationpullservice",
+    "uniformrecommend0",
+    "uniformrecommend6"
+  ]);
+
+  function safeDecode(value) {
+    if (typeof value !== "string") return "";
+    try {
+      return decodeURIComponent(value.replace(/\+/g, " "));
+    } catch (e) {
+      return value;
+    }
+  }
+
+  function bodyToString(body) {
+    if (typeof body === "string") return body;
+    if (body && typeof body === "object" && typeof body.byteLength === "number" && typeof TextDecoder !== "undefined") {
+      try {
+        return new TextDecoder("utf-8").decode(body);
+      } catch (e) {
+        return "";
+      }
+    }
+    return "";
+  }
+
+  function getHeaderCaseInsensitive(headers, names) {
+    if (!headers || typeof headers !== "object") return "";
+    const targets = new Set(names.map((n) => n.toLowerCase()));
+    for (const key of Object.keys(headers)) {
+      if (targets.has(String(key).toLowerCase())) {
+        const val = headers[key];
+        if (val !== undefined && val !== null && String(val).trim() !== "") {
+          return String(val).trim();
+        }
+      }
+    }
+    return "";
+  }
+
+  function extractFunctionId(req) {
+    if (!req || typeof req !== "object") return "";
+
+    const url = typeof req.url === "string" ? req.url : "";
+    if (url) {
+      const urlMatch = url.match(/[?&]functionId=([^&#]+)/i);
+      if (urlMatch && urlMatch[1]) {
+        return safeDecode(urlMatch[1]).trim().toLowerCase();
+      }
+    }
+
+    const headerVal = getHeaderCaseInsensitive(req.headers, [
+      "functionid",
+      "x-function-id",
+      "x-jd-functionid"
+    ]);
+    if (headerVal) {
+      return headerVal.toLowerCase();
+    }
+
+    const reqBody = bodyToString(req.body);
+    if (!reqBody) return "";
+
+    const trimmed = reqBody.trim();
+    if (trimmed.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed && typeof parsed.functionId === "string" && parsed.functionId.trim()) {
+          return parsed.functionId.trim().toLowerCase();
+        }
+      } catch (e) {}
+    }
+
+    const bodyMatch = reqBody.match(/(?:^|[&?\s])functionId=([^&#\s]+)/i);
+    if (bodyMatch && bodyMatch[1]) {
+      return safeDecode(bodyMatch[1]).trim().toLowerCase();
+    }
+
+    return "";
+  }
+
+  // ==================== 阶段 A：http-request 拦截 POST body 纯广告请求 ====================
+  if (typeof $response === "undefined") {
+    const reqObj = typeof $request !== "undefined" ? $request : null;
+    const functionId = extractFunctionId(reqObj);
+    if (functionId && BLOCKED_REQUEST_IDS.has(functionId)) {
+      return $done({
+        response: {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json;charset=UTF-8"
+          },
+          body: "{}"
+        }
+      });
+    }
     return $done({});
   }
 
-  const url = typeof $request !== "undefined" && $request && $request.url ? String($request.url) : "";
-  const match = url.match(/[?&]functionId=([^&#]+)/i);
-  const functionId = match ? match[1].toLowerCase() : "";
-  if (!functionId) {
+  // ==================== 阶段 B：http-response 响应体精细净化 ====================
+  if (!$response || !$response.body) {
+    return $done({});
+  }
+
+  const reqObj = typeof $request !== "undefined" ? $request : null;
+  let functionId = extractFunctionId(reqObj);
+
+  const TARGET_RESPONSE_IDS = new Set([
+    "basicconfig",
+    "deliverlayer",
+    "ordertrackbusiness",
+    "gettabhomeinfo",
+    "myorderinfo",
+    "personinfobusiness",
+    "start",
+    "welcomehome"
+  ]);
+
+  // 若已明确提取到非目标 functionId，直接透传避免无谓 JSON.parse
+  if (functionId && !TARGET_RESPONSE_IDS.has(functionId)) {
     return $done({});
   }
 
@@ -33,9 +145,53 @@
     return $done({});
   }
 
+  // 若 $request.body 在响应阶段缺失，仅对结构特征 100% 唯一的 start / basicConfig 做安全兜底识别
+  if (!functionId) {
+    if (Array.isArray(obj.images) && Object.prototype.hasOwnProperty.call(obj, "showTimesDaily")) {
+      functionId = "start";
+    } else if (
+      obj.data &&
+      typeof obj.data === "object" &&
+      (obj.data.JDMessage?.socketmonitor || obj.data.JDHttpToolKit?.httpdns)
+    ) {
+      functionId = "basicconfig";
+    } else {
+      return $done({});
+    }
+  }
+
   let modified = false;
 
-  if (functionId === "deliverlayer" || functionId === "ordertrackbusiness") {
+  if (functionId === "basicconfig") {
+    // 关闭 socket 预建连/上报与 HTTPDNS（兜底 POST body 路径）
+    const socketmonitor = obj.data?.JDMessage?.socketmonitor;
+    if (socketmonitor && typeof socketmonitor === "object") {
+      if (
+        Object.prototype.hasOwnProperty.call(socketmonitor, "isSocketEstablishedAhead") &&
+        socketmonitor.isSocketEstablishedAhead !== 0
+      ) {
+        socketmonitor.isSocketEstablishedAhead = 0;
+        modified = true;
+      }
+      if (
+        Object.prototype.hasOwnProperty.call(socketmonitor, "isSocketReport") &&
+        socketmonitor.isSocketReport !== 0
+      ) {
+        socketmonitor.isSocketReport = 0;
+        modified = true;
+      }
+    }
+    const httpdnsObj = obj.data?.JDHttpToolKit?.httpdns;
+    if (
+      httpdnsObj &&
+      typeof httpdnsObj === "object" &&
+      Object.prototype.hasOwnProperty.call(httpdnsObj, "httpdns") &&
+      httpdnsObj.httpdns !== 0
+    ) {
+      httpdnsObj.httpdns = 0;
+      modified = true;
+    }
+  } else if (functionId === "deliverlayer" || functionId === "ordertrackbusiness") {
     // 物流页面
     if (obj.bannerInfo) {
       delete obj.bannerInfo;

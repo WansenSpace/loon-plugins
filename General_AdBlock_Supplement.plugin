@@ -1,0 +1,240 @@
+#!name = 通用广告与悬浮窗补充V1
+#!desc = 0-MitM、0-JS、零耗电纯 [Rule] 补充拦截底座，兜底未单独制作插件 App 的开屏/横幅/互动悬浮小组件/摇一摇广告（与 #1 HTTPDNS拦截器、#2 广告平台拦截器互补）：1）精准拦截偷跑 52MB 的 TikTok 小游戏域 tiktok-minis.us/.com 与日本区「とくてんGET」激励挂件/SSP 域（ug-incentive / sf-ssp.tiktokcdn.com，零触碰 TikTok 主视频与评论）；2）补齐 Speedtest/Ookla 广告位与海外主流移动聚合横幅 SDK（AppLovin/Mintegral/InMobi/Vungle/Liftoff/IronSource/UnityAds/Chartboost/AdMob/SSP 竞价），零误伤测速主域 ooklaserver.net/speedtest.net 与 Google/YouTube/Antigravity/Apple/Firebase；3）补全国内中小 App 互动悬浮窗/摇一摇/聚合 SDK（推啊/兑吧/变现猫/倍孜/章鱼/TopOn/Taku/Sigmob/TradPlus/快友/多盟及四大联盟与厂商纯广告子域），严守金融/支付/微信/支付宝零误杀红线
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Advertising.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.2.1
+#!date = 2026-12-30
+
+[Rule]
+# === 1. TikTok 小游戏与激励广告悬浮挂件精准拦截（绝不触碰 TikTok 主视频、评论与常规 CDN） ===
+DOMAIN-SUFFIX, tiktok-minis.us, REJECT
+DOMAIN-SUFFIX, tiktok-minis.com, REJECT
+AND, ((DOMAIN-KEYWORD, ug-incentive), (OR, ((DOMAIN-SUFFIX, tiktokcdn.com), (DOMAIN-SUFFIX, tiktokv.com)))), REJECT
+DOMAIN, sf-ssp.tiktokcdn.com, REJECT
+
+# === 2. Speedtest / Ookla 纯广告位（绝不误伤 speedtest.net / ooklaserver.net 测速主功能） ===
+DOMAIN, ads.ookla.com, REJECT
+DOMAIN, ad.speedtest.net, REJECT
+DOMAIN, ads.speedtest.net, REJECT
+DOMAIN, ad.ziffdavis.com, REJECT
+DOMAIN, ads.ziffdavis.com, REJECT
+
+# === 3. Google AdMob / DoubleClick 纯广告域（绝不误伤 Google / YouTube / Antigravity / Firebase / app-measurement.com） ===
+DOMAIN-SUFFIX, doubleclick.net, REJECT
+DOMAIN-SUFFIX, googlesyndication.com, REJECT
+DOMAIN-SUFFIX, googleadservices.com, REJECT
+DOMAIN-SUFFIX, googletagservices.com, REJECT
+DOMAIN-SUFFIX, admob.com, REJECT
+DOMAIN-SUFFIX, 2mdn.net, REJECT
+DOMAIN, adservice.google.com, REJECT
+DOMAIN, adservice.google.cn, REJECT
+DOMAIN, ads.google.com, REJECT
+DOMAIN, ads.youtube.com, REJECT
+DOMAIN, pagead.l.google.com, REJECT
+
+# === 4. 海外主流移动聚合横幅 / 插屏 SDK（AppLovin / Mintegral / InMobi / Vungle·Liftoff / IronSource / UnityAds / Chartboost 等） ===
+DOMAIN-SUFFIX, applovin.com, REJECT
+DOMAIN-SUFFIX, applvn.com, REJECT
+DOMAIN-SUFFIX, mintegral.com, REJECT
+DOMAIN-SUFFIX, mintegral.net, REJECT
+DOMAIN-SUFFIX, rayjump.com, REJECT
+DOMAIN-SUFFIX, mtgglobals.com, REJECT
+DOMAIN-SUFFIX, inmobi.com, REJECT
+DOMAIN-SUFFIX, inmobi.cn, REJECT
+DOMAIN-SUFFIX, inmobi.net, REJECT
+DOMAIN-SUFFIX, inmobisdk.com, REJECT
+DOMAIN-SUFFIX, vungle.com, REJECT
+DOMAIN-SUFFIX, liftoff.io, REJECT
+DOMAIN-SUFFIX, liftoff.ai, REJECT
+DOMAIN-SUFFIX, liftoff-creatives.io, REJECT
+DOMAIN-SUFFIX, ironsrc.com, REJECT
+DOMAIN-SUFFIX, ironsource.mobi, REJECT
+DOMAIN-SUFFIX, supersonicads.com, REJECT
+DOMAIN-SUFFIX, ironsbeast.io, REJECT
+DOMAIN-SUFFIX, atom-data.io, REJECT
+DOMAIN-SUFFIX, unityads.unity3d.com, REJECT
+DOMAIN-SUFFIX, ads.unity3d.com, REJECT
+DOMAIN-SUFFIX, unityads.unity.cn, REJECT
+DOMAIN, adserver.unity3d.com, REJECT
+DOMAIN, ads-privacy.unity3d.com, REJECT
+DOMAIN-SUFFIX, chartboost.com, REJECT
+DOMAIN-SUFFIX, fyber.com, REJECT
+DOMAIN-SUFFIX, inner-active.mobi, REJECT
+DOMAIN-SUFFIX, adcolony.com, REJECT
+DOMAIN-SUFFIX, tapjoy.com, REJECT
+DOMAIN-SUFFIX, tapjoyads.com, REJECT
+DOMAIN-SUFFIX, mopub.com, REJECT
+DOMAIN-SUFFIX, bidmachine.io, REJECT
+DOMAIN-SUFFIX, moloco.com, REJECT
+DOMAIN-SUFFIX, molocoads.com, REJECT
+DOMAIN-SUFFIX, smaato.net, REJECT
+DOMAIN-SUFFIX, pubnative.net, REJECT
+DOMAIN-SUFFIX, startappservice.com, REJECT
+DOMAIN-SUFFIX, startappexchange.com, REJECT
+DOMAIN-SUFFIX, appnext.com, REJECT
+DOMAIN-SUFFIX, ogury.co, REJECT
+DOMAIN-SUFFIX, ogury.com, REJECT
+DOMAIN-SUFFIX, bigossp.com, REJECT
+DOMAIN, sg-ads.bigo.sg, REJECT
+DOMAIN, ads.bigo.sg, REJECT
+DOMAIN, an.facebook.com, REJECT
+
+# === 5. 海外程序化横幅与 Header Bidding SSP 竞价交易所（兜底 Speedtest 及海外工具底部横幅） ===
+DOMAIN-SUFFIX, openx.net, REJECT
+DOMAIN-SUFFIX, pubmatic.com, REJECT
+DOMAIN-SUFFIX, rubiconproject.com, REJECT
+DOMAIN-SUFFIX, criteo.com, REJECT
+DOMAIN-SUFFIX, criteo.net, REJECT
+DOMAIN-SUFFIX, adnxs.com, REJECT
+DOMAIN-SUFFIX, adnxs-simple.com, REJECT
+DOMAIN-SUFFIX, casalemedia.com, REJECT
+DOMAIN-SUFFIX, bidswitch.net, REJECT
+DOMAIN-SUFFIX, 3lift.com, REJECT
+DOMAIN-SUFFIX, sharethrough.com, REJECT
+DOMAIN-SUFFIX, smartadserver.com, REJECT
+DOMAIN-SUFFIX, yieldmo.com, REJECT
+DOMAIN-SUFFIX, gumgum.com, REJECT
+DOMAIN-SUFFIX, teads.tv, REJECT
+DOMAIN-SUFFIX, taboola.com, REJECT
+DOMAIN-SUFFIX, outbrain.com, REJECT
+DOMAIN-SUFFIX, outbrainimg.com, REJECT
+DOMAIN-SUFFIX, amazon-adsystem.com, REJECT
+DOMAIN-SUFFIX, kargo.com, REJECT
+DOMAIN-SUFFIX, media.net, REJECT
+DOMAIN-SUFFIX, moatads.com, REJECT
+DOMAIN-SUFFIX, doubleverify.com, REJECT
+DOMAIN-SUFFIX, adsrvr.org, REJECT
+DOMAIN-SUFFIX, demdex.net, REJECT
+DOMAIN-SUFFIX, adform.net, REJECT
+DOMAIN-SUFFIX, adroll.com, REJECT
+DOMAIN-SUFFIX, rlcdn.com, REJECT
+DOMAIN-SUFFIX, tapad.com, REJECT
+DOMAIN-SUFFIX, bluekai.com, REJECT
+DOMAIN-SUFFIX, krxd.net, REJECT
+DOMAIN-SUFFIX, exelator.com, REJECT
+
+# === 6. 国内中小 App 互动悬浮小组件 / 摇一摇 / 聚合广告 SDK（推啊/兑吧/变现猫/倍孜/章鱼/TopOn/Sigmob 等） ===
+DOMAIN-SUFFIX, tuia.cn, REJECT
+DOMAIN-SUFFIX, tuia.com.cn, REJECT
+DOMAIN-SUFFIX, duiba.com.cn, REJECT
+DOMAIN-SUFFIX, duibacdn.com, REJECT
+DOMAIN-SUFFIX, aoclia.com, REJECT
+DOMAIN-SUFFIX, yiyhua.cn, REJECT
+DOMAIN-SUFFIX, jutuiad.cn, REJECT
+DOMAIN-SUFFIX, bianxianmao.com, REJECT
+DOMAIN-SUFFIX, bxmurl.cn, REJECT
+DOMAIN-SUFFIX, bxmurl.com, REJECT
+DOMAIN-SUFFIX, mcedxa.cn, REJECT
+DOMAIN-SUFFIX, cashcatads.com, REJECT
+DOMAIN-SUFFIX, beizi.biz, REJECT
+DOMAIN-SUFFIX, adintl.cn, REJECT
+DOMAIN-SUFFIX, admobile.top, REJECT
+DOMAIN-SUFFIX, admobile.com, REJECT
+DOMAIN-SUFFIX, zhangyuyidong.cn, REJECT
+DOMAIN-SUFFIX, anythinktech.com, REJECT
+DOMAIN-SUFFIX, toponad.com, REJECT
+DOMAIN-SUFFIX, toponad.net, REJECT
+DOMAIN-SUFFIX, takuad.com, REJECT
+DOMAIN-SUFFIX, sigmob.cn, REJECT
+DOMAIN-SUFFIX, sigmob.com, REJECT
+DOMAIN-SUFFIX, tradplusad.com, REJECT
+DOMAIN-SUFFIX, adview.com, REJECT
+DOMAIN-SUFFIX, adview.cn, REJECT
+DOMAIN-SUFFIX, 1rtb.com, REJECT
+DOMAIN-SUFFIX, 1rtb.net, REJECT
+DOMAIN-SUFFIX, 1rtb.cn, REJECT
+DOMAIN-SUFFIX, kejet.net, REJECT
+DOMAIN-SUFFIX, domob.cn, REJECT
+DOMAIN-SUFFIX, domob.com.cn, REJECT
+DOMAIN-SUFFIX, domobcdn.com, REJECT
+DOMAIN-SUFFIX, mobgi.com, REJECT
+DOMAIN-SUFFIX, miaozhen.com, REJECT
+DOMAIN-SUFFIX, admaster.com.cn, REJECT
+DOMAIN-SUFFIX, gridsumdissector.com, REJECT
+DOMAIN-SUFFIX, reyunsdk.com, REJECT
+DOMAIN-SUFFIX, trackingio.com, REJECT
+
+# === 7. 国内四大联盟与厂商纯广告遗漏子域兜底（严守零误杀边界，绝不碰各厂业务/支付/登录根域） ===
+# 7.1 腾讯优量汇 / 广点通纯广告子域
+DOMAIN-SUFFIX, gdt.qq.com, REJECT
+DOMAIN-SUFFIX, gdtimg.com, REJECT
+DOMAIN-SUFFIX, ugdtimg.com, REJECT
+DOMAIN, ad.qq.com, REJECT
+DOMAIN, pgdt.gtimg.cn, REJECT
+DOMAIN, tangram.e.qq.com, REJECT
+DOMAIN, sdk.e.qq.com, REJECT
+DOMAIN, sdkreport.e.qq.com, REJECT
+DOMAIN, us.l.qq.com, REJECT
+DOMAIN, l.qq.com, REJECT
+DOMAIN, youkeying.qq.com, REJECT
+DOMAIN, h.trace.qq.com, REJECT
+DOMAIN, oth.eve.mdt.qq.com, REJECT
+DOMAIN, oth.str.mdt.qq.com, REJECT
+DOMAIN, wxsnsdy.wxs.qq.com, REJECT
+DOMAIN, wxsnsdythumb.wxs.qq.com, REJECT
+
+# 7.2 穿山甲 / 巨量引擎纯广告子域（已剥离 snssdk/zijieapi/byteimg/ugsdk 等抖音公共业务域）
+DOMAIN-KEYWORD, pangolin-sdk-toutiao, REJECT
+DOMAIN-SUFFIX, pglstatp-toutiao.com, REJECT
+DOMAIN-SUFFIX, pangolin.snssdk.com, REJECT
+DOMAIN-SUFFIX, csjplatform.com, REJECT
+DOMAIN-SUFFIX, pangle.io, REJECT
+DOMAIN-SUFFIX, pangle.cn, REJECT
+DOMAIN, ads3-normal.zijieapi.com, REJECT
+DOMAIN, ads5-normal.zijieapi.com, REJECT
+DOMAIN, ads3-normal-lq.zijieapi.com, REJECT
+DOMAIN, ads5-normal-lq.zijieapi.com, REJECT
+DOMAIN, ads3-normal-hl.zijieapi.com, REJECT
+DOMAIN, ads5-normal-hl.zijieapi.com, REJECT
+DOMAIN, ads3-normal-lf.zijieapi.com, REJECT
+DOMAIN, ads5-normal-lf.zijieapi.com, REJECT
+DOMAIN, bds.snssdk.com, REJECT
+DOMAIN, extlog.snssdk.com, REJECT
+DOMAIN, toblog.ctobsnssdk.com, REJECT
+DOMAIN, minigame3-normal.zijieapi.com, REJECT
+DOMAIN, minigame5-normal.zijieapi.com, REJECT
+
+# 7.3 快手联盟纯广告子域（绝不碰 kuaishou.com / gifshow.com / yximgs.com 主域）
+DOMAIN-SUFFIX, e.kuaishou.com, REJECT
+DOMAIN-SUFFIX, ad.v6.kuaishou.com, REJECT
+DOMAIN-SUFFIX, promotion-partner.kuaishou.com, REJECT
+DOMAIN-SUFFIX, wlog.kuaishou.com, REJECT
+DOMAIN-SUFFIX, gdfp.gifshow.com, REJECT
+DOMAIN-SUFFIX, adukwai.com, REJECT
+
+# 7.4 百度百青藤 / 移动联盟纯广告子域（绝不碰 baidu.com / bdstatic.com / bcebos.com 主域）
+DOMAIN-SUFFIX, mobads.baidu.com, REJECT
+DOMAIN-SUFFIX, mobads-logs.baidu.com, REJECT
+DOMAIN-SUFFIX, cpro.baidu.com, REJECT
+DOMAIN-SUFFIX, pos.baidu.com, REJECT
+DOMAIN-SUFFIX, union.baidu.com, REJECT
+DOMAIN-SUFFIX, eiv.baidu.com, REJECT
+DOMAIN-SUFFIX, als.baidu.com, REJECT
+DOMAIN-SUFFIX, hm.baidu.com, REJECT
+DOMAIN, mobads-pre-config.cdn.bcebos.com, REJECT
+DOMAIN, nadvideo2.baidu.com, REJECT
+
+# 7.5 阿里 / 京东 / 手机厂商纯广告子域（绝不碰电商/云同步/账号/系统主域）
+DOMAIN-SUFFIX, tanx.com, REJECT
+DOMAIN-SUFFIX, iyes.youku.com, REJECT
+DOMAIN, adashx.m.taobao.com, REJECT
+DOMAIN, adashxgc.ut.taobao.com, REJECT
+DOMAIN, janapi.jd.com, REJECT
+DOMAIN, dsp-x.jd.com, REJECT
+DOMAIN, xlog.jd.com, REJECT
+DOMAIN, ad.xiaomi.com, REJECT
+DOMAIN, api.ad.xiaomi.com, REJECT
+DOMAIN, sdkconfig.ad.xiaomi.com, REJECT
+DOMAIN, ads.heytapmobi.com, REJECT
+DOMAIN, ad.heytapmobi.com, REJECT
+DOMAIN, adx.ads.heytapmobi.com, REJECT
+DOMAIN, ads.oppomobile.com, REJECT
+DOMAIN, adsfs.oppomobile.com, REJECT
+DOMAIN, adx.ads.oppomobile.com, REJECT
+DOMAIN, adx.vivo.com.cn, REJECT
+DOMAIN, adx.vivo.com, REJECT
+DOMAIN, ad.vivo.com.cn, REJECT
+DOMAIN, ads.hicloud.com, REJECT
