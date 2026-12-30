@@ -49,14 +49,14 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/cnBeta_Folo_Image_Fix.plugin
   ```
 
-### 7. 抖音汽水音乐去广告（`QishuiMusic_AdBlock.plugin`，V1）
+### 7. 抖音汽水音乐去广告V1.0（`QishuiMusic_AdBlock.plugin`）
 - **功能**：纯 `[Rule]` 零 MitM 拦截汽水音乐广告接口、穿山甲及字节遥测；避开 `api5-lq.qishui.com` SSL Pinning 失败，与 `Douyin.list` 100% 共存。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/QishuiMusic_AdBlock.plugin
   ```
 
-### 8. 微信小程序去广告（`WeChatMiniProgram_AdBlock.plugin`，V1）
+### 8. 微信小程序去广告V1.0（`WeChatMiniProgram_AdBlock.plugin`）
 - **功能**：专属轻量零 MitM 版，拦截小程序通用广点通/优量汇/遥测底座，并结合 `微信小程序使用监控.md` 增量补录高频小程序规则。
 - **订阅链接**：
   ```
