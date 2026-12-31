@@ -1,11 +1,11 @@
-#!name = 腾讯动漫去广告V1.0
-#!desc = 升级 Loon 3.5.1 原生 Rewrite V2 并收窄 MitM 打击面（剔除宽泛 *.ac.qq.com 通配符，精准收敛至 5 域零误伤漫画图床）；0 JS 极限净化开屏/弹窗/气泡/签到领奖、我的页面福利中心/游戏中心/八宫格、书架推荐/红点、AI/限免卡/成长任务、搜索热词及主流聚合广告 SDK，保留 V 会员页正常显示
+#!name = 腾讯动漫去广告V1.1
+#!desc = Loon 3.5.1 原生 Rewrite V2 零 JS 极限净化（精准 5 域 MitM 零误伤漫画图床）：拦截开屏/弹窗/气泡/签到领奖、我的页面福利中心/游戏中心/八宫格、书架推荐、搜索热词、主流聚合广告 SDK，并彻底净化「V会员」专区页为空白（拦截 13.3.3 实测会员专区主/子 Tab 1457790959/1457790960、VClub/homeAsync、VClub/iosPayConfigs、VClub/home 及 Weex 兜底页，严格保留推荐/书架/我的与正常漫画章节阅读）
 #!author = WansenSpace
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/63/5f/7f/635f7fbf-22c8-feb9-c8db-acda372d6ca3/AppIcon-0-1x_U007emarketing-0-8-0-0-sRGB-85-220-0.png/512x512bb.jpg
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2027-01-01
 
 [Rule]
 # === 1. 仅精准屏蔽腾讯动漫 5 个 MitM 目标域 QUIC 与腾讯 HTTPDNS，防止绕过 MitM 且不误伤漫画图床与其他 App ===
@@ -113,8 +113,13 @@ request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/Recommend\/getBo
 # === 搜索热词 ===
 request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/Search\/hotWord/i then reject(200)
 
-# === V会员页不拦截（保留正常显示），仅保留导航栏促销提示拦截 ===
-request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/VClub\/navigationBarTip/i then reject(200)
+# === 「V会员」（会员专区）页彻底净化为空白（保留首页推荐 6819013123/6950604、书架、我的与漫画章节阅读零误伤） ===
+request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/Home\/tabs\/tab_id\/(?:1457790959|1457790960)(?:$|\?|\/)/i then reject(200)
+request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/VClub\/(?:home|homeAsync|navigationBarTip|iosPayConfigs)(?:$|\/|\?)/i then reject(200)
+request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/Support\/getAiseeUrl.*v_club_feedback/i then reject(200)
+request if ${url} ~= /^https?:\/\/m\.ac\.qq\.com\/event\/appHtmlPage\/weex\/v-club-home\.html/i then reject(200)
+request if ${url} ~= /^https?:\/\/gtimgcdn\.ac\.qq\.com\/h5_hd\/appHtmlPage\/weex\/(?:v-club-home|css\/v-club-home)/i then reject(404)
+request if ${url} ~= /^https?:\/\/gtimgcdn\.ac\.qq\.com\/h5_hd\/appHtmlPage\/weex\/images\/v-club\//i then reject_img(200)
 
 # === 通用广告与推广接口（精准限定 4 个业务子域，绝不碰漫画图床） ===
 request if ${url} ~= /^https?:\/\/(?:(?:iphone|m|gtimgcdn)\.)?ac\.qq\.com\/.*(?:splash|getSplash|bootScreen|adRealTime|promotion\/|getAd|advert)/i then reject(200)
