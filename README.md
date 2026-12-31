@@ -28,8 +28,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Umetrip_AdBlock.plugin
   ```
 
-### 4. 腾讯动漫去广告V1.1（`TencentComic_AdBlock.plugin`）
-- **功能**：0 JS 纯规则 + Loon 3.5+ 原生 Rewrite V2，精准收敛 5 个 MitM 域零误伤漫画图床；V1.1 基于实机抓包新增精准截断「V会员」专区全部加载链（`Home/tabs/tab_id/1457790959|1457790960`、`VClub/(home|homeAsync|navigationBarTip|iosPayConfigs)` 及兜底 Weex 入口），清空 V 会员页并省去 StoreKit 询价，首页推荐/书架/漫画阅读零误伤。
+### 4. 腾讯动漫去广告V1.2（`TencentComic_AdBlock.plugin`）
+- **功能**：0 JS 纯规则 + Loon 3.5+ 原生 Rewrite V2（27 条），精准收敛 5 个 MitM 域零误伤漫画图床；V1.1 精准截断「V会员」专区全部加载链清空 V 会员页；V1.2 新增 0-JS `reject(200)` 拦截 `iphone.ac.qq.com/.../Home/popup` 首页弹窗，首页推荐/书架/漫画阅读零误伤。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/TencentComic_AdBlock.plugin
@@ -207,8 +207,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Rex_Emby_Routing.plugin
   ```
 
-### 29. 通用广告与悬浮窗补充V1.0（`General_AdBlock_Supplement.plugin`）
-- **功能**：0-MitM、0-JS、零耗电纯 `[Rule]` 补充底座（209 条精挑零误杀规则，与 #1 HTTPDNS、#2 广告平台拦截器互补）：精准拦截后台偷跑 52MB 的 TikTok 小游戏（`tiktok-minis.us/.com`）及日本区激励挂件/SSP 域（`ug-incentive` / `sf-ssp.tiktokcdn.com`）、V2 新增拦截字节国内内置小游戏引擎偷跑包（`dailygn.com` 仅限 `mgsdk` 子域 + `bdgp.cc` 仅限 `stark-cdn` 子域，零误伤抖音/番茄小说/TikTok 主业务）、Speedtest/Ookla 与海外聚合横幅 SSP、国内中小 App 互动悬浮小组件/摇一摇 SDK（推啊/兑吧/变现猫/倍孜/章鱼/TopOn/Sigmob 等）及四大联盟与厂商纯广告子域，严守金融/支付/微信/支付宝/系统核心域零误杀红线。
+### 29. 通用广告与悬浮窗补充V1.1（`General_AdBlock_Supplement.plugin`）
+- **功能**：0-MitM、0-JS、零耗电纯 `[Rule]` 补充底座（215 条精挑零误杀规则，与 #1 HTTPDNS、#2 广告平台拦截器互补）：精准拦截 TikTok 偷跑 52MB 小游戏、字节国内内置小游戏引擎偷跑包、Speedtest/Ookla 与海外聚合横幅 SSP、国内中小 App 互动悬浮小组件/摇一摇 SDK 及四大联盟厂商纯广告子域；V1.1 新增拦截 `wgo/log.mmstat.com`、`dualstack-logs.amap.com`、`api-os/tags.growingio.com`、`umeng.cdn.bcebos.com` 6 个实机漏网遥测域，严守金融/支付/微信/支付宝/系统核心域零误杀红线。
 - **订阅链接（安装后排在 #1 HTTPDNS 与 #2 广告平台拦截器之后）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/General_AdBlock_Supplement.plugin
@@ -248,4 +248,39 @@
 - **订阅链接（推荐策略选 `亚太自动策略`）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Folo_Optimize.plugin
+  ```
+
+### 35. 宜家去广告V1.0（`Ikea_AdBlock.plugin`）
+- **功能**：0-JS 原生 Rewrite V2（`reject_dict(200)`）精准拦截宜家家居 `srv.app.ikea.cn` 首页全屏活动弹窗（`/content/home/popup`）与冷启动开屏广告（`/content/splash-screen`），配单域 QUIC 阻断与最小 1 域 MitM，零误伤首页商品/搜索/灵感/购物车/登录。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Ikea_AdBlock.plugin
+  ```
+
+### 36. 易捷加油去广告V1.0（`Sinopec_AdBlock.plugin`）
+- **功能**：0-JS 原生 Rewrite V2（`response.json.jq`）仅针对 `a.sinopecsales.com` 精准清空 `AppCmsPage.json_*` 中的 `dialog`/`start`/`sales`（清除会员日全屏弹窗、开屏位与右下角悬浮动图挂件）并关闭 `AppOpenConfig.json` 的老用户弹窗与摇一摇开关，1 域最小 MitM + 单域 QUIC 阻断，零触碰登录/加油卡/充值/支付接口。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Sinopec_AdBlock.plugin
+  ```
+
+### 37. Colorby去广告V1.0（`Colorby_AdBlock.plugin`）
+- **功能**：0-JS 原生 Rewrite V2（`reject_dict(200)`）拦截 `apipro.colorby.cn` 的活动弹窗配置（`/api/v2/app-activity/list`）与行为埋点（`/api/user-behavior/log`），1 域最小 MitM + 单域 QUIC 阻断，零触碰图库 CDN、云同步与 Apple StoreKit。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Colorby_AdBlock.plugin
+  ```
+
+### 38. 米家去广告V1.0（`MiHome_AdBlock.plugin`）
+- **功能**：0-JS 原生 Rewrite V2 + 12 条 0-MitM 独立商城/有品/追踪域纯 `[Rule]`，精准拦截 `home.mi.com` 开屏/轮播广告及 `shop-api.retail.mi.com` 年货节弹窗（`resourceAms`/`bottomFloatLayer`）、首页悬浮挂件（`pendant`）与商城信息流，仅 2 域最小 MitM + 双域 QUIC 阻断，严守 `*.mijia.tech` 智能设备控制/网关/账号与设备图标图床零误伤。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/MiHome_AdBlock.plugin
+  ```
+
+### 39. 驾校一点通去广告V1.0（`JKEDT_AdBlock.plugin`）
+- **功能**：0-JS 原生 Rewrite V2 + 12 条 0-MitM 广告/埋点/直播推流纯 `[Rule]`，精准拦截 `op.ksedt.com` 首页「最新直播课」推广与 `vipapi.ksedt.com` 功能页营销消息/VIP 立减提示，仅 2 域最小 MitM + 双域 QUIC 阻断，100% 零触碰 `kaoshiapi.ksedt.com` 题库/模考与账号权益接口。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/JKEDT_AdBlock.plugin
   ```
