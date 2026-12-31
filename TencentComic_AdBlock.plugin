@@ -1,5 +1,5 @@
-#!name = 腾讯动漫去广告V1.1
-#!desc = Loon 3.5.1 原生 Rewrite V2 零 JS 极限净化（精准 5 域 MitM 零误伤漫画图床）：拦截开屏/弹窗/气泡/签到领奖、我的页面福利中心/游戏中心/八宫格、书架推荐、搜索热词、主流聚合广告 SDK，并彻底净化「V会员」专区页为空白（拦截 13.3.3 实测会员专区主/子 Tab 1457790959/1457790960、VClub/homeAsync、VClub/iosPayConfigs、VClub/home 及 Weex 兜底页，严格保留推荐/书架/我的与正常漫画章节阅读）
+#!name = 腾讯动漫去广告V1.2
+#!desc = Loon 3.5.1 原生 Rewrite V2 零 JS 极限净化（精准 5 域 MitM 零误伤漫画图床）：拦截开屏/首页与用户弹窗（含 Home/popup）/气泡/签到领奖、我的页面福利中心/游戏中心/八宫格、书架推荐、搜索热词、主流聚合广告 SDK，并彻底净化「V会员」专区页为空白（拦截 13.3.3 实测会员专区主/子 Tab 1457790959/1457790960、VClub/homeAsync、VClub/iosPayConfigs、VClub/home 及 Weex 兜底页，严格保留推荐/书架/我的与正常漫画章节阅读）
 #!author = WansenSpace
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/63/5f/7f/635f7fbf-22c8-feb9-c8db-acda372d6ca3/AppIcon-0-1x_U007emarketing-0-8-0-0-sRGB-85-220-0.png/512x512bb.jpg
 #!system = iOS
@@ -89,6 +89,7 @@ request if ${url} ~= /^http:\/\/119\.29\.29\.98\/.*/i then reject(404)
 # === 开屏、弹窗、气泡、签到领奖（使用 reject(200) 0 字节空响应模拟原生无数据，不触发缓存回退） ===
 request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/Support\/(?:getSystemConf|bootScreen)/i then reject(200)
 request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/User\/popup\/.*/i then reject(200)
+request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/[\d.]+\/Home\/popup(?:$|\/|\?)/i then reject(200)
 request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/Home\/bubble\/.*/i then reject(200)
 request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/SignIn\/getEventEntrance/i then reject(200)
 request if ${url} ~= /^https?:\/\/(?:iphone\.)?ac\.qq\.com\/.*\/Gift\/getGiftNotice\/.*/i then reject(200)

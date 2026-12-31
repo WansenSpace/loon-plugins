@@ -1,12 +1,12 @@
-#!name = 通用广告与悬浮窗补充V1.0
-#!desc = 0-MitM、0-JS、零耗电纯 [Rule] 补充拦截底座，兜底未单独制作插件 App 的开屏/横幅/互动悬浮小组件/摇一摇广告（与 #1 HTTPDNS拦截器、#2 广告平台拦截器互补）：1）精准拦截偷跑 52MB 的 TikTok 小游戏域 tiktok-minis.us/.com 与日本区「とくてんGET」激励挂件/SSP 域（ug-incentive / sf-ssp.tiktokcdn.com，零触碰 TikTok 主视频与评论）；2）V2 新增精准拦截字节国内内置小游戏引擎偷跑包域（dailygn.com 仅限 mgsdk 子域 + bdgp.cc 仅限 stark-cdn 子域，绝不碰抖音/番茄小说主业务）；3）补齐 Speedtest/Ookla 广告位与海外主流移动聚合横幅 SDK（AppLovin/Mintegral/InMobi/Vungle/Liftoff/IronSource/UnityAds/Chartboost/AdMob/SSP 竞价），零误伤测速主域 ooklaserver.net/speedtest.net 与 Google/YouTube/Antigravity/Apple/Firebase；4）补全国内中小 App 互动悬浮窗/摇一摇/聚合 SDK（推啊/兑吧/变现猫/倍孜/章鱼/TopOn/Taku/Sigmob/TradPlus/快友/多盟及四大联盟与厂商纯广告子域），严守金融/支付/微信/支付宝零误杀红线
+#!name = 通用广告与悬浮窗补充V1.1
+#!desc = 0-MitM、0-JS、零耗电纯 [Rule] 补充拦截底座，兜底未单独制作插件 App 的开屏/横幅/互动悬浮小组件/摇一摇广告（与 #1 HTTPDNS拦截器、#2 广告平台拦截器互补）：1）精准拦截偷跑 52MB 的 TikTok 小游戏域 tiktok-minis.us/.com 与日本区「とくてんGET」激励挂件/SSP 域（ug-incentive / sf-ssp.tiktokcdn.com，零触碰 TikTok 主视频与评论）；2）精准拦截字节国内内置小游戏引擎偷跑包域（dailygn.com 仅限 mgsdk 子域 + bdgp.cc 仅限 stark-cdn 子域，绝不碰抖音/番茄小说主业务）；3）补齐 Speedtest/Ookla 广告位与海外主流移动聚合横幅 SDK（AppLovin/Mintegral/InMobi/Vungle/Liftoff/IronSource/UnityAds/Chartboost/AdMob/SSP 竞价），零误伤测速主域 ooklaserver.net/speedtest.net 与 Google/YouTube/Antigravity/Apple/Firebase；4）补全国内中小 App 互动悬浮窗/摇一摇/聚合 SDK（推啊/兑吧/变现猫/倍孜/章鱼/TopOn/Taku/Sigmob/TradPlus/快友/多盟及四大联盟与厂商纯广告子域）；5）V1.1 新增拦截 wgo/log.mmstat.com、dualstack-logs.amap.com、api-os/tags.growingio.com、umeng.cdn.bcebos.com 跨平台遥测与埋点域，严守金融/支付/微信/支付宝/地图定位零误杀红线
 #!author = WansenSpace
 #!tag = 去广告
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Advertising.png
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.1
-#!date = 2026-12-30
+#!date = 2027-01-01
 
 [Rule]
 # === 1. TikTok 小游戏与激励广告悬浮挂件精准拦截（绝不触碰 TikTok 主视频、评论与常规 CDN） ===
@@ -239,6 +239,14 @@ DOMAIN, adx.vivo.com, REJECT
 DOMAIN, ad.vivo.com.cn, REJECT
 DOMAIN, ads.hicloud.com, REJECT
 
-# === 8. 字节国内内置小游戏引擎偷跑精准拦截（V2 新增：仅限 mgsdk 与 stark-cdn 子域，绝不碰 dailygn.com/bdgp.cc 根域及抖音/番茄小说/TikTok 主业务） ===
+# === 8. 字节国内内置小游戏引擎偷跑精准拦截（仅限 mgsdk 与 stark-cdn 子域，绝不碰 dailygn.com/bdgp.cc 根域及抖音/番茄小说/TikTok 主业务） ===
 AND, ((DOMAIN-KEYWORD, mgsdk), (DOMAIN-SUFFIX, dailygn.com)), REJECT
 AND, ((DOMAIN-KEYWORD, stark-cdn), (DOMAIN-SUFFIX, bdgp.cc)), REJECT
+
+# === 9. 跨平台商业遥测与日志埋点补充（V1.1 新增：绝不碰地图定位、电商及云存储主域） ===
+DOMAIN, wgo.mmstat.com, REJECT
+DOMAIN, log.mmstat.com, REJECT
+DOMAIN, dualstack-logs.amap.com, REJECT
+DOMAIN, api-os.growingio.com, REJECT
+DOMAIN, tags.growingio.com, REJECT
+DOMAIN, umeng.cdn.bcebos.com, REJECT
