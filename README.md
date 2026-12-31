@@ -21,8 +21,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Apple_Passkey.plugin
   ```
 
-### 3. 航旅纵横去广告V1.0（`Umetrip_AdBlock.plugin`）
-- **功能**：精准拦截 `umetrip.com` QUIC 与 `DNSBackupIP`，Loon 3.5+ Script V2 引擎层按状态码 200 及 19 个目标 `rpid` 请求头前置过滤（砍掉 ~80%~90% 无关响应体缓冲与 JS 唤醒），ProtoBuf 字节级净化开屏/弹窗/首页推广/动态底部榜单/隐藏底部「经验」Tab/深度精简「我的」页（V10 修复小写 `advert` 标签漏判，支持多分区/多 item 扫描与「礼金待领取」整槽容器移除），9 个干净 MitM。
+### 3. 航旅纵横去广告V1.1（`Umetrip_AdBlock.plugin`）
+- **功能**：精准拦截 `umetrip.com` QUIC 与 `DNSBackupIP`，最后 1 条广告素材图规则升级 Loon 3.5+ 原生 Rewrite V2 `reject_img(200)`；Script V2 引擎层按状态码 200 及 19 个目标 `rpid` 请求头前置过滤（砍掉 ~80%~90% 无关响应体缓冲与 JS 唤醒），ProtoBuf 字节级净化开屏/弹窗/首页推广/动态底部榜单/隐藏底部「经验」Tab/深度精简「我的」页（修复小写 `advert` 标签漏判，支持多分区/多 item 扫描与「礼金待领取」整槽容器移除），9 个干净 MitM。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Umetrip_AdBlock.plugin
@@ -35,8 +35,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/TencentComic_AdBlock.plugin
   ```
 
-### 5. 闲鱼去广告V1.0（`Xianyu_AdBlock.plugin`）
-- **功能**：升级 Loon 3.5.1 Script V2 与原生 Rewrite V2（全量响应脚本前置 `${response.status} == 200` 引擎层过滤，大幅减少无效响应体缓冲与 JS 唤醒）；精准拦截闲鱼/淘宝网关 QUIC 与阿里 AMDC 调度，毫秒级本地缓存透明遮蔽首页签到图标，深度净化开屏/信息流/搜索/「我的」页及订单详情推荐流。
+### 5. 闲鱼去广告V1.1（`Xianyu_AdBlock.plugin`）
+- **功能**：V1.1 将 `rule.config`（40%）/`item.buy.feeds`（20%）等 12 个高频接口下沉原生 0-JS `jq` 砍掉 **65%+** JS 唤醒，脚本全量升级 `{bodyChanged,stateChanged}` 双脏标记零回写、`trade.full.info` 免解析极速早退、签到缓存 12h 去重写盘与显式栈防爆栈；延续 Loon 3.5+ Script V2 `status==200` 引擎过滤、精准拦截闲鱼/淘宝网关 QUIC 与阿里 AMDC 调度，深度净化开屏/信息流/搜索/「我的」页及订单详情推荐流。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Xianyu_AdBlock.plugin
@@ -70,8 +70,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/DragonRead_AdBlock.plugin
   ```
 
-### 10. 微信外部链接解锁V1.0（`Weixin_ExternalLinks_Unlock.plugin`）
-- **功能**：第三方插件自有化重建首个全流程试点（替代 `kelee.one` 84.4 KB 臃肿 BoxJs 版，纯可读零依赖脚本瘦身至 17.1 KB / -79.7%）；精准 `AND` 阻断 `weixin110.qq.com` / `security.wechat.com` QUIC，Loon 3.5+ Script V2 引擎层按 `status == 200` 前置过滤与强类型 `[Argument]` 对象开关（`普通外链自动直跳` / `封禁链接跳转快照` / `弹窗通知跳转` / 可选 `微信ExportKey`）；覆盖普通确认页（`gray`/`newgray`/`empty`）、支付宝唤起、Spotify 短链提取与封禁页（`block`）解析，修复原版 `forceRedirect === "ture"` 拼写错误与漏 `return` 等多处 bug，异常与危险伪协议安全透传绝不白屏。
+### 10. 微信外部链接解锁V1.1（`Weixin_ExternalLinks_Unlock.plugin`）
+- **功能**：第三方插件自有化重建试点与规范升级样板（纯可读零 BoxJs 外壳）；V1.1 彻底修复封禁页 `$httpClient.get({timeout:4})` 在 Loon 3.5 下的 4ms 毫秒超时暗坑，升级 JS `4500ms` 总超时熔断器 + 首次网络/`5xx` 延迟 `250ms` 退避重试 1 次；精准 `AND` 阻断 `weixin110.qq.com` / `security.wechat.com` QUIC，Script V2 引擎层 `status==200` 过滤与强类型 `[Argument]` 开关，覆盖普通确认页直跳、支付宝/Spotify 唤起与封禁页快照兜底，异常与危险伪协议安全透传绝不白屏。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Weixin_ExternalLinks_Unlock.plugin
@@ -175,8 +175,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/JD_AdBlock.plugin
   ```
 
-### 25. 淘宝去广告V1.0（`Taobao_AdBlock.plugin`）
-- **功能**：彻底剔除原版跨 App 误拦闲鱼 `idle.home.welcome` 的冲突规则（与自研闲鱼 100% 共存），精准阻断 4 域 QUIC，自研容错 `scripts/taobao_adblock.js` 前置 `status==200` 净化开屏视频/图片及 Poplayer 弹窗。
+### 25. 淘宝去广告V1.1（`Taobao_AdBlock.plugin`）
+- **功能**：V1.1 新增 `DOMAIN, mtl.alibaba-inc.com, REJECT` 0ms 秒拒外网不可达阿里内网私有域（消除 12~30s 直连白卡）；彻底剔除原版跨 App 误拦闲鱼 `idle.home.welcome` 的冲突规则（与自研闲鱼 100% 共存），精准阻断 4 域 QUIC，自研容错 `scripts/taobao_adblock.js` 前置 `status==200` 净化开屏视频/图片及 Poplayer 弹窗。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Taobao_AdBlock.plugin
@@ -189,20 +189,20 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/PinDuoDuo_AdBlock.plugin
   ```
 
-### 27. 小红书去广告V1.0（`RedPaper_AdBlock.plugin`）
-- **功能**：V3 新增精准拦截小红书纯广告图床/视频 CDN（`ads-i*`/`ads-img*`/`ads-video*.xhscdn.com`，零误伤正常 `sns-*`/`fe-static`/`ci` 笔记图片与视频 CDN）；延续 V2 仅对 5 个 MitM 域精准阻断 QUIC（放行其余图床/视频 CDN 原生 QUIC 提速）+ 9 条原生 Rewrite + 12 条 Script V2（全部前置 `status==200`），自研 `scripts/redpaper_adblock.js` 零崩溃保障去广告与无水印保存。
+### 27. 小红书去广告V1.1（`RedPaper_AdBlock.plugin`）
+- **功能**：V1.1 全部 12 路脚本接口升级严格布尔 `changed` 零拷贝透传（纯净响应零 `JSON.stringify` 回写）与 `writeStoreJson` 内容比对防重复写盘；延续精准拦截纯广告图床/视频 CDN（`ads-i*`/`ads-img*`/`ads-video*.xhscdn.com`，零误伤正常笔记图片与视频 CDN）、仅对 5 个 MitM 域精准阻断 QUIC（放行其余图床/视频 CDN 原生 QUIC 提速）+ 9 条原生 Rewrite + 12 条 Script V2（全部前置 `status==200`），自研 `scripts/redpaper_adblock.js` 零崩溃保障去广告与无水印保存。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/RedPaper_AdBlock.plugin
   ```
 
-### 28. Rex影视分流V1.0（`Rex_Emby_Routing.plugin`）
-- **功能**：纯 `[Rule]` 零 MitM 专属 Rex / Emby 媒体服全链路分流（30 条规则，“能直连绝不走代理”，代理仅用新加坡/日本最快线，绝不走香港、不烧主力美线）：
+### 28. Rex影视分流V1.4（`Rex_Emby_Routing.plugin`）
+- **功能**：纯 `[Rule]` 零 MitM 专属 Rex / Emby 媒体服全链路分流（36 条规则，“能直连绝不走代理”，海外主力通过原生 `PROXY` 策略槽支持插件页一键手切任意策略组或单节点，推荐绑定 `新加坡自动策略`，绝不走香港、不烧主力美线）：
   - **精准阻断 QUIC + 秒拒死链（2 条）**：仅对海外代理域精准 `AND` 阻断 QUIC（完整释放全部直连域高速 QUIC），并 `0ms REJECT` 失效死链 `rex.openharbor.dpdns.org`；
   - **实测直连最快 / 拒代理（`DIRECT` · 11 组 / 12 条）**：`rexnow.tv`、`drivemby.com`、`eb.atrct.cn` + `cmecloud.cn`、`goemby.entertang.work`、`emby.bangumi.ca`、`ani.cappuccino.moe`、`cdn.aurx.top`（直连高速 CDN）、`rex.fwd.ccwu.cc`、`trakt.tv`、`media-imdb.com`、`lrclib.net`；
-  - **新加坡自动策略（11 组 / 12 条）**：`image.tmdb.org`、`emby.fool.im`、`feimu.tv`、`yuchu.tv`、`emby.aurx.top`、`orrin.20031104.xyz`（V5 新增 Cloudflare Emby 免绕美）、`rexnow.app`、`theotherdb.org`、`missav.fans` / `missav.mrst.one`、`streambridge-studio-markers.vercel.app`、`theintrodb.org`；
+  - **海外主力原生 `PROXY` 策略槽（18 条，推荐 `新加坡自动策略`）**：`image.tmdb.org`、`emby.fool.im`、`feimu.tv`、`yuchu.tv`、`emby.aurx.top`、`orrin.20031104.xyz`、`rexnow.app`、`theotherdb.org`、`missav.fans` / `missav.mrst.one` / `mrstcdn.store` / `chinaevergreeen.com` / `kanav.ad` / `missav.ai` / `missav.media` / `surrit.com`（V1.4 补齐 MissAV 固定 HLS 主清单域 + QUIC 阻断）、`streambridge-studio-markers.vercel.app`、`theintrodb.org`；
   - **日本自动策略（3 组 / 4 条）**：`themoviedb.org` / `tmdb.org`、`rex.778477.xyz`、`introdb.app`。
-- **订阅链接（安装时不覆盖默认策略，保留内置三路分流）**：
+- **订阅链接（插件页选择 `新加坡自动策略` 或任意单节点即可生效）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Rex_Emby_Routing.plugin
   ```
@@ -236,16 +236,16 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Node_Media_Check.plugin
   ```
 
-### 33. 自动加入TF V1.0（`Auto_Join_TF.plugin`）
-- **功能**：防呆自研版 TestFlight 自动抢名额插件（平时保持关闭、抢满员名额时按需启停）：默认关闭令牌捕获与定时任务，未抓令牌或未填 `APP_ID` 时静默退出绝不炸错；支持直接粘贴完整 `https://testflight.apple.com/join/xxx` 链接自动提取短码；仅精准阻断 `testflight.apple.com` QUIC，抢到后自动移出待抢列表。
+### 33. 自动加入TF V1.1（`Auto_Join_TF.plugin`）
+- **功能**：防呆自研版 TestFlight 自动抢名额插件（平时保持关闭、抢满员名额时按需启停）：V1.1 将最后 1 条旧 `http-request` 升级为 Loon 3.5+ Script V2 + `with enable=${CaptureToken}` 零唤醒，内置 `8500ms` JS 安全超时熔断与 `429/5xx` 指数退避重试（`400ms→800ms`）；默认关闭令牌捕获与定时任务，空参静默退出绝不炸错；支持直接粘贴完整 `https://testflight.apple.com/join/xxx` 链接自动提取短码；仅精准阻断 `testflight.apple.com` QUIC，抢到后自动移出待抢列表。
 - **订阅链接（默认关闭，抢名额时按需启用）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Auto_Join_TF.plugin
   ```
 
 ### 34. Folo优化V1.0（`Folo_Optimize.plugin`）
-- **功能**：0 JS 极速架构 Folo (Follow) App 本体专属优化插件（与 `cnBeta 图片修复V1.0` 职责解耦、零冲突）：Folo 全系 8+ 本体子域（`api/icons/img/img-proxy/webp/ota/assets/tts` 等 `*.folo.is` 与 `*.follow.is`）独立分流至低延迟策略；精准拦截 Folo 启动与刷新时漏网的 PostHog 行为追踪遥测（`us/eu/app.posthog.com`，保留 `posthog.com` 官网可访问）；Loon 3.5+ 原生 0-JS `reject_img(200)` 根治 Folo 客户端拼接 `icons.folo.is/undefined` 或空 `url=` 导致的 `img.folo.is` 反复 HTTP 400 脏请求；仅对 5 个图片代理域精准阻断 QUIC 并最小化 MitM（绝不碰 `api/icons/ota/assets/tts.folo.is` 与 `img.wansen.cc.cd`）。
-- **订阅链接（推荐策略选 `日本自动策略` 或 `香港自动策略`）**：
+- **功能**：0 JS 极速架构 Folo (Follow) App 本体专属优化插件（与 `cnBeta 图片修复V1.1` 职责解耦、零冲突）：Folo 全系 8+ 本体子域（`api/icons/img/img-proxy/webp/ota/assets/tts` 等 `*.folo.is` 与 `*.follow.is`）独立分流至低延迟策略；精准拦截 Folo 启动与刷新时漏网的 PostHog 行为追踪遥测（`us/eu/app.posthog.com`，保留 `posthog.com` 官网可访问）；Loon 3.5+ 原生 0-JS `reject_img(200)` 根治 Folo 客户端拼接 `icons.folo.is/undefined` 或空 `url=` 导致的 `img.folo.is` 反复 HTTP 400 脏请求；仅对 5 个图片代理域精准阻断 QUIC 并最小化 MitM（绝不碰 `api/icons/ota/assets/tts.folo.is` 与 `img.wansen.cc.cd`）。
+- **订阅链接（推荐策略选 `Folo／cnBeta极速自动`）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Folo_Optimize.plugin
   ```
