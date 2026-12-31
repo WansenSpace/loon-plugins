@@ -1,5 +1,5 @@
-#!name = 京东去广告V1.0
-#!desc = 自研纯净去广告版 V2：阻断京东诊断域名与 api.m.jd.com QUIC 防止绕过 MitM；支持 /client.action、/api 及根路径 /，修复仅匹配 ?functionId= 导致前置 appid= 等参数 (&functionId=) 或 POST 请求体传参全漏判的 0 触发根因；引擎层前置 ${response.status} == 200 过滤并安全净化开屏、首页、新品、物流、订单与个人页推广内容（仅 MitM api.m.jd.com，绝不触碰京东比价 in.m.jd.com）
+#!name = 京东去广告V1.1
+#!desc = 自研纯净去广告版 V1.1：阻断京东诊断域名与 api.m.jd.com / pro.m.jd.com QUIC 防止绕过 MitM；0-JS 置空「逛」Tab H5（3LdUeBmbQLYm1FK7rnv7E2tLuNLS）防骨架屏与视频/金币挂件加载，并拦截页面弹窗/引导气泡/超级红包浮窗（queryPagePopWindow / babelGetGuideTips / superRedBagHome / fingerDanceHeartbeat）；同时在脚本侧完整支持首页悬浮窗、底栏「逛」与「东东」裁剪、消息/购物车/我的页推荐流净化（绝不触碰京东比价 in.m.jd.com）
 #!openUrl = https://apps.apple.com/app/id414245413
 #!author = WansenSpace
 #!tag = 去广告
@@ -7,27 +7,31 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2027-01-01
 
 [Rule]
-AND, ((PROTOCOL, QUIC), (DOMAIN, api.m.jd.com)), REJECT
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, api.m.jd.com), (DOMAIN, pro.m.jd.com)))), REJECT
 URL-REGEX, "^http:\/\/\w{32}\.jddebug\.com\/diagnose\?", REJECT
 
 [Rewrite]
-# === 1. Query 命中路径（0 JS 唤醒）：兼容 /client.action、/api、/ 及任意 query 参数顺序 ===
-request if ${url} ~= /^https?:\/\/api\.m\.jd\.com(?:\/(?:client\.action|api)?)?\?(?:[^#]*&)?functionId=(?:searchBoxWord|stationPullService|uniformRecommend[06])(?:&|$|#)/i then reject_dict(200)
+# === 1. Query 命中路径（0 JS 唤醒）：拦截搜索框热词、拉取服务、推荐及弹窗/气泡/红包浮窗 ===
+request if ${url} ~= /^https?:\/\/api\.m\.jd\.com(?:\/(?:client\.action|api)?)?\?(?:[^#]*&)?functionId=(?:searchBoxWord|stationPullService|uniformRecommend[06]|queryPagePopWindow|babelGetGuideTips|superRedBagHome|fingerDanceHeartbeat)(?:&|$|#)/i then reject_dict(200)
 
+# === 2. 禁用 JDMessage 预建连接、上报与 HTTPDNS ===
 response if ${response.status} == 200 && ${url} ~= /^https?:\/\/api\.m\.jd\.com(?:\/(?:client\.action|api)?)?\?(?:[^#]*&)?functionId=basicConfig(?:&|$|#)/i then response.json.replace(["data.JDMessage.socketmonitor.isSocketEstablishedAhead", "data.JDMessage.socketmonitor.isSocketReport", "data.JDHttpToolKit.httpdns.httpdns"], [0, 0, 0])
 
+# === 3. 置空「逛」Tab H5 页面为空白（0 JS，消除顶部频道、视频流、金币挂件与「东东」入口） ===
+response if ${url} ~= /^https?:\/\/pro\.m\.jd\.com\/mall\/active\/(?:3LdUeBmbQLYm1FK7rnv7E2tLuNLS\/index\.html|[^?#]+\?(?:[^#]*&)?(?:isDiscoveryStandalonePage=|accessScene=video(?:&|$|#)))/i then response.body.mock("html", "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>html,body{margin:0;padding:0;background:#fff!important;overflow:hidden}</style></head><body></body></html>", 200)
+
 [Script]
-# === 1. Query 命中路径：引擎层前置 status==200 与 7 个目标 functionId 过滤 ===
-response if ${response.status} == 200 && ${url} ~= /^https?:\/\/api\.m\.jd\.com(?:\/(?:client\.action|api)?)?\?(?:[^#]*&)?functionId=(?:deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome)(?:&|$|#)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/jd_adblock.js?v=2") with requires_body=true, timeout=10, tag="移除京东广告"
+# === 1. Query 命中路径：引擎层前置 status==200 与目标 functionId 过滤 ===
+response if ${response.status} == 200 && ${url} ~= /^https?:\/\/api\.m\.jd\.com(?:\/(?:client\.action|api)?)?\?(?:[^#]*&)?functionId=(?:deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome|navigationConfig|bottomTab|getBottomTabInfo|homeTabConfig|obtainRecommend|msgRecommend|messageRecommend|aiRecommend|uniformRecommend\d*|cartRecommend|queryCartInfo)(?:&|$|#)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/jd_adblock.js?v=3") with requires_body=true, timeout=10, tag="移除京东广告"
 
-# === 2. POST 请求体兜底：URL 未含 functionId= 时从请求体识别广告请求并拦截 ===
-request if ${url} ~= /^https?:\/\/api\.m\.jd\.com(?:\/(?:client\.action|api)?)?(?:\?(?!(?:[^#]*&)?functionId=).*)?$/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/jd_adblock.js?v=2") with requires_body=true, timeout=5, tag="拦截京东广告请求"
+# === 2. POST 请求体 / Referer 兜底：URL 未含 functionId= 时拦截广告请求与「逛」H5 数据流 ===
+request if ${url} ~= /^https?:\/\/api\.m\.jd\.com(?:\/(?:client\.action|api)?)?(?:\?(?!(?:[^#]*&)?functionId=).*)?$/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/jd_adblock.js?v=3") with requires_body=true, timeout=5, tag="拦截京东广告请求"
 
-# === 3. POST 请求体兜底：URL 未含 functionId= 时结合请求体/特征识别目标响应（含 basicConfig）并净化 ===
-response if ${response.status} == 200 && ${url} ~= /^https?:\/\/api\.m\.jd\.com(?:\/(?:client\.action|api)?)?(?:\?(?!(?:[^#]*&)?functionId=).*)?$/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/jd_adblock.js?v=2") with requires_body=true, timeout=10, tag="净化京东广告响应"
+# === 3. POST 请求体兜底：URL 未含 functionId= 时结合请求体/特征识别目标响应并净化 ===
+response if ${response.status} == 200 && ${url} ~= /^https?:\/\/api\.m\.jd\.com(?:\/(?:client\.action|api)?)?(?:\?(?!(?:[^#]*&)?functionId=).*)?$/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/jd_adblock.js?v=3") with requires_body=true, timeout=10, tag="净化京东广告响应"
 
 [MitM]
-hostname = api.m.jd.com
+hostname = api.m.jd.com, pro.m.jd.com
