@@ -1,0 +1,25 @@
+#!name = 易捷加油去广告V1.0
+#!desc = 自研纯净版（0 JS 原生 Rewrite V2 + 最小化单域 MitM）：精准阻断 a.sinopecsales.com 的 QUIC 流量并前置 ${response.status} == 200 引擎过滤；通过清空首页 CMS 配置（AppCmsPage.json_*）中的全屏活动弹窗（dialog）、开屏广告位（start）与右下角营销悬浮挂件（sales），并关闭启动配置（AppOpenConfig.json）中的老用户权益会员弹窗与摇一摇开关，实现首页零弹窗且绝不触碰登录（UserServlet / uacc）、加油卡（GasCardV2）、支付（UnionServlet）及积分（PrizeServlet）等核心业务接口
+#!openUrl = https://apps.apple.com/app/id806114204
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/fd/70/d2/fd70d27f-c742-cf06-1424-f2e8429e832f/AppIcon-1x_U007emarketing-0-6-0-85-220-0.png/512x512bb.jpg
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2027-01-01
+
+[Rule]
+# === 仅精准阻断 a.sinopecsales.com 的 QUIC 流量，防止绕过 MitM 且不误伤其他业务域 ===
+AND, ((PROTOCOL, QUIC), (DOMAIN, a.sinopecsales.com)), REJECT
+
+[Rewrite]
+# === 首页 CMS 配置（兼容各省市地域编码后缀）：清空全屏弹窗（dialog）、开屏广告位（start）与营销悬浮挂件（sales），保留正常首页结构 ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/cms\/AppCmsPage\.json(?:_[0-9]+)?(?:\?.*)?$/i then response.json.jq(".dialog = {} | .start = {} | .sales = {}")
+
+# === 启动全局配置：关闭老用户权益会员弹窗与摇一摇触发开关 ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/update\/AppOpenConfig\.json(?:\?.*)?$/i then response.json.jq(".EnableOldUserQYHYPop = false | .EnableShake = false")
+
+[MitM]
+# === 仅保留唯一必要的配置下发域，绝不碰登录鉴权（uacc/UserServlet）、风控（app.irca）、图像（ocrifs）与图片流（m.sinopecsales.com） ===
+hostname = a.sinopecsales.com

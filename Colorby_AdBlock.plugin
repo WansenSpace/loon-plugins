@@ -1,0 +1,24 @@
+#!name = Colorby去广告V1.0
+#!desc = 专属零误伤纯净版：0 JS 纯原生 Rewrite V2，精准拦截 Colorby 活动推广列表（/api/v2/app-activity/list）与用户行为埋点（/api/user-behavior/log），并精准阻断 apipro.colorby.cn 的 QUIC 防穿透；绝不触碰会员权益、苹果内购、云同步、上色推荐及预设图库 CDN
+#!openUrl = https://apps.apple.com/app/id6746359965
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f2/39/c7/f239c79e-da81-2ca7-716c-e77983c042da/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.jpeg/512x512bb.jpg
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2027-01-01
+
+[Rule]
+# 仅精准阻断 apipro.colorby.cn 的 QUIC 流量，防止绕过 MitM 且绝不误伤其他域
+AND, ((PROTOCOL, QUIC), (DOMAIN, apipro.colorby.cn)), REJECT
+
+[Rewrite]
+# 活动推广列表 / 首页活动弹窗配置
+request if ${url} ~= /^https:\/\/apipro\.colorby\.cn\/api\/v2\/app-activity\/list(\?.*)?$/i then reject_dict(200)
+
+# 用户行为埋点上报
+request if ${url} ~= /^https:\/\/apipro\.colorby\.cn\/api\/user-behavior\/log(\?.*)?$/i then reject_dict(200)
+
+[MitM]
+hostname = apipro.colorby.cn

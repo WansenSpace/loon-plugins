@@ -1,0 +1,42 @@
+#!name = 驾校一点通去广告V1.0
+#!desc = 专属零误伤纯净版：0-MitM 纯规则阻断推一广告图床、CPC 推广、行为埋点、设备风控及直播流（wlive*）；精准阻断 op.ksedt.com 与 vipapi.ksedt.com 的 QUIC 防穿透；0 JS 原生 Rewrite V2 拦截首页「最新直播课」推广（/jxedtLive/examHomePageShowLive）、功能页营销消息（/store/getFunctionPageMessage）及 VIP 兑换促销提示（/vip/redeemTip），完整保留题库（kaoshiapi.ksedt.com）、图床 CDN（58wos/58cdn）、账号与已购权益校验接口
+#!openUrl = https://apps.apple.com/app/id587635671
+#!author = WansenSpace
+#!tag = 去广告
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2027-01-01
+
+[Rule]
+# === 1. 0-MitM 广告 / 归因 / 行为埋点 / 风控上报域 ===
+DOMAIN, cdn.51tuiyi.com, REJECT
+DOMAIN, cpc-service-square.yunxish.com, REJECT
+DOMAIN, cpc-service-square.iggrowth.cn, REJECT
+DOMAIN, logrcv.yunxish.com, REJECT
+DOMAIN, tracelog-debug.yunxish.com, REJECT
+DOMAIN, apiwmda.58.com.cn, REJECT
+DOMAIN, im58log.58.com, REJECT
+DOMAIN, sofire.baidu.com, REJECT
+DOMAIN, stat2-djli6x.opinstallinit.com, REJECT
+
+# === 2. 0-MitM 直播 Tab 列表 / 弹幕长连 / 视频流域（绝不触碰题库与 58wos/58cdn 图床） ===
+DOMAIN, wlive.58.com, REJECT
+DOMAIN, wlive.conn.58.com, REJECT
+DOMAIN, wliveplay.58cdn.com.cn, REJECT
+
+# === 3. 精准阻断最小 MitM 域 QUIC 协议，防止绕过 MitM 且绝不误伤其他 App ===
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, op.ksedt.com), (DOMAIN, vipapi.ksedt.com)))), REJECT
+
+[Rewrite]
+# === 首页「最新直播课」推广卡片 ===
+request if ${url} ~= /^https:\/\/op\.ksedt\.com\/jxedtLive\/examHomePageShowLive(\?.*)?$/i then reject_dict(200)
+
+# === 首页 VIP 横幅 / 悬浮窗 / 功能页推广消息（保留 checkRights / batchCheckRights / getUserRightsLabelSummary） ===
+request if ${url} ~= /^https:\/\/vipapi\.ksedt\.com\/store\/getFunctionPageMessage(\?.*)?$/i then reject_dict(200)
+
+# === VIP 兑换 / 立减促销提示条 ===
+request if ${url} ~= /^https:\/\/vipapi\.ksedt\.com\/vip\/redeemTip(\?.*)?$/i then reject_dict(200)
+
+[MitM]
+hostname = op.ksedt.com, vipapi.ksedt.com

@@ -1,0 +1,46 @@
+#!name = 米家去广告V1.0
+#!desc = 专属零误伤纯净版：0-JS 原生 Rewrite V2 精准拦截米家开屏广告、首页轮播广告、首页悬浮挂件及「商城」年货节弹窗/底部浮层/商品流，同时纯 [Rule] 拦截独立商城、有品图床与行为打点域；仅对 home.mi.com 与 shop-api.retail.mi.com 做最小化 MitM 并精准阻断 QUIC，严禁触碰 *.mijia.tech 与智能设备控制/网关/账号核心接口
+#!openUrl = https://apps.apple.com/app/id957323480
+#!author = WansenSpace
+#!tag = 去广告
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MiHome.png
+#!system = iOS
+#!system_version = 15.0
+#!loon_version = 3.5.1(983)
+#!date = 2027-01-01
+
+[Rule]
+# === 1. 仅精准阻断 MitM 目标域 QUIC，防止绕过 MitM 且绝不误伤其他域 ===
+AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, home.mi.com), (DOMAIN, shop-api.retail.mi.com)))), REJECT
+
+# === 2. 独立商城与新零售业务域（0-MitM 纯规则隔离拦截，不碰 *.mijia.tech） ===
+DOMAIN, xiaomishop.retail.mi.com, REJECT
+DOMAIN, trade-api.retail.mi.com, REJECT
+DOMAIN, atlas.nr.mi.com, REJECT
+DOMAIN, api.m.mi.com, REJECT
+DOMAIN, api.miinsurtech.com, REJECT
+
+# === 3. 商城与有品独立图片/静态资源 CDN（精确子域，保护 cdn.cnbj1.fds.api.mi-img.com 设备图床） ===
+DOMAIN, img.youpin.mi-img.com, REJECT
+DOMAIN, res.youpin.mi-img.com, REJECT
+
+# === 4. 商城行为打点与漏网小米广告/追踪域 ===
+DOMAIN, stat.youpin.mi.com, REJECT
+DOMAIN, beats.be.mi.com, REJECT
+DOMAIN, sdkconfig.ad.intl.xiaomi.com, REJECT
+DOMAIN, tracking.miui.com, REJECT
+DOMAIN, tracking.intl.miui.com, REJECT
+
+[Rewrite]
+# === 1. 米家首页开屏与轮播广告（保留 findTabConfig / bottom/tab / recommendNames / manage 等配置） ===
+request if ${url} ~= /^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/(?:resource\/realtime|recommendation)\/openingBanner(?:\?|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\/carousel\/banners(?:\?|$)/i then reject_dict(200)
+
+# === 2. 米家商城年货节弹窗（AMS 资源位 / 底部浮层）与首页悬浮挂件 ===
+request if ${url} ~= /^https:\/\/shop-api\.retail\.mi\.com\/mtop\/navi\/skywheel\/(?:shop\/mihome\/resourceAms|mihome\/bottomFloatLayer|smarthome\/homePage\/pendant)(?:\?|$)/i then reject_dict(200)
+
+# === 3. 米家商城首页、推荐流、搜索推广词与购物车角标 ===
+request if ${url} ~= /^https:\/\/shop-api\.retail\.mi\.com\/mtop\/(?:mf\/home\/mihome\/v1\/(?:index|feed)|act\/mishopSearch\/searchInput|b2csvr\/cart\/count)(?:\?|$)/i then reject_dict(200)
+
+[MitM]
+hostname = home.mi.com, shop-api.retail.mi.com
