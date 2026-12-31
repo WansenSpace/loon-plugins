@@ -1,5 +1,5 @@
-#!name = 闲鱼去广告V1.0
-#!desc = 升级 Loon 3.5.1 Script V2 与原生 Rewrite V2：全量响应脚本前置 ${response.status} == 200 引擎层过滤，大幅减少无效响应缓冲与 JS 唤醒；精准阻断闲鱼/淘宝网关 QUIC 与阿里 AMDC 纯 IP 调度；毫秒级本地缓存透明遮蔽首页签到图标，深度净化开屏、信息流、搜索、弹窗及「我的」页面
+#!name = 闲鱼去广告V1.1
+#!desc = Loon 3.5+ 零无效唤醒与 0-JS 深度优化：将高频 rule.config（40%）、item.buy.feeds/my.feeds/awesome.get（20%，单包 223KB）及 search.shade/home.welcome 等 12 个接口下沉为原生 0-JS response.json.jq，大幅削减 65%+ JSCore 唤醒；脚本全量启用 {bodyChanged, stateChanged} 双脏标记（无改零回写、trade.full.info 免解析极速早退、签到缓存 12h 去重写盘与显式栈防爆栈）；精准阻断闲鱼/淘宝网关 QUIC 与阿里 AMDC 调度，深度净化开屏、信息流、搜索、弹窗及「我的」页面
 #!openUrl = https://apps.apple.com/app/id510909506
 #!author = WansenSpace
 #!tag = 去广告
@@ -7,7 +7,7 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2026-12-31
 
 [Rule]
 # === 1. 仅精准屏蔽闲鱼与淘宝网关 QUIC 及阿里 AMDC 调度，强制回落标准 HTTPS 且不误伤其他 App ===
@@ -54,15 +54,25 @@ request if ${url} ~= /^https?:\/\/(?:g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\
 request if ${url} ~= /^https?:\/\/(?:g-)?acs\.m\.goofish\.com\/gw\/mtop\.idle\.trade\.item\.recommend\.render(?:\/|\?|$)/i then reject_dict(200)
 request if ${url} ~= /^https?:\/\/(?:g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.resell\.recommendorhotcate(?:\/|\?|$)/i then reject_dict(200)
 
+# === 3. 高频及纯置空接口下沉原生 0-JS response.json.jq（保留 MTOP 信封，彻底消除 65%+ JSCore 唤醒） ===
+# 3.1 高频 rule.config（占原脚本 40%）：剔除首页摇一摇触发器 (type == "shake")，兼容对象与字符串型 data
+response if ${response.status} == 200 && ${url} ~= /^https?:\/\/(?:(?:g-)?acs|h5api)\.m\.goofish\.com\/(?:gw|h5)\/mtop\.taobao\.idle\.rule\.config(?:\/|\?|$)/i then response.json.jq("if type == \"object\" then if (.data | type) == \"object\" and (.data.idleRuleInfo | type) == \"array\" then .data.idleRuleInfo |= map(select(. != null and . != false and . != \"\" and . != 0 and ((type != \"object\") or (.type != \"shake\")))) elif (.data | type) == \"string\" then .data |= (. as $raw | (try fromjson catch null) as $d | if ($d | type) == \"object\" and ($d.idleRuleInfo | type) == \"array\" then ($d | .idleRuleInfo |= map(select(. != null and . != false and . != \"\" and . != 0 and ((type != \"object\") or (.type != \"shake\")))) | tojson) else $raw end) else . end else . end")
+
+# 3.2 高频「猜你喜欢」推荐流（item.buy.feeds 占原脚本 20%，单包达 223KB）：直接置空 data，免大包进出 JSCore
+response if ${response.status} == 200 && ${url} ~= /^https?:\/\/(?:(?:g-)?acs|h5api)\.m\.goofish\.com\/(?:gw|h5)\/mtop\.(?:taobao\.(?:idle\.item\.buy\.feeds|idle\.user\.page\.my\.feeds|wireless\.home\.xianyu(?:\.my)?\.awesome\.get)|idle\.user\.page\.my\.feeds)(?:\/|\?|$)/i then response.json.jq("if type == \"object\" then if (.data | type) == \"object\" then .data = {\"sections\":[],\"cardList\":[],\"itemList\":[],\"nextPage\":\"false\",\"hasMore\":\"false\"} elif (.data | type) == \"string\" and ((try (.data | fromjson | type) catch \"\") == \"object\") then .data = ({\"sections\":[],\"cardList\":[],\"itemList\":[],\"nextPage\":\"false\",\"hasMore\":\"false\"} | tojson) else . end else . end")
+
+# 3.3 搜索底纹、欢迎弹窗、场景恢复与浮标接口（纯置空 data，兼容闲鱼与淘宝双网关）
+response if ${response.status} == 200 && ${url} ~= /^https?:\/\/(?:(?:(?:g-)?acs|h5api)\.m\.goofish\.com\/(?:gw|h5)\/mtop\.(?:taobao\.(?:idle\.(?:home\.welcome|local\.near\.by\.corner\.info)|idlehome\.idle\.coin\.nextfresh|idlemtopsearch\.(?:detailpage\.)?search\.shade)|idle\.idleadv\.scene\.restore)|(?:guide-)?acs\.m\.taobao\.com\/gw\/mtop\.taobao\.idle\.home\.welcome)(?:\/|\?|$)/i then response.json.jq("if type == \"object\" then if (.data | type) == \"object\" then .data = {} elif (.data | type) == \"string\" and ((try (.data | fromjson | type) catch \"\") == \"object\") then .data = \"{}\" else . end else . end")
+
 [Script]
 # === 请求阶段毫秒级本地回放已净化的签到透明覆盖策略，消除启动 0.5~1s 网络等待 ===
-request if ${url} ~= /^https?:\/\/(?:(?:g-)?acs|h5api)\.m\.goofish\.com\/(?:gw|h5)\/mtop\.taobao\.idle\.user\.strategy\.list(?:\/|\?|$)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/xianyu_clean.js?v=5") with timeout=5, tag="闲鱼签到瞬时遮蔽"
+request if (${request.method} == "GET" || ${request.method} == "POST") && ${url} ~= /^https?:\/\/(?:(?:g-)?acs|h5api)\.m\.goofish\.com\/(?:gw|h5)\/mtop\.taobao\.idle\.user\.strategy\.list(?:\/|\?|$)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/xianyu_clean.js?v=6") with timeout=5, tag="闲鱼签到瞬时遮蔽"
 
-# === 核心 MTOP 响应精细净化（Loon 3.5+ Script V2：引擎层前置 status==200 过滤，免无效响应缓冲与 JS 唤醒） ===
-response if ${response.status} == 200 && ${url} ~= /^https?:\/\/(?:(?:g-)?acs|h5api)\.m\.goofish\.com\/(?:gw|h5)\/mtop\.(?:taobao\.(?:idlecommerce\.splash(?:\.async)?\.ads|idle\.(?:local\.splash|rule\.config|home\.welcome|home\.whale\.modulet|user\.strategy\.list|fun\.follow\.(?:feed\.list|often\.visit)|local\.near\.by\.corner\.info|local\.flow\.plat\.section|local\.home(?:\.top)?|trade\.full\.info|item\.buy\.feeds|item\.recommend\.(?:tab|list)|playboy\.recommend|user\.page\.my\.(?:adapter|feeds))|idlehome\.(?:home\.(?:nextfresh|circle\.list|community|newitem\.page)|widget\.refresh\.get|magic\.home\.page\.list|idle\.coin\.nextfresh)|idlemtopsearch\.(?:(?:detailpage\.)?search\.shade|item\.search\.activate|search\.activate\.tablist|search\.discover|search)|wireless\.home\.xianyu(?:\.my)?\.awesome\.get)|idle\.(?:user\.page\.my\.(?:adapter|feeds)|idleadv\.scene\.restore))(?:\/|\?|$)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/xianyu_clean.js?v=5") with requires_body=true, timeout=15, tag="闲鱼深度去广告"
+# === 核心 MTOP 响应精细净化（已摘除 0-JS 下沉接口；引擎层前置 status==200 过滤 + JS 双脏标记零回写） ===
+response if ${response.status} == 200 && ${url} ~= /^https?:\/\/(?:(?:g-)?acs|h5api)\.m\.goofish\.com\/(?:gw|h5)\/mtop\.(?:taobao\.(?:idlecommerce\.splash(?:\.async)?\.ads|idle\.(?:local\.splash|home\.whale\.modulet|user\.strategy\.list|fun\.follow\.(?:feed\.list|often\.visit)|local\.flow\.plat\.section|local\.home(?:\.top)?|trade\.full\.info|item\.recommend\.(?:tab|list)|playboy\.recommend|user\.page\.my\.adapter)|idlehome\.(?:home\.(?:nextfresh|circle\.list|community|newitem\.page)|widget\.refresh\.get|magic\.home\.page\.list)|idlemtopsearch\.(?:item\.search\.activate|search\.activate\.tablist|search\.discover|search))|idle\.user\.page\.my\.adapter)(?:\/|\?|$)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/xianyu_clean.js?v=6") with requires_body=true, timeout=15, tag="闲鱼深度去广告"
 
-# === 兜底淘宝主网关可能下发的闲鱼开屏与欢迎弹窗（前置 status==200 过滤） ===
-response if ${response.status} == 200 && ${url} ~= /^https?:\/\/(?:guide-)?acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(?:idlecommerce\.splash(?:\.async)?\.ads|idle\.home\.welcome)(?:\/|\?|$)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/xianyu_clean.js?v=5") with requires_body=true, timeout=10, tag="闲鱼开屏净化"
+# === 兜底淘宝主网关可能下发的闲鱼开屏（home.welcome 已下沉至上方 0-JS JQ） ===
+response if ${response.status} == 200 && ${url} ~= /^https?:\/\/(?:guide-)?acs\.m\.taobao\.com\/gw\/mtop\.taobao\.idlecommerce\.splash(?:\.async)?\.ads(?:\/|\?|$)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/xianyu_clean.js?v=6") with requires_body=true, timeout=10, tag="闲鱼开屏净化"
 
 [MitM]
 hostname = acs.m.goofish.com, g-acs.m.goofish.com, h5api.m.goofish.com, h5.m.goofish.com, acs.m.taobao.com, guide-acs.m.taobao.com

@@ -1,5 +1,5 @@
-#!name = 小红书去广告V1.0
-#!desc = 自研纯净健壮版：精准拦截小红书纯广告图床/视频 CDN（ads-i*/ads-img*/ads-video*.xhscdn.com，零误伤正常笔记/头像/视频 CDN），仅对 5 个 MitM 域名精准阻断 QUIC（放行其余图床/CDN 子域原生 QUIC 提速），原生 Rewrite 拦截水印/惊喜弹窗/信息流引导与搜索热榜推广；Loon 3.5+ Script V2 引擎层前置 status==200 过滤，移除开屏广告、信息流及搜索广告、关注页/详情页推荐，全面解锁图片/视频/评论区及正文实况照片无水印保存；脚本全量异常与空缓存保护零崩溃
+#!name = 小红书去广告V1.1
+#!desc = 自研纯净高性能版：精准拦截小红书纯广告图床/视频 CDN（ads-i*/ads-img*/ads-video*.xhscdn.com，零误伤正常笔记/头像/视频 CDN），仅对 5 个 MitM 域名精准阻断 QUIC（放行其余图床/CDN 子域原生 QUIC 提速）；原生 Rewrite 拦截水印/惊喜弹窗/信息流引导与搜索热榜推广；Loon 3.5+ Script V2 引擎层前置 status==200 过滤，全接口严格 changed 脏检查零拷贝透传（纯净响应零重序列化回写）与持久化存储防重复写盘，移除开屏/信息流/搜索/关注页广告并全面解锁图片/视频/评论区及正文实况照片无水印保存
 #!openUrl = https://apps.apple.com/app/id741292507
 #!author = WansenSpace
 #!tag = 去广告
@@ -7,7 +7,7 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2026-12-31
 
 [Rule]
 # === 1. 仅精准阻断 5 个 MitM 域名的 QUIC，放行其余小红书子域（图床/视频 CDN 等）原生 QUIC 提速 ===
@@ -36,29 +36,29 @@ response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongsh
 
 [Script]
 # === Loon 3.5+ Script V2：引擎层前置 status==200 过滤，统一指向自研健壮脚本 ===
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/note\/(?:imagefeed|live_photo\/save)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除图片和实况照片水印", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/note\/(?:imagefeed|live_photo\/save)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除图片和实况照片水印", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/system\/service\/ui\/config\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除整体配置 ui", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/system\/service\/ui\/config\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除整体配置 ui", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/system_service\/config\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除开屏广告 config", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/system_service\/config\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除开屏广告 config", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v2\/system_service\/splash_config/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除开屏广告 splash_config", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v2\/system_service\/splash_config/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除开屏广告 splash_config", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v2\/(?:note\/widgets|user\/followings\/followfeed)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除详情页小部件、关注页感兴趣的人", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v2\/(?:note\/widgets|user\/followings\/followfeed)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除详情页小部件、关注页感兴趣的人", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v4\/followfeed\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除信息流广告", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v4\/followfeed\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除信息流广告", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v5\/recommend\/user\/follow_recommend\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除详情页感兴趣的人", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v5\/recommend\/user\/follow_recommend\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除详情页感兴趣的人", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v1\/interaction\/comment\/video\/download|v5\/note\/comment\/list)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除评论区实况照片水印", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v1\/interaction\/comment\/video\/download|v5\/note\/comment\/list)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除评论区实况照片水印", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v2\/note\/feed|v3\/note\/videofeed)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除图片和视频水印", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v2\/note\/feed|v3\/note\/videofeed)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除图片和视频水印", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/api\/sns\/v6\/homefeed\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除信息流广告", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/api\/sns\/v6\/homefeed\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除信息流广告", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/(?:edith|so)\.xiaohongshu\.com\/api\/sns\/v10\/search\/notes\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除搜索页广告", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/(?:edith|so)\.xiaohongshu\.com\/api\/sns\/v10\/search\/notes\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除搜索页广告", requires_body=true, timeout=10
 
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/(?:v4\/note\/videofeed|v10\/note\/video\/save)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=1") with tag="移除视频水印", requires_body=true, timeout=10
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/(?:v4\/note\/videofeed|v10\/note\/video\/save)/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/redpaper_adblock.js?v=2") with tag="移除视频水印", requires_body=true, timeout=10
 
 [MitM]
 hostname = ci.xiaohongshu.com, edith.xiaohongshu.com, rec.xiaohongshu.com, so.xiaohongshu.com, www.xiaohongshu.com

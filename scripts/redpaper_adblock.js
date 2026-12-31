@@ -1,8 +1,9 @@
 /**
- * 小红书去广告与无水印保存脚本 (V1 自研健壮版)
+ * 小红书去广告与无水印保存脚本 (V1.1 零拷贝高性能版)
  * - IIFE 隔离作用域，严格空体与异常保护
+ * - 全接口严格布尔 changed 脏检查：未修改任何字段时直接 $done({}) 零拷贝跳过
+ * - writeStoreJson 写入前比对现有持久化内容，无变化直接跳过写盘
  * - 所有 JSON.parse 与 $persistentStore.read 均通过 try/catch 安全兜底
- * - 覆盖开屏广告、信息流/搜索/关注推荐净化、图片/视频/实况照片/评论区实况去水印保存
  */
 (() => {
   if (
@@ -22,39 +23,44 @@
     return $done({});
   }
 
+  let changed = false;
   if (url.includes("/v1/interaction/comment/video/download")) {
-    handleCommentVideoDownload(obj);
+    changed = handleCommentVideoDownload(obj);
   } else if (url.includes("/v1/note/imagefeed") || url.includes("/v2/note/feed")) {
-    handleImageFeed(obj);
+    changed = handleImageFeed(obj);
   } else if (url.includes("/v1/note/live_photo/save")) {
-    handleLivePhotoSave(obj);
+    changed = handleLivePhotoSave(obj);
   } else if (url.includes("/v1/system/service/ui/config")) {
-    handleUiConfig(obj);
+    changed = handleUiConfig(obj);
   } else if (url.includes("/v1/system_service/config")) {
-    handleSystemConfig(obj);
+    changed = handleSystemConfig(obj);
   } else if (url.includes("/v2/note/widgets")) {
-    handleNoteWidgets(obj);
+    changed = handleNoteWidgets(obj);
   } else if (url.includes("/v2/system_service/splash_config")) {
-    handleSplashConfig(obj);
+    changed = handleSplashConfig(obj);
   } else if (url.includes("/v2/user/followings/followfeed")) {
-    handleFollowingsFeed(obj);
+    changed = handleFollowingsFeed(obj);
   } else if (url.includes("/v3/note/videofeed")) {
-    handleVideoFeedV3(obj);
+    changed = handleVideoFeedV3(obj);
   } else if (url.includes("/v4/followfeed")) {
-    handleFollowFeedV4(obj);
+    changed = handleFollowFeedV4(obj);
   } else if (url.includes("/v4/note/videofeed")) {
-    handleVideoFeedV4(obj);
+    changed = handleVideoFeedV4(obj);
   } else if (url.includes("/v5/note/comment/list")) {
-    handleCommentList(obj);
+    changed = handleCommentList(obj);
   } else if (url.includes("/v5/recommend/user/follow_recommend")) {
-    handleFollowRecommend(obj);
+    changed = handleFollowRecommend(obj);
   } else if (url.includes("/v6/homefeed")) {
-    handleHomeFeed(obj);
+    changed = handleHomeFeed(obj);
   } else if (url.includes("/v10/note/video/save")) {
-    handleVideoSave(obj);
+    changed = handleVideoSave(obj);
   } else if (url.includes("/v10/search/notes")) {
-    handleSearchNotes(obj);
+    changed = handleSearchNotes(obj);
   } else {
+    return $done({});
+  }
+
+  if (!changed) {
     return $done({});
   }
 
@@ -92,11 +98,17 @@
   function writeStoreJson(key, value) {
     try {
       if (typeof $persistentStore === "undefined" || !$persistentStore?.write) {
-        return;
+        return false;
       }
-      $persistentStore.write(JSON.stringify(value), key);
+      const nextRaw = JSON.stringify(value);
+      const prevRaw = $persistentStore.read ? $persistentStore.read(key) : undefined;
+      if (prevRaw === nextRaw) {
+        return false;
+      }
+      $persistentStore.write(nextRaw, key);
+      return true;
     } catch {
-      // ignore storage write failures
+      return false;
     }
   }
 
@@ -104,64 +116,88 @@
     return Boolean(target && typeof target === "object" && Object.prototype.hasOwnProperty.call(target, prop));
   }
 
-  function unlockSaveAndWatermark(item) {
-    if (!item || typeof item !== "object") {
-      return;
+  function unlockFunctionSwitch(item) {
+    if (!Array.isArray(item?.function_switch)) {
+      return false;
     }
-    if (Array.isArray(item.function_switch)) {
-      for (const sw of item.function_switch) {
-        if (sw && sw.enable === false) {
-          sw.enable = true;
-          sw.reason = "";
-        }
+    let dirty = false;
+    for (const sw of item.function_switch) {
+      if (sw && sw.enable === false) {
+        sw.enable = true;
+        sw.reason = "";
+        dirty = true;
       }
     }
-    if (item.media_save_config && typeof item.media_save_config === "object") {
-      item.media_save_config.disable_save = false;
-      item.media_save_config.disable_watermark = true;
-      item.media_save_config.disable_weibo_cover = true;
+    return dirty;
+  }
+
+  function unlockSaveAndWatermark(item) {
+    if (!item || typeof item !== "object") {
+      return false;
     }
-    enableVideoDownload(item);
+    let dirty = unlockFunctionSwitch(item);
+    const cfg = item.media_save_config;
+    if (cfg && typeof cfg === "object") {
+      if (cfg.disable_save !== false || cfg.disable_watermark !== true || cfg.disable_weibo_cover !== true) {
+        cfg.disable_save = false;
+        cfg.disable_watermark = true;
+        cfg.disable_weibo_cover = true;
+        dirty = true;
+      }
+    }
+    if (enableVideoDownload(item)) {
+      dirty = true;
+    }
+    return dirty;
   }
 
   function enableVideoDownload(item) {
     const entries = item?.share_info?.function_entries;
     if (!Array.isArray(entries) || entries.length === 0) {
-      return;
+      return false;
     }
     const idx = entries.findIndex((entry) => entry?.type === "video_download");
-    if (idx !== -1) {
+    if (idx === 0) {
+      return false;
+    }
+    if (idx > 0) {
       const [entry] = entries.splice(idx, 1);
       entries.unshift(entry);
-    } else {
-      entries.unshift({ type: "video_download" });
+      return true;
     }
+    entries.unshift({ type: "video_download" });
+    return true;
   }
 
   function handleCommentVideoDownload(dataObj) {
     const cache = readStoreJson("redBookCommentLivePhoto");
     const livePhotos = cache?.livePhotos;
-    const targetVideoId = dataObj?.data?.video?.video_id;
+    const video = dataObj?.data?.video;
+    const targetVideoId = video?.video_id;
     if (!Array.isArray(livePhotos) || livePhotos.length === 0 || !targetVideoId) {
-      return;
+      return false;
     }
     for (const item of livePhotos) {
       const cachedId = item?.videId ?? item?.videoId;
-      if (cachedId === targetVideoId && item?.videoUrl) {
-        dataObj.data.video.video_url = item.videoUrl;
-        break;
+      if (cachedId === targetVideoId && item?.videoUrl && video.video_url !== item.videoUrl) {
+        video.video_url = item.videoUrl;
+        return true;
       }
     }
+    return false;
   }
 
   function handleImageFeed(dataObj) {
     const noteList = dataObj?.data?.[0]?.note_list;
     if (!Array.isArray(noteList) || noteList.length === 0) {
-      return;
+      return false;
     }
+    let dirty = false;
     const livePhotoItems = [];
     for (const item of noteList) {
-      unlockSaveAndWatermark(item);
+      if (unlockSaveAndWatermark(item)) {
+        dirty = true;
+      }
       if (Array.isArray(item?.images_list)) {
         for (const img of item.images_list) {
           if (hasOwn(img, "live_photo_file_id") && hasOwn(img, "live_photo")) {
@@ -181,6 +217,7 @@
     if (livePhotoItems.length > 0) {
       writeStoreJson("redBookLivePhoto", livePhotoItems);
     }
+    return dirty;
   }
 
   function handleLivePhotoSave(dataObj) {
@@ -190,48 +227,77 @@
 
     if (Array.isArray(datas) && datas.length > 0) {
       if (livePhotos.length === 0) {
-        return;
+        return false;
       }
+      let dirty = false;
       for (const itemA of datas) {
         if (!itemA || typeof itemA.url !== "string") {
           continue;
         }
         for (const itemB of livePhotos) {
           if (itemB?.file_id === itemA.file_id && itemB?.url) {
-            itemA.url = itemA.url.replace(/^https?:\/\/.*\.mp4/g, itemB.url);
+            const nextUrl = itemA.url.replace(/^https?:\/\/.*\.mp4/g, itemB.url);
+            if (nextUrl !== itemA.url) {
+              itemA.url = nextUrl;
+              dirty = true;
+            }
             break;
           }
         }
       }
-    } else if (livePhotos.length > 0) {
+      return dirty;
+    }
+
+    if (livePhotos.length > 0) {
       dataObj.code = 0;
       dataObj.success = true;
       dataObj.msg = "成功";
       dataObj.data = { datas: livePhotos };
+      return true;
     }
+    return false;
+  }
+
+  function clearNonEmptyObject(container, prop) {
+    if (!container || typeof container !== "object" || !hasOwn(container, prop)) {
+      return false;
+    }
+    const val = container[prop];
+    if (!val || (typeof val === "object" && !Array.isArray(val) && Object.keys(val).length === 0)) {
+      return false;
+    }
+    container[prop] = {};
+    return true;
   }
 
   function handleUiConfig(dataObj) {
-    if (dataObj?.data?.sideConfigHomepage?.componentConfig?.sidebar_config_cny_2025) {
-      dataObj.data.sideConfigHomepage.componentConfig.sidebar_config_cny_2025 = {};
+    let dirty = false;
+    if (clearNonEmptyObject(dataObj?.data?.sideConfigHomepage?.componentConfig, "sidebar_config_cny_2025")) {
+      dirty = true;
     }
-    if (dataObj?.data?.sideConfigPersonalPage?.componentConfig?.sidebar_config_cny_2025) {
-      dataObj.data.sideConfigPersonalPage.componentConfig.sidebar_config_cny_2025 = {};
+    if (clearNonEmptyObject(dataObj?.data?.sideConfigPersonalPage?.componentConfig, "sidebar_config_cny_2025")) {
+      dirty = true;
     }
+    return dirty;
   }
 
   function handleSystemConfig(dataObj) {
     if (!dataObj?.data || typeof dataObj.data !== "object") {
-      return;
+      return false;
     }
+    let dirty = false;
     for (const key of ["app_theme", "loading_img", "splash", "store"]) {
-      delete dataObj.data[key];
+      if (hasOwn(dataObj.data, key)) {
+        delete dataObj.data[key];
+        dirty = true;
+      }
     }
+    return dirty;
   }
 
   function handleNoteWidgets(dataObj) {
     if (!dataObj?.data || typeof dataObj.data !== "object") {
-      return;
+      return false;
     }
     const keys = [
       "cooperate_binds",
@@ -242,83 +308,119 @@
       "widgets_ncb",
       "widgets_ndb"
     ];
+    let dirty = false;
     for (const key of keys) {
-      delete dataObj.data[key];
+      if (hasOwn(dataObj.data, key)) {
+        delete dataObj.data[key];
+        dirty = true;
+      }
     }
+    return dirty;
   }
 
   function handleSplashConfig(dataObj) {
     const groups = dataObj?.data?.ads_groups;
     if (!Array.isArray(groups) || groups.length === 0) {
-      return;
+      return false;
     }
+    const START = 3818332800; // 2090-12-31 00:00:00
+    const END = 3818419199; // 2090-12-31 23:59:59
+    let dirty = false;
     for (const group of groups) {
       if (!group || typeof group !== "object") {
         continue;
       }
-      group.start_time = 3818332800; // 2090-12-31 00:00:00
-      group.end_time = 3818419199; // 2090-12-31 23:59:59
+      if (group.start_time !== START || group.end_time !== END) {
+        group.start_time = START;
+        group.end_time = END;
+        dirty = true;
+      }
       if (Array.isArray(group.ads)) {
         for (const ad of group.ads) {
-          if (ad && typeof ad === "object") {
-            ad.start_time = 3818332800;
-            ad.end_time = 3818419199;
+          if (ad && typeof ad === "object" && (ad.start_time !== START || ad.end_time !== END)) {
+            ad.start_time = START;
+            ad.end_time = END;
+            dirty = true;
           }
         }
       }
     }
+    return dirty;
   }
 
   function handleFollowingsFeed(dataObj) {
-    if (Array.isArray(dataObj?.data?.items)) {
-      dataObj.data.items = dataObj.data.items.filter((i) => i?.recommend_reason === "friend_post");
+    const items = dataObj?.data?.items;
+    if (!Array.isArray(items) || items.length === 0) {
+      return false;
     }
+    const filtered = items.filter((i) => i?.recommend_reason === "friend_post");
+    if (filtered.length === items.length) {
+      return false;
+    }
+    dataObj.data.items = filtered;
+    return true;
   }
 
   function handleVideoFeedV3(dataObj) {
     if (!Array.isArray(dataObj?.data) || dataObj.data.length === 0) {
-      return;
+      return false;
     }
+    let dirty = false;
     for (const item of dataObj.data) {
-      unlockSaveAndWatermark(item);
+      if (unlockSaveAndWatermark(item)) {
+        dirty = true;
+      }
     }
+    return dirty;
   }
 
   function handleFollowFeedV4(dataObj) {
-    if (Array.isArray(dataObj?.data?.items)) {
-      dataObj.data.items = dataObj.data.items.filter((i) => i?.recommend_reason !== "recommend_user");
+    const items = dataObj?.data?.items;
+    if (!Array.isArray(items) || items.length === 0) {
+      return false;
     }
+    const filtered = items.filter((i) => i?.recommend_reason !== "recommend_user");
+    if (filtered.length === items.length) {
+      return false;
+    }
+    dataObj.data.items = filtered;
+    return true;
   }
 
   function handleVideoFeedV4(dataObj) {
+    let dirty = false;
     if (Array.isArray(dataObj?.data) && dataObj.data.length > 0) {
       const modDatas = [];
       const cachedVideos = [];
       for (const item of dataObj.data) {
         if (!item || typeof item !== "object") {
+          dirty = true;
           continue;
         }
-        if (Array.isArray(item.function_switch)) {
-          for (const sw of item.function_switch) {
-            if (sw && sw.enable === false) {
-              sw.enable = true;
-              sw.reason = "";
-            }
-          }
+        if (unlockFunctionSwitch(item)) {
+          dirty = true;
         }
         if (item.model_type !== "note") {
+          dirty = true;
           continue;
         }
         const masterUrl = item?.video_info_v2?.media?.stream?.h265?.[0]?.master_url;
         if (item.id && masterUrl) {
           cachedVideos.push({ id: item.id, url: masterUrl });
         }
-        enableVideoDownload(item);
-        if (!hasOwn(item, "ad")) {
-          modDatas.push(item);
+        if (enableVideoDownload(item)) {
+          dirty = true;
         }
+        if (hasOwn(item, "ad")) {
+          dirty = true;
+          continue;
+        }
+        modDatas.push(item);
       }
-      dataObj.data = modDatas;
+      if (modDatas.length !== dataObj.data.length) {
+        dataObj.data = modDatas;
+        dirty = true;
+      }
       if (cachedVideos.length > 0) {
         writeStoreJson("redBookVideoFeed", cachedVideos);
       }
@@ -339,6 +441,7 @@
         writeStoreJson("redBookVideoFeedUnlock", unlockDatas);
       }
     }
+    return dirty;
   }
 
   function extractCommentPictures(pictures, livePhotos) {
@@ -361,10 +464,10 @@
   }
 
   function handleCommentList(dataObj) {
-    stripRedId(dataObj?.data);
+    let dirty = stripRedId(dataObj?.data);
     const comments = dataObj?.data?.comments;
     if (!Array.isArray(comments) || comments.length === 0) {
-      return;
+      return dirty;
     }
     const livePhotos = [];
     const noteId = comments[0]?.note_id || "";
@@ -374,9 +477,11 @@
       }
       if (comment.comment_type === 3) {
         comment.comment_type = 2;
+        dirty = true;
       }
       if (comment.media_source_type === 1) {
         comment.media_source_type = 0;
+        dirty = true;
       }
       extractCommentPictures(comment.pictures, livePhotos);
       if (Array.isArray(comment.sub_comments)) {
@@ -386,9 +491,11 @@
           }
           if (sub.comment_type === 3) {
             sub.comment_type = 2;
+            dirty = true;
           }
           if (sub.media_source_type === 1) {
             sub.media_source_type = 0;
+            dirty = true;
           }
           extractCommentPictures(sub.pictures, livePhotos);
         }
@@ -408,6 +515,7 @@
       }
       writeStoreJson("redBookCommentLivePhoto", nextCache);
     }
+    return dirty;
   }
 
   function handleFollowRecommend(dataObj) {
@@ -417,16 +525,20 @@
       dataObj.data.rec_users.length > 0
     ) {
       dataObj.data = {};
+      return true;
     }
+    return false;
   }
 
   function handleHomeFeed(dataObj) {
     if (!Array.isArray(dataObj?.data) || dataObj.data.length === 0) {
-      return;
+      return false;
     }
+    let dirty = false;
     const newItems = [];
     for (const item of dataObj.data) {
       if (!item || typeof item !== "object") {
+        dirty = true;
         continue;
       }
       if (
@@ -436,39 +548,49 @@
         hasOwn(item, "note_attributes") ||
         item.has_related_goods === true
       ) {
+        dirty = true;
         continue;
       }
       if (hasOwn(item, "related_ques")) {
         delete item.related_ques;
+        dirty = true;
       }
       newItems.push(item);
     }
-    dataObj.data = newItems;
+    if (newItems.length !== dataObj.data.length) {
+      dataObj.data = newItems;
+      dirty = true;
+    }
+    return dirty;
   }
 
   function handleVideoSave(dataObj) {
-    const noteId = dataObj?.data?.note_id;
+    const data = dataObj?.data;
+    const noteId = data?.note_id;
     const videoFeed = readStoreJson("redBookVideoFeed");
     const videoFeedUnlock = readStoreJson("redBookVideoFeedUnlock");
+    let dirty = false;
 
     if (noteId && Array.isArray(videoFeed) && videoFeed.length > 0) {
       for (const item of videoFeed) {
-        if (item?.id === noteId && item?.url) {
-          dataObj.data.download_url = item.url;
+        if (item?.id === noteId && item?.url && data.download_url !== item.url) {
+          data.download_url = item.url;
+          dirty = true;
           break;
         }
       }
     }
 
     if (noteId && Array.isArray(videoFeedUnlock) && videoFeedUnlock.length > 0) {
-      if (dataObj?.data?.disable === true && dataObj?.data?.msg) {
-        delete dataObj.data.disable;
-        delete dataObj.data.msg;
-        dataObj.data.download_url = "";
-        dataObj.data.status = 2;
+      if (data?.disable === true && data?.msg) {
+        delete data.disable;
+        delete data.msg;
+        data.download_url = "";
+        data.status = 2;
+        dirty = true;
         for (const item of videoFeedUnlock) {
           if (item?.id === noteId && item?.url) {
-            dataObj.data.download_url = item.url;
+            data.download_url = item.url;
             break;
           }
         }
@@ -476,12 +598,20 @@
     }
 
     writeStoreJson("redBookVideoFeedUnlock", { unlock: true });
+    return dirty;
   }
 
   function handleSearchNotes(dataObj) {
-    if (Array.isArray(dataObj?.data?.items)) {
-      dataObj.data.items = dataObj.data.items.filter((i) => i?.model_type === "note");
+    const items = dataObj?.data?.items;
+    if (!Array.isArray(items) || items.length === 0) {
+      return false;
     }
+    const filtered = items.filter((i) => i?.model_type === "note");
+    if (filtered.length === items.length) {
+      return false;
+    }
+    dataObj.data.items = filtered;
+    return true;
   }
 
   function deduplicateLivePhotos(list) {
@@ -497,17 +627,24 @@
   }
 
   function stripRedId(node) {
+    let dirty = false;
     if (Array.isArray(node)) {
       for (const item of node) {
-        stripRedId(item);
+        if (stripRedId(item)) {
+          dirty = true;
+        }
       }
     } else if (node && typeof node === "object") {
       if (hasOwn(node, "red_id")) {
         delete node.red_id;
+        dirty = true;
       }
       for (const key of Object.keys(node)) {
-        stripRedId(node[key]);
+        if (stripRedId(node[key])) {
+          dirty = true;
+        }
       }
     }
+    return dirty;
   }
 })();

@@ -1,5 +1,5 @@
-#!name = 淘宝去广告V1.0
-#!desc = 自研纯净版淘宝去广告（替代含跨 App 误杀及外部脚本依赖的第三方原版插件）：彻底剔除跨 App 拦截闲鱼欢迎页的冲突规则，与「闲鱼去广告」100% 共存；精准阻断目标域 QUIC 防止绕过 MitM 并拦截阿里/优酷广告域及飞猪/淘票票/一淘/开屏广告接口；Loon 3.5+ Script V2 引擎层前置 status==200 过滤并配合自研容错脚本净化开屏视频、开屏图片及 Poplayer 活动弹窗
+#!name = 淘宝去广告V1.1
+#!desc = 自研纯净版淘宝去广告（替代含跨 App 误杀及外部脚本依赖的第三方原版插件）：彻底剔除跨 App 拦截闲鱼欢迎页的冲突规则，与「闲鱼去广告」100% 共存；新增 0ms 瞬时阻断阿里内网私有域 mtl.alibaba-inc.com 消除直连超时 12~30 秒白卡；精准阻断目标域 QUIC 防止绕过 MitM 并拦截阿里/优酷广告域及飞猪/淘票票/一淘/开屏广告接口；Loon 3.5+ Script V2 引擎层前置 status==200 过滤并配合自研容错脚本净化开屏视频、开屏图片及 Poplayer 活动弹窗
 #!openUrl = https://apps.apple.com/app/id387682726
 #!author = WansenSpace
 #!tag = 去广告
@@ -7,7 +7,7 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2026-12-31
 
 [Rule]
 # === 1. 仅精准阻断淘宝 MitM 目标域名 QUIC，确保强制回落 HTTPS 且不误伤其他 App ===
@@ -20,6 +20,9 @@ DOMAIN, ems.youku.com, REJECT
 DOMAIN, hudong.alicdn.com, REJECT
 DOMAIN, h-adashx.ut.taobao.com, REJECT
 DOMAIN, ut.taobao.com, REJECT
+
+# === 3. 拦截阿里内部私有域（外网不可达导致直连超时白卡 12~30 秒，0ms 瞬时速败） ===
+DOMAIN, mtl.alibaba-inc.com, REJECT
 
 [Rewrite]
 # === 纯淘宝系 / 飞猪 / 淘票票 / 一淘开屏与广告接口（已移除跨 App 误伤闲鱼欢迎页的冲突规则） ===

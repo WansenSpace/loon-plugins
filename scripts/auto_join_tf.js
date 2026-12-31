@@ -1,11 +1,12 @@
 /**
- * TestFlight 自动加入（防呆自研版 V1.0）
+ * TestFlight 自动加入（防呆自研版 V1.1）
  *
  * 模式自动识别：
- * 1) http-request：捕获 TestFlight 账户令牌（account_id / session_id / request_id / x-session-digest），
- *    写入 $persistentStore 并弹窗提示关闭捕获开关；
+ * 1) request (Script V2)：捕获 TestFlight 账户令牌（account_id / session_id / request_id / x-session-digest），
+ *    写入 $persistentStore 并弹窗提示关闭捕获开关（开关关闭时由 Loon 3.5+ 引擎层零唤醒拦截）；
  * 2) cron：防呆检查（APP_ID 为空或令牌缺失时仅写一行清晰中文日志并静默退出，绝不抛异常/不炸弹窗），
  *    支持从完整 https://testflight.apple.com/join/AbCdEfGh 链接中自动正则截取短码，
+ *    内置 8.5s JS 安全超时熔断器与瞬态错误/429/5xx 轻量指数退避重试（400ms -> 800ms），
  *    查询状态为 OPEN 时自动 POST accept 加入并发送成功通知、自动从待抢列表移出。
  */
 
@@ -20,7 +21,10 @@ const KEYS = {
 };
 
 const DEFAULT_UA = "TestFlight/3.5.2 CFNetwork/1498.700.2 Darwin/23.6.0";
-const REQUEST_TIMEOUT_MS = 10000;
+const REQUEST_TIMEOUT_MS = 8500;
+const MAX_RETRIES = 2;
+const BASE_RETRY_DELAY_MS = 400;
+const UNRESOLVED_ARG_RE = /^(?:\$\{[a-zA-Z0-9_]+\}|\{[a-zA-Z0-9_]+\})$/;
 
 function readStore(key) {
   try {
@@ -56,23 +60,23 @@ function parseRawAppIdArg() {
       if (typeof $argument === "object" && !Array.isArray($argument)) {
         const val = $argument.APP_ID ?? $argument.app_id ?? "";
         const s = String(val).trim();
-        return /^\{[a-zA-Z0-9_]+\}$/.test(s) ? "" : s;
+        return UNRESOLVED_ARG_RE.test(s) ? "" : s;
       }
       if (typeof $argument === "string") {
         let s = $argument.trim();
-        if (!s || /^\{[a-zA-Z0-9_]+\}$/.test(s)) return "";
+        if (!s || UNRESOLVED_ARG_RE.test(s)) return "";
         if (s.startsWith("{") && s.endsWith("}")) {
           try {
             const obj = JSON.parse(s);
             const v = String(obj.APP_ID ?? obj.app_id ?? "").trim();
-            return /^\{[a-zA-Z0-9_]+\}$/.test(v) ? "" : v;
+            return UNRESOLVED_ARG_RE.test(v) ? "" : v;
           } catch (_) {}
         }
         if (/^APP_ID\s*=/i.test(s)) {
           s = s.replace(/^APP_ID\s*=\s*/i, "");
         }
         s = s.replace(/^["']|["']$/g, "").trim();
-        return /^\{[a-zA-Z0-9_]+\}$/.test(s) ? "" : s;
+        return UNRESOLVED_ARG_RE.test(s) ? "" : s;
       }
     }
   } catch (_) {}
@@ -146,16 +150,21 @@ function markIdJoined(appId) {
   } catch (_) {}
 }
 
-function requestTf(method, url, headers) {
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function requestTf(method, url, headers, timeoutMs = REQUEST_TIMEOUT_MS) {
   return new Promise((resolve, reject) => {
     let settled = false;
     const timer = setTimeout(() => {
       if (!settled) {
         settled = true;
-        reject(new Error("请求超时"));
+        reject(new Error(`请求超时 (${timeoutMs}ms)`));
       }
-    }, REQUEST_TIMEOUT_MS);
+    }, timeoutMs);
 
+    // 严禁传入小整数 timeout 字段（Loon 3.5 单位为毫秒），统一由上方 JS setTimeout 安全熔断
     const options = { url, headers };
     const cb = (err, resp, data) => {
       if (settled) return;
@@ -174,6 +183,38 @@ function requestTf(method, url, headers) {
       $httpClient.get(options, cb);
     }
   });
+}
+
+async function requestTfWithRetry(
+  method,
+  url,
+  headers,
+  maxRetries = MAX_RETRIES,
+  baseDelayMs = BASE_RETRY_DELAY_MS
+) {
+  let lastErr = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await requestTf(method, url, headers);
+      const isRetryable =
+        res.status === 0 || res.status === 429 || (res.status >= 500 && res.status < 600);
+      if (!isRetryable || attempt === maxRetries) {
+        return res;
+      }
+      const delay = baseDelayMs * Math.pow(2, attempt);
+      console.log(`[AutoJoinTF] 请求返回 HTTP ${res.status}，${delay}ms 后进行第 ${attempt + 1} 次重试...`);
+      await sleep(delay);
+    } catch (err) {
+      lastErr = err;
+      if (attempt === maxRetries) {
+        throw lastErr;
+      }
+      const delay = baseDelayMs * Math.pow(2, attempt);
+      console.log(`[AutoJoinTF] 网络异常 (${err?.message || err})，${delay}ms 后进行第 ${attempt + 1} 次重试...`);
+      await sleep(delay);
+    }
+  }
+  throw lastErr || new Error("请求重试失败");
 }
 
 function handleCapture() {
@@ -266,7 +307,7 @@ async function handleCron() {
     for (const appId of pendingIds) {
       try {
         const checkUrl = `https://testflight.apple.com/v3/accounts/${encodeURIComponent(accountId)}/ru/${encodeURIComponent(appId)}`;
-        const res = await requestTf("GET", checkUrl, headers);
+        const res = await requestTfWithRetry("GET", checkUrl, headers);
 
         if (res.status === 401 || res.status === 403) {
           console.log(`[AutoJoinTF] 账号令牌已失效 (HTTP ${res.status})，请重新开启「捕获账号令牌」更新令牌。`);
@@ -297,7 +338,7 @@ async function handleCron() {
 
         if (status === "OPEN") {
           const acceptUrl = `https://testflight.apple.com/v3/accounts/${encodeURIComponent(accountId)}/ru/${encodeURIComponent(appId)}/accept`;
-          const acceptRes = await requestTf("POST", acceptUrl, headers);
+          const acceptRes = await requestTfWithRetry("POST", acceptUrl, headers);
 
           if (acceptRes.status >= 200 && acceptRes.status < 300) {
             markIdJoined(appId);

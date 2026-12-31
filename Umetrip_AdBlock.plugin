@@ -1,5 +1,5 @@
-#!name = 航旅纵横去广告V1.0
-#!desc = 阻断 QUIC 与航旅纵横自研 HTTPDNS (UmeDNS) 防止绕过 MitM；拦截开屏聚合竞价 (fantasy.umetrip.com)、广告素材图及埋点上报；Loon 3.5+ Script V2 引擎层按状态码 200 及 19 个目标 rpid 请求头前置过滤（砍掉 ~80%~90% 无关响应体缓冲与 JS 唤醒），字节级精准净化 Protobuf 响应，移除开屏广告、全站运营弹窗、行程页会员条幅、首页右上角积分入口/机上商城/活动推广卡片及底部营销瀑布流、动态页底部榜单（热门/风景/盘旋/延误/准点榜）；直接隐藏底部导航栏「经验」Tab 并清空社区接口；深度精简「我的」页面（强化大小写不敏感 advert 标签、多分区/多 item 槽位及礼金待领取营销横条整槽移除，避免残余外层占位容器）
+#!name = 航旅纵横去广告V1.1
+#!desc = 阻断 QUIC 与航旅纵横自研 HTTPDNS (UmeDNS) 防止绕过 MitM；拦截开屏聚合竞价 (fantasy.umetrip.com) 与埋点上报，Loon 3.5+ 原生 Rewrite V2 拦截广告素材图；Loon 3.5+ Script V2 引擎层按状态码 200 及 19 个目标 rpid 请求头前置过滤（砍掉 ~80%~90% 无关响应体缓冲与 JS 唤醒），字节级精准净化 Protobuf 响应，移除开屏广告、全站运营弹窗、行程页会员条幅、首页右上角积分入口/机上商城/活动推广卡片及底部营销瀑布流、动态页底部榜单（热门/风景/盘旋/延误/准点榜）；直接隐藏底部导航栏「经验」Tab 并清空社区接口；深度精简「我的」页面（强化大小写不敏感 advert 标签、多分区/多 item 槽位及礼金待领取营销横条整槽移除，避免残余外层占位容器）
 #!openUrl = https://apps.apple.com/app/id566847338
 #!author = WansenSpace
 #!tag = 去广告
@@ -7,7 +7,7 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2026-12-31
 
 [Rule]
 # === 1. 仅精准屏蔽航旅纵横域名 QUIC 与 DNSBackupIP，防止绕过 MitM 且不误伤其他 App ===
@@ -44,8 +44,8 @@ DOMAIN-SUFFIX, tanx.com, REJECT
 DOMAIN-SUFFIX, iyes.youku.com, REJECT
 
 [Rewrite]
-# === 拦截开屏/插屏/SDK 广告素材图（不误伤 /fs/advert/icon/ 下的正常功能图标；fantasy.umetrip.com 已在 [Rule] 0ms 拦截） ===
-^https?:\/\/oss\.umetrip\.com\/fs\/advert\/(?:polite|sdk)\/ reject-img
+# === Loon 3.5+ 原生 Rewrite V2 拦截开屏/插屏/SDK 广告素材图（不误伤 /fs/advert/icon/ 下的正常功能图标；fantasy.umetrip.com 已在 [Rule] 0ms 拦截） ===
+request if ${url} ~= /^https?:\/\/oss\.umetrip\.com\/fs\/advert\/(?:polite|sdk)\//i then reject_img(200)
 
 [Script]
 # === 核心 Protobuf 响应字节级精准净化（Loon 3.5+ 引擎层按 200 状态码与 19 个目标 rpid 请求头前置过滤，零无关响应体缓冲与 JS 唤醒） ===
