@@ -1,15 +1,11 @@
 #!name = Rex影视分流V1.2
-#!desc = Rex 播放器专属全链路分流插件（34 条纯规则零 MitM，支持插件内原生下拉一键切换海外出口策略，不新增首页策略组）：① 精准阻断代理域 QUIC + 0ms 秒拒失效死链 rex.openharbor.dpdns.org（2 条）；② 11 组能直连且更快/拒代理服务锁定 DIRECT 省流（12 条：Rex 主服 / Drivemby 58ms / 乐蛙 63ms + 移动云 cmecloud.cn / ETFLIX 194ms / nyamedia 280ms / AniHub 154ms / cdn.aurx.top 351ms 直连媒体 CDN / rex.fwd.ccwu.cc 54ms / Trakt 185ms / IMDb 预告片 181ms / LRCLIB 歌词 208ms）；③ 15 组海外主力组绑定 {SGPolicy}（16 条，默认「新加坡自动策略」：TMDB 海报 77ms / Phoenix 106ms / 飞幕 / yuchu.tv / emby.aurx.top / orrin.20031104.xyz / TheIntroDB / rexnow.app / TheOtherDB / MissAV 全系含 missav.ai·mrstcdn.store·chinaevergreeen.com·kanav.ad / StreamBridge）；④ 3 组日本 API 组绑定 {JPPolicy}（4 条，默认「日本自动策略」：TMDB API / rex.778477.xyz / IntroDB）；完整保留所有国内与直连服高速 QUIC
+#!desc = Rex 播放器专属全链路分流插件（34 条纯规则零 MitM，支持在插件页原生「策略」选择器中手动切换任意策略组或单个节点，不新增首页策略组）：① 精准阻断代理域 QUIC + 0ms 秒拒失效死链 rex.openharbor.dpdns.org（2 条）；② 11 组能直连且更快/拒代理服务锁定 DIRECT 省流（12 条：Rex 主服 / Drivemby 58ms / 乐蛙 63ms + 移动云 cmecloud.cn / ETFLIX 194ms / nyamedia 280ms / AniHub 154ms / cdn.aurx.top 351ms 直连媒体 CDN / rex.fwd.ccwu.cc 54ms / Trakt 185ms / IMDb 预告片 181ms / LRCLIB 歌词 208ms）；③ 15 组海外主力组使用 Loon 原生 PROXY 策略槽（16 条，推荐在插件页选「新加坡自动策略」，可随时手动切任意策略组/单节点：TMDB 海报 / Phoenix / 飞幕 / yuchu.tv / emby.aurx.top / orrin.20031104.xyz / TheIntroDB / rexnow.app / TheOtherDB / MissAV 全系含 missav.ai·mrstcdn.store·chinaevergreeen.com·kanav.ad / StreamBridge）；④ 3 组日本 API 组锁定「日本自动策略」（4 条：TMDB API 225ms / rex.778477.xyz 159ms / IntroDB）；完整保留所有国内与直连服高速 QUIC
 #!author = WansenSpace
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-31
-
-[Argument]
-SGPolicy = select, "新加坡自动策略", "日本自动策略", "美国自动策略组", "香港自动策略", "MainProxy", "DIRECT", tag = 主力海外线(默认新加坡), desc = 切换 Emby/MissAV/TMDB 海报等 16 条海外主力规则的出口策略
-JPPolicy = select, "日本自动策略", "新加坡自动策略", "美国自动策略组", "香港自动策略", "MainProxy", "DIRECT", tag = 日本API线(默认日本), desc = 切换 TMDB API/IntroDB/rex.778477 等 4 条日本优化规则的出口策略
 
 [Rule]
 # === 0. 仅对走海外代理的域名精准阻断 HTTP/3 QUIC（0ms 回落 TCP，绝不拦截任何 DIRECT 直连域与国内 App QUIC）+ 秒拒失效死链 ===
@@ -30,26 +26,26 @@ DOMAIN-SUFFIX, trakt.tv, DIRECT
 DOMAIN-SUFFIX, media-imdb.com, DIRECT
 DOMAIN-SUFFIX, lrclib.net, DIRECT
 
-# === 2. 主力海外线（15 组 / 16 条 · 默认新加坡自动策略，置于 tmdb.org 之前确保 image.tmdb.org 优先命中） ===
-DOMAIN, image.tmdb.org, {SGPolicy}
-DOMAIN, emby.fool.im, {SGPolicy}
-DOMAIN-SUFFIX, feimu.tv, {SGPolicy}
-DOMAIN-SUFFIX, yuchu.tv, {SGPolicy}
-DOMAIN, emby.aurx.top, {SGPolicy}
-DOMAIN, orrin.20031104.xyz, {SGPolicy}
-DOMAIN-SUFFIX, rexnow.app, {SGPolicy}
-DOMAIN-SUFFIX, theotherdb.org, {SGPolicy}
-DOMAIN-SUFFIX, missav.fans, {SGPolicy}
-DOMAIN-SUFFIX, missav.mrst.one, {SGPolicy}
-DOMAIN-SUFFIX, mrstcdn.store, {SGPolicy}
-DOMAIN-SUFFIX, chinaevergreeen.com, {SGPolicy}
-DOMAIN-SUFFIX, kanav.ad, {SGPolicy}
-DOMAIN-SUFFIX, missav.ai, {SGPolicy}
-DOMAIN, streambridge-studio-markers.vercel.app, {SGPolicy}
-DOMAIN-SUFFIX, theintrodb.org, {SGPolicy}
+# === 2. 主力海外线（15 组 / 16 条 · 使用 Loon 原生 PROXY 策略槽，点进插件页可自由切任意策略组或单节点，推荐选「新加坡自动策略」；置于 tmdb.org 前确保 image.tmdb.org 优先命中） ===
+DOMAIN, image.tmdb.org, PROXY
+DOMAIN, emby.fool.im, PROXY
+DOMAIN-SUFFIX, feimu.tv, PROXY
+DOMAIN-SUFFIX, yuchu.tv, PROXY
+DOMAIN, emby.aurx.top, PROXY
+DOMAIN, orrin.20031104.xyz, PROXY
+DOMAIN-SUFFIX, rexnow.app, PROXY
+DOMAIN-SUFFIX, theotherdb.org, PROXY
+DOMAIN-SUFFIX, missav.fans, PROXY
+DOMAIN-SUFFIX, missav.mrst.one, PROXY
+DOMAIN-SUFFIX, mrstcdn.store, PROXY
+DOMAIN-SUFFIX, chinaevergreeen.com, PROXY
+DOMAIN-SUFFIX, kanav.ad, PROXY
+DOMAIN-SUFFIX, missav.ai, PROXY
+DOMAIN, streambridge-studio-markers.vercel.app, PROXY
+DOMAIN-SUFFIX, theintrodb.org, PROXY
 
-# === 3. 日本 API 线（3 组 / 4 条 · 默认日本自动策略，被墙或直连 >580ms 且日本实测显著更快的 API / Widgets / 片头库） ===
-DOMAIN-SUFFIX, themoviedb.org, {JPPolicy}
-DOMAIN-SUFFIX, tmdb.org, {JPPolicy}
-DOMAIN, rex.778477.xyz, {JPPolicy}
-DOMAIN-SUFFIX, introdb.app, {JPPolicy}
+# === 3. 日本 API 线（3 组 / 4 条 · 锁定日本自动策略，被墙或直连 >580ms 且日本实测显著更快的 API / Widgets / 片头库） ===
+DOMAIN-SUFFIX, themoviedb.org, 日本自动策略
+DOMAIN-SUFFIX, tmdb.org, 日本自动策略
+DOMAIN, rex.778477.xyz, 日本自动策略
+DOMAIN-SUFFIX, introdb.app, 日本自动策略
