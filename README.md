@@ -28,8 +28,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Umetrip_AdBlock.plugin
   ```
 
-### 4. 腾讯动漫去广告V1.0（`TencentComic_AdBlock.plugin`）
-- **功能**：升级 Loon 3.5.1 原生 Rewrite V2 并收窄 MitM（剔除宽通配符 `*.ac.qq.com`，精准收敛至 `ac/iphone/m/gtimgcdn.ac.qq.com` 与 `img0.qidian.com` 5 域零误伤漫画图床）；0 JS 纯规则 + Rewrite 净化开屏/弹窗/「我的」页推广，保留 V 会员页正常显示。
+### 4. 腾讯动漫去广告V1.1（`TencentComic_AdBlock.plugin`）
+- **功能**：0 JS 纯规则 + Loon 3.5+ 原生 Rewrite V2，精准收敛 5 个 MitM 域零误伤漫画图床；V1.1 基于实机抓包新增精准截断「V会员」专区全部加载链（`Home/tabs/tab_id/1457790959|1457790960`、`VClub/(home|homeAsync|navigationBarTip|iosPayConfigs)` 及兜底 Weex 入口），清空 V 会员页并省去 StoreKit 询价，首页推荐/书架/漫画阅读零误伤。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/TencentComic_AdBlock.plugin
