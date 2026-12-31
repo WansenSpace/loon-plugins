@@ -168,8 +168,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Amap_AdBlock.plugin
   ```
 
-### 24. 京东去广告V1.0（`JD_AdBlock.plugin`）
-- **功能**：精准阻断 `api.m.jd.com` QUIC 与诊断域、原生关闭 HTTPDNS 预解析；V2 扩展兼容 `/client.action` · `/api` · `/` 三路径与任意 query 顺序（修复 `&functionId=` 0 触发根因），新增 POST 请求体 `functionId` 双阶段兜底提取与安全净化，仅 1 个 MitM 且绝不干扰「京东比价」（`in.m.jd.com`）。
+### 24. 京东去广告V1.1（`JD_AdBlock.plugin`）
+- **功能**：精准阻断 `api.m.jd.com` 与 `pro.m.jd.com` QUIC 及诊断域、原生关闭 HTTPDNS 预解析；V1.1 新增 0-JS `reject_dict(200)` 拦截 `queryPagePopWindow`/`babelGetGuideTips`/`superRedBagHome`/`fingerDanceHeartbeat` 弹窗/引导/超级红包悬浮窗，新增 0-JS `response.body.mock` 将「逛」H5 页直接置纯白空页（零骨架屏转圈），并在 `scripts/jd_adblock.js` 补齐底栏/消息/购物车/我的页推荐流 HTTPS 兜底净化，仅 2 个 MitM 且绝不干扰「京东比价」（`in.m.jd.com`）。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/JD_AdBlock.plugin
