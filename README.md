@@ -44,7 +44,7 @@
 
 ### 6. cnBeta 图片修复V1.1（`cnBeta_Folo_Image_Fix.plugin`）
 - **功能**：已与 `Folo优化V1.0` 职责解耦（移除冗余的 `folo.is`/`follow.is` 分流规则，Folo 本体分流由独立插件接管），专注彻底脱离 Loon MitM 上游单连接瓶颈的边缘网关架构——Loon 仅做本地 0ms 302 转发，全部 cnBeta/TechPowerUp/NASA CloudFront 巨图/NDTV/MichiganMedicine 外链图（直连与经 `img.folo.is` 代理均单跳直达）交由**不开 MitM** 的自有 Cloudflare Worker 边缘网关（`img.wansen.cc.cd`）由 iOS 原生并发 HTTP/3+H2 秒开；内置 `大图智能转WebP` 一键开关；Loon 3.5+ 原生引擎级响应过滤（200 零唤醒 JS、`403/415/429/5xx` 三级救活、`404` 死头像含 `assets.folo.is/avatars/` 转 68B 透明 PNG 7 天缓存彻底消音）。
-- **订阅链接（推荐在插件页选择日本/香港自动策略）**：
+- **订阅链接（推荐在插件页选择 `亚太自动策略`）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/cnBeta_Folo_Image_Fix.plugin
   ```
@@ -245,7 +245,7 @@
 
 ### 34. Folo优化V1.0（`Folo_Optimize.plugin`）
 - **功能**：0 JS 极速架构 Folo (Follow) App 本体专属优化插件（与 `cnBeta 图片修复V1.1` 职责解耦、零冲突）：Folo 全系 8+ 本体子域（`api/icons/img/img-proxy/webp/ota/assets/tts` 等 `*.folo.is` 与 `*.follow.is`）独立分流至低延迟策略；精准拦截 Folo 启动与刷新时漏网的 PostHog 行为追踪遥测（`us/eu/app.posthog.com`，保留 `posthog.com` 官网可访问）；Loon 3.5+ 原生 0-JS `reject_img(200)` 根治 Folo 客户端拼接 `icons.folo.is/undefined` 或空 `url=` 导致的 `img.folo.is` 反复 HTTP 400 脏请求；仅对 5 个图片代理域精准阻断 QUIC 并最小化 MitM（绝不碰 `api/icons/ota/assets/tts.folo.is` 与 `img.wansen.cc.cd`）。
-- **订阅链接（推荐策略选 `Folo／cnBeta极速自动`）**：
+- **订阅链接（推荐策略选 `亚太自动策略`）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Folo_Optimize.plugin
   ```
