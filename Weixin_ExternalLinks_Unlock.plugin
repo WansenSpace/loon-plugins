@@ -1,5 +1,5 @@
-#!name = 微信外部链接解锁V1.0
-#!desc = 零 BoxJs 臃肿外壳的纯 Loon 3.5+ 原生实现：精准识别微信外部链接确认页（gray / newgray / empty / block），普通外链默认自动 302 跳过中间页并可选弹窗打开系统浏览器，支付宝收款/扫码链接一键通知唤起支付宝，Spotify 短链直提真实网址，被封禁链接解析并可选跳转 Wayback Machine 网页快照；引擎层按状态码 200 前置过滤与精准 QUIC 阻断，任何异常或非目标页面均原样透传绝不白屏
+#!name = 微信外部链接解锁V1.1
+#!desc = 零 BoxJs 臃肿外壳的纯 Loon 3.5+ 原生实现：精准识别微信外部链接确认页（gray / newgray / empty / block），普通外链默认自动 302 跳过中间页并可选弹窗打开系统浏览器，支付宝收款/扫码链接一键通知唤起支付宝，Spotify 短链直提真实网址，被封禁链接解析并可选跳转 Wayback Machine 网页快照；引擎层按状态码 200 前置过滤与精准 QUIC 阻断，V1.1 修复 $httpClient 毫秒超时暗坑（改用 JS 4.5s 安全熔断与 1 次退避重试），任何异常或非目标页面均原样透传绝不白屏
 #!openUrl = https://apps.apple.com/app/id414478124
 #!author = WansenSpace
 #!tag = 功能增强
@@ -7,7 +7,7 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-30
+#!date = 2026-12-31
 
 [Argument]
 forceRedirect = switch, true, type=boolean, tag = 普通外链自动直跳, desc = 开启后普通外链拦截确认页直接 302 跳过中间页（自带防循环重定向兜底）；关闭则仅发通知点击用系统浏览器打开
@@ -21,7 +21,7 @@ AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, weixin110.qq.com), (DOMAIN, security.wech
 
 [Script]
 # === Loon 3.5+ Script V2：引擎层前置过滤 status==200 与精准拦截路径，强类型对象传参零 BoxJs 外壳 ===
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/(?:weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/weixin_external_links_unlock.js?v=1", {${forceRedirect}, ${useCache}, ${enableNotify}, ${wechatExportKey}}) with requires_body=true, timeout=5, tag="微信外部链接解锁"
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/(?:weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/weixin_external_links_unlock.js?v=2", {${forceRedirect}, ${useCache}, ${enableNotify}, ${wechatExportKey}}) with requires_body=true, timeout=8, tag="微信外部链接解锁"
 
 [MitM]
 hostname = weixin110.qq.com, security.wechat.com

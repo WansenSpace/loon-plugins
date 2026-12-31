@@ -1,10 +1,12 @@
 /**
- * 微信外部链接解锁 V1（纯 Loon 3.5+ 原生轻量版）
+ * 微信外部链接解锁 V1.1（纯 Loon 3.5+ 原生轻量版）
  *
  * 相比旧版第三方插件（84.4 KB，含完整 he + js-base64 + BoxJs 跨平台兼容壳）：
  * - 零外部库、零 BoxJs 依赖、纯原生 Loon Script V2 强类型 $argument 对象传参；
  * - 修复旧版 arg.forceRedirect === "ture" 拼写 bug、缺失 exportkey 漏 return、
  *   async 内未定义 resolve()、粗暴 replace(/\\/g, "") 破坏合法转义、以及 Base64 URL 编码截断问题；
+ * - V1.1 修复 Loon 3.5.1 $httpClient 毫秒 timeout 暗坑（移除小整数 timeout，改用 JS 4500ms 安全熔断），
+ *   并为封禁页 redirecthelpcgi 查询增加 1 次 250ms 指数退避重试；
  * - 内置安全 cgiData 对象括号配对提取器、单遍 HTML 实体解码、JS 转义解码、
  *   RFC4648/URL-safe UTF-8 Base64 解码、协议白名单校验与防循环重定向保护；
  * - 任何解析异常、缺失数据或非目标页面均安全执行 $done({}) 原样透传，绝不导致微信白屏。
@@ -13,6 +15,9 @@
 (function () {
   const ARCHIVE_PREFIX = "https://web.archive.org/web/20991231999999/";
   const ALIPAY_SCHEME = "alipays://platformapi/startapp?appId=20000067&url=";
+  const HELP_TOTAL_TIMEOUT_MS = 4500;
+  const HELP_RETRY_DELAY_MS = 250;
+  const HELP_MAX_RETRIES = 1;
 
   // 常见 URL / 文本命名 HTML 实体表（单遍扫描替换，避免双重解码）
   const NAMED_ENTITIES = {
@@ -65,9 +70,24 @@
   };
 
   let doneCalled = false;
+  let timeoutTimer = null;
+  let retryTimer = null;
+
+  function clearPendingTimers() {
+    if (timeoutTimer !== null && typeof clearTimeout === "function") {
+      clearTimeout(timeoutTimer);
+      timeoutTimer = null;
+    }
+    if (retryTimer !== null && typeof clearTimeout === "function") {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  }
+
   function safeDone(result) {
     if (doneCalled) return;
     doneCalled = true;
+    clearPendingTimers();
     if (typeof $done === "function") {
       $done(result !== undefined ? result : {});
     }
@@ -484,35 +504,70 @@
         return safeDone({});
       }
 
-      $httpClient.get({ url: helpUrl, timeout: 4 }, function (err, resp, respBody) {
-        try {
-          if (err || !resp || !respBody) return safeDone({});
-          const obj = tryParseJson(String(respBody));
-          const btn =
-            obj && Array.isArray(obj.btns) && obj.btns.length > 0 ? obj.btns[0] : null;
-          if (!btn || typeof btn.url !== "string") return safeDone({});
+      // Loon 3.5.1 $httpClient timeout 单位为毫秒，严禁传小整数 timeout；统一用 JS 4500ms 安全熔断 + 1 次指数退避重试
+      const deadline = Date.now() + HELP_TOTAL_TIMEOUT_MS;
+      if (typeof setTimeout === "function") {
+        timeoutTimer = setTimeout(function () {
+          safeDone({});
+        }, HELP_TOTAL_TIMEOUT_MS);
+      }
 
-          const m = btn.url.match(/[?&]url=([A-Za-z0-9+/=_%-]+)/i);
-          if (!m || !m[1]) return safeDone({});
+      function fetchHelp(attempt) {
+        if (doneCalled) return;
+        $httpClient.get({ url: helpUrl }, function (err, resp, respBody) {
+          if (doneCalled) return;
+          try {
+            const respStatus =
+              resp && (resp.status !== undefined ? Number(resp.status) : Number(resp.statusCode));
+            const isRetryableStatus =
+              Number.isFinite(respStatus) && respStatus >= 500 && respStatus <= 599;
 
-          const b64 = safeDecodeURIComponent(m[1]);
-          const decoded = decodeBase64Utf8(b64);
-          if (!decoded) return safeDone({});
+            if (err || !resp || isRetryableStatus) {
+              const delay = HELP_RETRY_DELAY_MS * Math.pow(2, attempt);
+              if (
+                attempt < HELP_MAX_RETRIES &&
+                typeof setTimeout === "function" &&
+                Date.now() + delay < deadline
+              ) {
+                retryTimer = setTimeout(function () {
+                  retryTimer = null;
+                  fetchHelp(attempt + 1);
+                }, delay);
+                return;
+              }
+              return safeDone({});
+            }
 
-          const trueUrl = normalizeTargetUrl(decoded);
-          if (!trueUrl || trueUrl.indexOf("web.archive.org/web") !== -1) {
+            if (!respBody) return safeDone({});
+            const obj = tryParseJson(String(respBody));
+            const btn =
+              obj && Array.isArray(obj.btns) && obj.btns.length > 0 ? obj.btns[0] : null;
+            if (!btn || typeof btn.url !== "string") return safeDone({});
+
+            const m = btn.url.match(/[?&]url=([A-Za-z0-9+/=_%-]+)/i);
+            if (!m || !m[1]) return safeDone({});
+
+            const b64 = safeDecodeURIComponent(m[1]);
+            const decoded = decodeBase64Utf8(b64);
+            if (!decoded) return safeDone({});
+
+            const trueUrl = normalizeTargetUrl(decoded);
+            if (!trueUrl || trueUrl.indexOf("web.archive.org/web") !== -1) {
+              return safeDone({});
+            }
+
+            notify(cfg, "", "点击跳转到浏览器打开", trueUrl, trueUrl);
+            if (cfg.useCache) {
+              return redirect302(ARCHIVE_PREFIX + trueUrl);
+            }
+            return safeDone({});
+          } catch (e) {
             return safeDone({});
           }
+        });
+      }
 
-          notify(cfg, "", "点击跳转到浏览器打开", trueUrl, trueUrl);
-          if (cfg.useCache) {
-            return redirect302(ARCHIVE_PREFIX + trueUrl);
-          }
-          return safeDone({});
-        } catch (e) {
-          return safeDone({});
-        }
-      });
+      fetchHelp(0);
       return;
     }
 
