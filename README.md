@@ -257,8 +257,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Ikea_AdBlock.plugin
   ```
 
-### 36. 易捷加油去广告V1.0（`Sinopec_AdBlock.plugin`）
-- **功能**：0-JS 原生 Rewrite V2（`response.json.jq`）仅针对 `a.sinopecsales.com` 精准清空 `AppCmsPage.json_*` 中的 `dialog`/`start`/`sales`（清除会员日全屏弹窗、开屏位与右下角悬浮动图挂件）并关闭 `AppOpenConfig.json` 的老用户弹窗与摇一摇开关，1 域最小 MitM + 单域 QUIC 阻断，零触碰登录/加油卡/充值/支付接口。
+### 36. 易捷加油去广告V1.1（`Sinopec_AdBlock.plugin`）
+- **功能**：0-JS 原生 Rewrite V2 + 仅 1 域 `a.sinopecsales.com` MitM：V1.1 新增 `AppLayout_*.json` 精准 `jq` 关闭 `.funOpen.homeBall.on`（彻底移除右下角「加油抢免单」悬浮球）并从全部分省首页移除 `center` 轮播横幅与 `goodsArea` 活动商品槽位（零空白占位），清空 `AppCmsPage.json_*` 弹窗/开屏/悬浮挂件/轮播，`wff_*.json` 置空数组清除商品推荐流，并静音 `(null)` 404 死图，100% 零触碰登录/加油卡/一键加油/充值/支付接口。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Sinopec_AdBlock.plugin

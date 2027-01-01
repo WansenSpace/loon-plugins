@@ -1,5 +1,5 @@
-#!name = 易捷加油去广告V1.0
-#!desc = 自研纯净版（0 JS 原生 Rewrite V2 + 最小化单域 MitM）：精准阻断 a.sinopecsales.com 的 QUIC 流量并前置 ${response.status} == 200 引擎过滤；通过清空首页 CMS 配置（AppCmsPage.json_*）中的全屏活动弹窗（dialog）、开屏广告位（start）与右下角营销悬浮挂件（sales），并关闭启动配置（AppOpenConfig.json）中的老用户权益会员弹窗与摇一摇开关，实现首页零弹窗且绝不触碰登录（UserServlet / uacc）、加油卡（GasCardV2）、支付（UnionServlet）及积分（PrizeServlet）等核心业务接口
+#!name = 易捷加油去广告V1.1
+#!desc = 自研纯净版（0 JS 原生 Rewrite V2 + 最小化单域 MitM）：精准阻断 a.sinopecsales.com 的 QUIC 流量并前置状态码过滤；全面净化首页活动弹窗（dialog）、开屏广告（start）、右下角「加油抢免单」红色悬浮球（homeBall.on=false）及营销悬浮挂件（sales）、公告下方轮播腰封（center）、首页底部活动卡片（特色中国/爱跑白金卡/天天领神券）与商品推广瀑布流（goodsArea + wff_*.json），并关闭老用户弹窗与摇一摇开关及静音 (null) 死图；绝不触碰登录、加油卡、一键加油、充值、发票与支付核心接口
 #!openUrl = https://apps.apple.com/app/id806114204
 #!author = WansenSpace
 #!tag = 去广告
@@ -14,11 +14,20 @@
 AND, ((PROTOCOL, QUIC), (DOMAIN, a.sinopecsales.com)), REJECT
 
 [Rewrite]
-# === 首页 CMS 配置（兼容各省市地域编码后缀）：清空全屏弹窗（dialog）、开屏广告位（start）与营销悬浮挂件（sales），保留正常首页结构 ===
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/cms\/AppCmsPage\.json(?:_[0-9]+)?(?:\?.*)?$/i then response.json.jq(".dialog = {} | .start = {} | .sales = {}")
+# === 1. 首页布局总控：关闭右下角「加油抢免单」悬浮球（homeBall），并在全部分省布局中连同槽位一并移除公告下方轮播横幅（center）与底部商品/活动流（goodsArea），零空白占位 ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/AppLayout_[^\/?]+\.json(?:\?.*)?$/i then response.json.jq(".funOpen.homeBall.on = false | .provinceLayout |= with_entries(if (.value | type) == \"object\" and (.value.home? | type) == \"array\" then .value.home |= map(select(.key != \"center\" and .key != \"goodsArea\")) else . end)")
 
-# === 启动全局配置：关闭老用户权益会员弹窗与摇一摇触发开关 ===
+# === 2. 首页 CMS 配置（兼容各省市地域编码后缀）：清空全屏弹窗（dialog）、开屏广告位（start）、营销悬浮动图（sales）与轮播腰封（center），双保险防回退 ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/cms\/AppCmsPage\.json(?:_[0-9]+)?(?:\?.*)?$/i then response.json.jq(".dialog = {} | .start = {} | .sales = {} | .center = {}")
+
+# === 3. 首页商品/活动瀑布流（特色中国 / 爱跑白金卡 / 天天领神券 / 鱼油 / 凡士林等）：返回合法空数组防渲染与缓存回退 ===
+response if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/wff\/wff(?:_[0-9]+)?\.json(?:\?.*)?$/i then response.body.mock("json", "[]", 200)
+
+# === 4. 启动全局配置：关闭老用户权益会员弹窗与摇一摇触发开关 ===
 response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/update\/AppOpenConfig\.json(?:\?.*)?$/i then response.json.jq(".EnableOldUserQYHYPop = false | .EnableShake = false")
+
+# === 5. 静音客户端脏参数死图请求，避免 404 HTML 错误页刷屏 ===
+request if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/image\/\(null\)$/i then reject_img(200)
 
 [MitM]
 # === 仅保留唯一必要的配置下发域，绝不碰登录鉴权（uacc/UserServlet）、风控（app.irca）、图像（ocrifs）与图片流（m.sinopecsales.com） ===
