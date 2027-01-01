@@ -1,12 +1,12 @@
-#!name = 通用广告与悬浮窗补充V1.1
-#!desc = 0-MitM、0-JS、零耗电纯 [Rule] 补充拦截底座，兜底未单独制作插件 App 的开屏/横幅/互动悬浮小组件/摇一摇广告（与 #1 HTTPDNS拦截器、#2 广告平台拦截器互补）：1）精准拦截偷跑 52MB 的 TikTok 小游戏域 tiktok-minis.us/.com 与日本区「とくてんGET」激励挂件/SSP 域（ug-incentive / sf-ssp.tiktokcdn.com，零触碰 TikTok 主视频与评论）；2）精准拦截字节国内内置小游戏引擎偷跑包域（dailygn.com 仅限 mgsdk 子域 + bdgp.cc 仅限 stark-cdn 子域，绝不碰抖音/番茄小说主业务）；3）补齐 Speedtest/Ookla 广告位与海外主流移动聚合横幅 SDK（AppLovin/Mintegral/InMobi/Vungle/Liftoff/IronSource/UnityAds/Chartboost/AdMob/SSP 竞价），零误伤测速主域 ooklaserver.net/speedtest.net 与 Google/YouTube/Antigravity/Apple/Firebase；4）补全国内中小 App 互动悬浮窗/摇一摇/聚合 SDK（推啊/兑吧/变现猫/倍孜/章鱼/TopOn/Taku/Sigmob/TradPlus/快友/多盟及四大联盟与厂商纯广告子域）；5）V1.1 新增拦截 wgo/log.mmstat.com、dualstack-logs.amap.com、api-os/tags.growingio.com、umeng.cdn.bcebos.com 跨平台遥测与埋点域，严守金融/支付/微信/支付宝/地图定位零误杀红线
+#!name = 通用广告与悬浮窗补充V1.2
+#!desc = 0-MitM、0-JS、零耗电纯 [Rule] 补充拦截底座，兜底未单独制作插件 App 的开屏/横幅/互动悬浮小组件/摇一摇广告（与 #1 HTTPDNS拦截器、#2 广告平台拦截器互补）：1）精准拦截偷跑 52MB 的 TikTok 小游戏域 tiktok-minis.us/.com 与日本区「とくてんGET」激励挂件/SSP 域（ug-incentive / sf-ssp.tiktokcdn.com，零触碰 TikTok 主视频与评论）；2）精准拦截字节国内内置小游戏引擎偷跑包域（dailygn.com 仅限 mgsdk 子域 + bdgp.cc 仅限 stark-cdn 子域，绝不碰抖音/番茄小说主业务）；3）补齐 Speedtest/Ookla 广告位与海外主流移动聚合横幅 SDK（AppLovin/Mintegral/InMobi/Vungle/Liftoff/IronSource/UnityAds/Chartboost/AdMob/SSP 竞价），零误伤测速主域 ooklaserver.net/speedtest.net 与 Google/YouTube/Antigravity/Apple/Firebase；4）补全国内中小 App 互动悬浮窗/摇一摇/聚合 SDK（推啊/兑吧/变现猫/倍孜/章鱼/TopOn/Taku/Sigmob/TradPlus/快友/多盟及四大联盟与厂商纯广告子域）；5）V1.1 新增拦截 wgo/log.mmstat.com、dualstack-logs.amap.com、api-os/tags.growingio.com、umeng.cdn.bcebos.com 跨平台遥测与埋点域；6）V1.2 新增拦截腾讯优量汇 QUIC 逃逸域 sdkquic.e.qq.com 与京东联盟/开普勒第三方广告导购 SDK 域（dg.k.jd.com、knicks.jd.com），严守金融/支付/微信/支付宝/地图定位/京东购物主链零误杀红线
 #!author = WansenSpace
 #!tag = 去广告
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Advertising.png
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.2.1
-#!date = 2027-01-01
+#!date = 2027-01-02
 
 [Rule]
 # === 1. TikTok 小游戏与激励广告悬浮挂件精准拦截（绝不触碰 TikTok 主视频、评论与常规 CDN） ===
@@ -166,6 +166,7 @@ DOMAIN, ad.qq.com, REJECT
 DOMAIN, pgdt.gtimg.cn, REJECT
 DOMAIN, tangram.e.qq.com, REJECT
 DOMAIN, sdk.e.qq.com, REJECT
+DOMAIN, sdkquic.e.qq.com, REJECT
 DOMAIN, sdkreport.e.qq.com, REJECT
 DOMAIN, us.l.qq.com, REJECT
 DOMAIN, l.qq.com, REJECT
@@ -225,6 +226,8 @@ DOMAIN, adashxgc.ut.taobao.com, REJECT
 DOMAIN, janapi.jd.com, REJECT
 DOMAIN, dsp-x.jd.com, REJECT
 DOMAIN, xlog.jd.com, REJECT
+DOMAIN, dg.k.jd.com, REJECT
+DOMAIN, knicks.jd.com, REJECT
 DOMAIN, ad.xiaomi.com, REJECT
 DOMAIN, api.ad.xiaomi.com, REJECT
 DOMAIN, sdkconfig.ad.xiaomi.com, REJECT

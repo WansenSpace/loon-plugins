@@ -112,8 +112,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/WutaCamera_AdBlock.plugin
   ```
 
-### 16. 豆瓣去广告V1.0（`DouBan_AdBlock.plugin`）
-- **功能**：0 JS 纯请求拦截移除豆瓣开屏/信息流/电影板块/首页横幅/搜索填充词，新增 3 域精准 QUIC 阻断。
+### 16. 豆瓣去广告V1.1（`DouBan_AdBlock.plugin`）
+- **功能**：0-MitM 拦截 `erebor.douban.com` 广告引擎 + 0-JS 原生 `jq` 净化 `feature_switch` 开屏 SDK 调度总控（清 `splash_sdk_info`/`feed_expose_location`、关 `http_dns_enable_level`/`enable_sdk_ad`/`enable_splash_client_bid`）+ `home_ads` 1 年冷却 mock + 6 条路径级广告拦截（开屏/信息流/电影板块/首页横幅/搜索填充词）+ 3 域精准 QUIC 阻断。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/DouBan_AdBlock.plugin
@@ -207,8 +207,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Rex_Emby_Routing.plugin
   ```
 
-### 29. 通用广告与悬浮窗补充V1.1（`General_AdBlock_Supplement.plugin`）
-- **功能**：0-MitM、0-JS、零耗电纯 `[Rule]` 补充底座（215 条精挑零误杀规则，与 #1 HTTPDNS、#2 广告平台拦截器互补）：精准拦截 TikTok 偷跑 52MB 小游戏、字节国内内置小游戏引擎偷跑包、Speedtest/Ookla 与海外聚合横幅 SSP、国内中小 App 互动悬浮小组件/摇一摇 SDK 及四大联盟厂商纯广告子域；V1.1 新增拦截 `wgo/log.mmstat.com`、`dualstack-logs.amap.com`、`api-os/tags.growingio.com`、`umeng.cdn.bcebos.com` 6 个实机漏网遥测域，严守金融/支付/微信/支付宝/系统核心域零误杀红线。
+### 29. 通用广告与悬浮窗补充V1.2（`General_AdBlock_Supplement.plugin`）
+- **功能**：0-MitM、0-JS、零耗电纯 `[Rule]` 补充底座（218 条精挑零误杀规则，与 #1 HTTPDNS、#2 广告平台拦截器互补）：精准拦截 TikTok 偷跑 52MB 小游戏、字节国内内置小游戏引擎偷跑包、Speedtest/Ookla 与海外聚合横幅 SSP、国内中小 App 互动悬浮小组件/摇一摇 SDK 及四大联盟厂商纯广告子域；V1.1 新增拦截 `wgo/log.mmstat.com`、`dualstack-logs.amap.com`、`api-os/tags.growingio.com`、`umeng.cdn.bcebos.com`；V1.2 新增拦截腾讯优量汇 QUIC 逃逸域 `sdkquic.e.qq.com` 与京东联盟/开普勒第三方广告导购 SDK 域（`dg.k.jd.com`、`knicks.jd.com`），严守金融/支付/微信/支付宝/京东购物主链零误杀红线。
 - **订阅链接（安装后排在 #1 HTTPDNS 与 #2 广告平台拦截器之后）**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/General_AdBlock_Supplement.plugin
