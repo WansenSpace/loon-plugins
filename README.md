@@ -278,8 +278,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/MiHome_AdBlock.plugin
   ```
 
-### 39. 驾校一点通去广告V1.0（`JKEDT_AdBlock.plugin`）
-- **功能**：0-JS 原生 Rewrite V2 + 12 条 0-MitM 广告/埋点/直播推流纯 `[Rule]`，精准拦截 `op.ksedt.com` 首页「最新直播课」推广与 `vipapi.ksedt.com` 功能页营销消息/VIP 立减提示，仅 2 域最小 MitM + 双域 QUIC 阻断，100% 零触碰 `kaoshiapi.ksedt.com` 题库/模考与账号权益接口。
+### 39. 驾校一点通去广告V1.1（`JKEDT_AdBlock.plugin`）
+- **功能**：0-JS 原生 Rewrite V2 + 0-MitM 纯 `[Rule]`，V1.1 基于实机抓包新增斩断漏网的第三方弹窗广告联盟（`aiclk.com` / `yunxish.com` / `58iclick.com`）与明文 `/brandads/` 大图广告，以及 `vipapi.ksedt.com/store/getSourceMaterial` 营销物料；延续拦截「最新直播课」、功能页营销消息/VIP 立减提示与直播推流，配官方原版图标，仅 2 域最小 MitM，100% 零触碰 `kaoshiapi.ksedt.com` 题库与权益接口。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/JKEDT_AdBlock.plugin
