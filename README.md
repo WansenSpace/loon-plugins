@@ -257,8 +257,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Ikea_AdBlock.plugin
   ```
 
-### 36. 易捷加油去广告V1.3（`Sinopec_AdBlock.plugin`）
-- **功能**：仅 1 域 `a.sinopecsales.com` MitM + 极简冷启脚本 `scripts/sinopec_adblock.js`（仅 `status==200` 处理 `AppVersion.json` 击穿布局缓存/去 `sha1` 与 `AppLayout_*.json` 关 `homeBall` 及删除全分省 `center`/`goodsArea` 槽位）+ 0-JS 原生 Rewrite V2 全量接管 `wff*.json`（含 `wff_11.json` 与 `wff_11_other.json` 洗衣液/海藻油/权益会员瀑布流）、清空 `AppCmsPage.json_*` 并透明静音 `xfq_*` 浮球与 `(null)` 404 死图，100% 零触碰登录/加油卡/一键加油/充值/支付接口。
+### 36. 易捷加油去广告V1.4（`Sinopec_AdBlock.plugin`）
+- **功能**：仅 1 域 `a.sinopecsales.com` MitM + Script V2 二进制 GBK 无损净化脚本 `scripts/sinopec_adblock.js`（`binary_body_mode=true` 解决 `AppLayout` GBK 编码解析失败，击穿 `AppVersion` 缓存校验、关闭 `homeBall`、删除全分省 `center`/`goodsArea` 槽位、抹掉底栏「车生活」假红点并禁用「易捷商城/车生活」误触外跳）+ 0-JS 原生 Rewrite V2 全量接管 `wff*.json`、307 重定向 `csh_tab5+` 无红点原图、清空 `AppCmsPage.json_*` 并透明静音 `xfq_*` 浮球与 `(null)` 404 死图，100% 零触碰登录/加油卡/一键加油/充值/支付接口。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Sinopec_AdBlock.plugin

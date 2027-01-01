@@ -1,5 +1,5 @@
-#!name = 易捷加油去广告V1.3
-#!desc = 自研纯净版（Rewrite V2 0-JS 底座 + 极简 Script V2 精准切布局 · 单域 MitM）：精准阻断 a.sinopecsales.com 的 QUIC 流量并前置状态码过滤；以 Script V2 击穿 AppVersion 布局缓存校验并彻底移除 AppLayout 全部省份的 center（腰封）与 goodsArea（活动/商品流）槽位及关闭 homeBall 悬浮球；叠加 0-JS Rewrite V2 清空 AppCmsPage（弹窗/开屏/悬浮挂件/腰封）、屏蔽全系 wff*.json（含 wff_11 与 wff_11_other）为极小透明占位彻底清除「权益会员专享福利」与商品瀑布流、关闭摇一摇与老用户弹窗并透明遮蔽 xfq_* 悬浮球及 (null) 死图；绝不触碰登录、加油卡、一键加油、充值、发票与支付核心接口
+#!name = 易捷加油去广告V1.4
+#!desc = 自研纯净版（Rewrite V2 0-JS 底座 + Script V2 二进制 GBK 无损净化 · 单域 MitM）：精准阻断 a.sinopecsales.com 的 QUIC 流量并前置状态码过滤；以 Script V2（binary_body_mode=true）击穿 AppVersion 布局缓存校验（_c2）并无损处理 GBK 编码的 AppLayout，彻底关闭 homeBall 悬浮球、移除全部分省首页 center（腰封）与 goodsArea（活动/商品流）槽位、抹掉底栏「车生活」PNG 假红点（切换官方无红点原图 csh_tab4 / csh_tab_on4）并禁用「易捷商城」跳微信及「车生活」跳外部网页（保留 5 格底栏外观、纯防误触）；叠加 0-JS Rewrite V2 清空 AppCmsPage（弹窗/开屏/悬浮挂件/腰封）、屏蔽全系 wff*.json（含 wff_11 与 wff_11_other）为极小透明占位、307 重定向带假红点的 csh_tab5+ 图标兜底、关闭摇一摇与老用户弹窗并透明遮蔽 xfq_* 及 (null) 死图；绝不触碰登录、加油卡、一键加油、充值、发票、油价查询与支付核心接口
 #!openUrl = https://apps.apple.com/app/id806114204
 #!author = WansenSpace
 #!tag = 去广告
@@ -23,12 +23,16 @@ response if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/wff\/wff[^\/?]*\.js
 # === 3. 启动全局配置：关闭老用户权益会员弹窗与摇一摇触发开关 ===
 response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/update\/AppOpenConfig\.json(?:\?.*)?$/i then response.json.jq(".EnableOldUserQYHYPop = false | .EnableShake = false")
 
-# === 4. 透明图遮蔽与静音：将「加站长 享福利」等 xfq_* 悬浮球、占位透明图及客户端 (null) 404 死图返回 1×1 透明 PNG ===
+# === 4. 底栏「车生活」假红点图标 0-JS 兜底替换：将画死红点的 csh_tab5+ / csh_tab_on5+ 307 重定向至官方纯净无红点原图 csh_tab4 / csh_tab_on4 ===
+request if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/image\/csh_tab(?:[5-9]|[1-9]\d+)\.png(?:\?.*)?$/i then redirect(307, "https://a.sinopecsales.com/app/layout/image/csh_tab4.png")
+request if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/image\/csh_tab_on(?:[5-9]|[1-9]\d+)\.png(?:\?.*)?$/i then redirect(307, "https://a.sinopecsales.com/app/layout/image/csh_tab_on4.png")
+
+# === 5. 透明图遮蔽与静音：将「加站长 享福利」等 xfq_* 悬浮球、占位透明图及客户端 (null) 404 死图返回 1×1 透明 PNG ===
 request if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/image\/(?:xfq_.*|\(null\))$/i then reject_img(200)
 
 [Script]
-# === 5. 版本校验击穿与首页布局槽位清理（前置 200 状态码过滤，仅冷启低频配置接口唤醒） ===
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/(?:update\/AppVersion|layout\/AppLayout_[^\/?]+)\.json(?:\?.*)?$/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/sinopec_adblock.js?v=1") with requires_body=true, timeout=5, tag="易捷布局与版本净化"
+# === 6. 版本校验击穿与 GBK 布局无损净化（binary_body_mode=true 解决 AppLayout GBK 编码解析失败，前置 200 过滤仅冷启触发） ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/(?:update\/AppVersion|layout\/AppLayout_[^\/?]+)\.json(?:\?.*)?$/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/sinopec_adblock.js?v=2") with requires_body=true, binary_body_mode=true, timeout=5, tag="易捷布局与版本净化"
 
 [MitM]
 # === 仅保留唯一必要的配置下发域，绝不碰登录鉴权（uacc/UserServlet）、风控（app.irca）、图像（ocrifs）与图片流（m.sinopecsales.com） ===
