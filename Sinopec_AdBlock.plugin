@@ -1,5 +1,5 @@
-#!name = 易捷加油去广告V1.1
-#!desc = 自研纯净版（0 JS 原生 Rewrite V2 + 最小化单域 MitM）：精准阻断 a.sinopecsales.com 的 QUIC 流量并前置状态码过滤；全面净化首页活动弹窗（dialog）、开屏广告（start）、右下角「加油抢免单」红色悬浮球（homeBall.on=false）及营销悬浮挂件（sales）、公告下方轮播腰封（center）、首页底部活动卡片（特色中国/爱跑白金卡/天天领神券）与商品推广瀑布流（goodsArea + wff_*.json），并关闭老用户弹窗与摇一摇开关及静音 (null) 死图；绝不触碰登录、加油卡、一键加油、充值、发票与支付核心接口
+#!name = 易捷加油去广告V1.2
+#!desc = 自研纯净版（0 JS 原生 Rewrite V2 + 最小化单域 MitM）：精准阻断 a.sinopecsales.com 的 QUIC 流量并前置状态码过滤；解除 AppVersion 布局 SHA1 校验，修复 AppLayout jq 语法以彻底移除首页底部商品/活动槽位（center/goodsArea）并关闭悬浮球（homeBall.on=false），同时用 1×1 透明图遮蔽「加站长 享福利」等 xfq_* 悬浮球及 (null) 死图，并用极小透明合法卡片兜底 wff 瀑布流彻底消除「获取信息失败」提示；绝不触碰登录、加油卡、一键加油、充值、发票与支付核心接口
 #!openUrl = https://apps.apple.com/app/id806114204
 #!author = WansenSpace
 #!tag = 去广告
@@ -14,20 +14,23 @@
 AND, ((PROTOCOL, QUIC), (DOMAIN, a.sinopecsales.com)), REJECT
 
 [Rewrite]
-# === 1. 首页布局总控：关闭右下角「加油抢免单」悬浮球（homeBall），并在全部分省布局中连同槽位一并移除公告下方轮播横幅（center）与底部商品/活动流（goodsArea），零空白占位 ===
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/AppLayout_[^\/?]+\.json(?:\?.*)?$/i then response.json.jq(".funOpen.homeBall.on = false | .provinceLayout |= with_entries(if (.value | type) == \"object\" and (.value.home? | type) == \"array\" then .value.home |= map(select(.key != \"center\" and .key != \"goodsArea\")) else . end)")
+# === 1. 版本配置：移除 allLayout[].sha1，避免篡改 AppLayout 后触发客户端校验回退内置布局 ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/update\/AppVersion\.json(?:\?.*)?$/i then response.json.jq("if type == \"object\" and (.allLayout | type) == \"object\" then del(.allLayout[].sha1) else . end")
 
-# === 2. 首页 CMS 配置（兼容各省市地域编码后缀）：清空全屏弹窗（dialog）、开屏广告位（start）、营销悬浮动图（sales）与轮播腰封（center），双保险防回退 ===
+# === 2. 首页布局总控：原生简明 jq 关闭悬浮球开关并移除所有省份 home 中的 center（腰封）与 goodsArea（活动/商品流）槽位 ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/AppLayout_[^\/?]+\.json(?:\?.*)?$/i then response.json.jq("if type == \"object\" then .funOpen.homeBall = {\"on\": false} | if (.provinceLayout | type) == \"object\" then del(.provinceLayout[].home[] | select(.key == \"center\" or .key == \"goodsArea\")) else . end else . end")
+
+# === 3. 首页 CMS 配置（兼容各省市地域编码后缀）：清空全屏弹窗（dialog）、开屏广告位（start）、营销悬浮动图（sales）与轮播腰封（center） ===
 response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/cms\/AppCmsPage\.json(?:_[0-9]+)?(?:\?.*)?$/i then response.json.jq(".dialog = {} | .start = {} | .sales = {} | .center = {}")
 
-# === 3. 首页商品/活动瀑布流（特色中国 / 爱跑白金卡 / 天天领神券 / 鱼油 / 凡士林等）：返回合法空数组防渲染与缓存回退 ===
-response if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/wff\/wff(?:_[0-9]+)?\.json(?:\?.*)?$/i then response.body.mock("json", "[]", 200)
+# === 4. 首页商品/活动瀑布流兜底：返回 1 条 0.5px 全透明不可点击合法卡片，防止首次过渡或回退期间因空数组触发「获取信息失败」 ===
+response if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/wff\/wff(?:_[0-9]+)?\.json(?:\?.*)?$/i then response.body.mock("json", "[{\"weightUv\":0,\"sort\":1,\"speed\":8,\"onlineDate\":\"2024-01-01 00:00:00.0\",\"children\":[{\"id\":822407310945000004,\"title\":\"\",\"onlineDate\":\"2024-01-01 00:00:00.0\",\"img\":\"https://a.sinopecsales.com/app/layout/image/xfq_blank.png\",\"province\":\"00\",\"addDate\":\"2024-01-01 00:00:00.0\",\"url\":\"\"}],\"elementWidth\":1000,\"isCarousel\":0,\"cardType\":2,\"elementHeight\":1,\"id\":822403142212000110,\"cardSmallType\":1,\"uv\":0,\"province\":\"00\",\"weightDate\":0,\"pv\":0,\"addDate\":\"2024-01-01 00:00:00.0\",\"weightPv\":0}]", 200)
 
-# === 4. 启动全局配置：关闭老用户权益会员弹窗与摇一摇触发开关 ===
+# === 5. 启动全局配置：关闭老用户权益会员弹窗与摇一摇触发开关 ===
 response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/update\/AppOpenConfig\.json(?:\?.*)?$/i then response.json.jq(".EnableOldUserQYHYPop = false | .EnableShake = false")
 
-# === 5. 静音客户端脏参数死图请求，避免 404 HTML 错误页刷屏 ===
-request if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/image\/\(null\)$/i then reject_img(200)
+# === 6. 透明图遮蔽与静音：将「加站长 享福利」等 xfq_* 悬浮球、占位透明图及客户端 (null) 404 死图返回 1×1 透明 PNG ===
+request if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/image\/(?:xfq_.*|\(null\))$/i then reject_img(200)
 
 [MitM]
 # === 仅保留唯一必要的配置下发域，绝不碰登录鉴权（uacc/UserServlet）、风控（app.irca）、图像（ocrifs）与图片流（m.sinopecsales.com） ===
