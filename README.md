@@ -285,8 +285,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/JKEDT_AdBlock.plugin
   ```
 
-### 40. 中国电信去广告V1.1（`ChinaTelecom_AdBlock.plugin`）
-- **功能**：全 0-MitM、0-JS 极简纯 `[Rule]` 零耗电版：秒拒双活广告网关（`appgoadhd.189.cn` / `appgoadsz.189.cn`，绕开 SSL Pinning）、「视界」短剧直播流（`*.tv189.com`）、「星播客」视频（`xbkvideo.189.cn`）及 5 个行为埋点域（V1.1 补齐 `res-behaviordata.189.cn` 并移除 `capp.189.cn` MitM/Rewrite 消除 `saveErrLog` 报错循环），配国区 App Store 官方原版图标，严守登录/查话费/充值/账单核心域零触碰。
+### 40. 中国电信去广告V1.2（`ChinaTelecom_AdBlock.plugin`）
+- **功能**：极简纯净纯开屏版（0-MitM、0-JS、仅 2 条 `[Rule]`）：仅保留双活开屏广告网关拦截（`appgoadhd.189.cn` / `appgoadsz.189.cn`），彻底撤销视界/星播客/埋点及 `capp.189.cn` MitM，零报错循环、零黑屏转圈、100% 零误伤查话费/充值与所有核心功能。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/ChinaTelecom_AdBlock.plugin

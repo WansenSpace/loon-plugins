@@ -1,5 +1,6 @@
-#!name = 中国电信去广告V1.1
-#!desc = 自研极简全 0-MitM 纯 [Rule] 版（零脚本、零解密开销、零报错上报）：1）精准拦截双活开屏/广告网关（appgoadhd.189.cn / appgoadsz.189.cn，规避 appgoadhd SSL Pinning 并彻底阻断 hd->sz 容灾回退）；2）精准拦截独立「视界」短剧/直播域（*.tv189.com）与「电信星播客」视频域（xbkvideo.189.cn）；3）精准拦截全部行为追踪与统计上报域（bigdata-behaviordata.189.cn / res-behaviordata-app.189.cn / res-behaviordata.189.cn / reportappgo.189.cn / tongji-collector.dcloud.net.cn，保留 service.dcloud.net.cn）；4）V1.1 移除 capp.189.cn MitM 与 openMiniLog 重写，彻底消除拦截 openMiniLog 引发的 saveErrLog 连锁报错；绝不触碰登录认证（appgologinsz / appgologinhd / appgologin）及话费/流量/充值核心服务（appfuwusz / appfuwuhd / appgohd / appgosz / appkefusz / appupdates）
+#!name = 中国电信去广告V1.2
+#!desc = 极简纯净版（0-MitM / 0-JS / 零耗电）：仅保留双活开屏广告网关拦截（appgoadhd.189.cn / appgoadsz.189.cn），彻底撤销视界/星播客/埋点及 capp.189.cn MitM，零报错循环、零黑屏转圈、零误伤查话费与充值业务
+#!openUrl = https://apps.apple.com/cn/app/id513836029
 #!author = WansenSpace
 #!tag = 去广告
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/cd/8b/a7/cd8ba720-a9b2-6d93-668d-6cf2b111372d/AppIcon-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/512x512bb.jpg
@@ -9,17 +10,6 @@
 #!date = 2027-01-01
 
 [Rule]
-# === 1. 双活广告投放网关（appgoadhd 实测 SSL Pinning 并自动容灾切至 appgoadsz，双域 0-MitM 拦截开屏与推广广告位） ===
+# 中国电信双活开屏广告投放网关（0-MitM 0ms 秒拒）
 DOMAIN, appgoadhd.189.cn, REJECT
 DOMAIN, appgoadsz.189.cn, REJECT
-
-# === 2. 「视界」短剧/直播/推荐（tv189.com）与「电信星播客」（xbkvideo.189.cn）独立营销内容域 ===
-DOMAIN-SUFFIX, tv189.com, REJECT
-DOMAIN, xbkvideo.189.cn, REJECT
-
-# === 3. 行为追踪与统计上报独立子域（补齐 res-behaviordata.189.cn，保留 service.dcloud.net.cn 与核心业务域零误伤） ===
-DOMAIN, bigdata-behaviordata.189.cn, REJECT
-DOMAIN, res-behaviordata-app.189.cn, REJECT
-DOMAIN, res-behaviordata.189.cn, REJECT
-DOMAIN, reportappgo.189.cn, REJECT
-DOMAIN, tongji-collector.dcloud.net.cn, REJECT
