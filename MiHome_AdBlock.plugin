@@ -1,5 +1,5 @@
-#!name = 米家去广告V1.0
-#!desc = 专属零误伤纯净版：0-JS 原生 Rewrite V2 精准拦截米家开屏广告、首页轮播广告、首页悬浮挂件及「商城」年货节弹窗/底部浮层/商品流，同时纯 [Rule] 拦截独立商城、有品图床与行为打点域；仅对 home.mi.com 与 shop-api.retail.mi.com 做最小化 MitM 并精准阻断 QUIC，严禁触碰 *.mijia.tech 与智能设备控制/网关/账号核心接口
+#!name = 米家去广告V1.1
+#!desc = 专属零误伤纯净版：0-JS 原生 Rewrite V2 精准拦截米家开屏广告、首页轮播广告、首页悬浮挂件及「商城」年货节弹窗/底部浮层/搜索词/购物车角标（放行 v1/index 与 v1/feed 彻底消除「获取信息流数据异常」黑底弹窗），同时纯 [Rule] 拦截独立商城辅助域、有品图床与行为打点域；仅对 home.mi.com 与 shop-api.retail.mi.com 做最小化 MitM 并精准阻断 QUIC，严禁触碰 *.mijia.tech 与智能设备控制/网关/账号核心接口
 #!openUrl = https://apps.apple.com/app/id957323480
 #!author = WansenSpace
 #!tag = 去广告
@@ -39,8 +39,8 @@ request if ${url} ~= /^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\
 # === 2. 米家商城年货节弹窗（AMS 资源位 / 底部浮层）与首页悬浮挂件 ===
 request if ${url} ~= /^https:\/\/shop-api\.retail\.mi\.com\/mtop\/navi\/skywheel\/(?:shop\/mihome\/resourceAms|mihome\/bottomFloatLayer|smarthome\/homePage\/pendant)(?:\?|$)/i then reject_dict(200)
 
-# === 3. 米家商城首页、推荐流、搜索推广词与购物车角标 ===
-request if ${url} ~= /^https:\/\/shop-api\.retail\.mi\.com\/mtop\/(?:mf\/home\/mihome\/v1\/(?:index|feed)|act\/mishopSearch\/searchInput|b2csvr\/cart\/count)(?:\?|$)/i then reject_dict(200)
+# === 3. 米家商城搜索推广词与购物车角标（放行 mf/home/mihome/v1/index 与 feed 防「获取信息流数据异常」Toast） ===
+request if ${url} ~= /^https:\/\/shop-api\.retail\.mi\.com\/mtop\/(?:act\/mishopSearch\/searchInput|b2csvr\/cart\/count)(?:\?|$)/i then reject_dict(200)
 
 [MitM]
 hostname = home.mi.com, shop-api.retail.mi.com

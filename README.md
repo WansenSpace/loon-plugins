@@ -271,8 +271,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Colorby_AdBlock.plugin
   ```
 
-### 38. 米家去广告V1.0（`MiHome_AdBlock.plugin`）
-- **功能**：0-JS 原生 Rewrite V2 + 12 条 0-MitM 独立商城/有品/追踪域纯 `[Rule]`，精准拦截 `home.mi.com` 开屏/轮播广告及 `shop-api.retail.mi.com` 年货节弹窗（`resourceAms`/`bottomFloatLayer`）、首页悬浮挂件（`pendant`）与商城信息流，仅 2 域最小 MitM + 双域 QUIC 阻断，严守 `*.mijia.tech` 智能设备控制/网关/账号与设备图标图床零误伤。
+### 38. 米家去广告V1.1（`MiHome_AdBlock.plugin`）
+- **功能**：0-JS 原生 Rewrite V2 + 12 条 0-MitM 独立商城/有品/追踪域纯 `[Rule]`，精准拦截 `home.mi.com` 开屏/轮播广告及 `shop-api.retail.mi.com` 年货节弹窗（`resourceAms`/`bottomFloatLayer`）、首页悬浮挂件（`pendant`），V1.1 放行商城 `v1/index` 与 `v1/feed` 彻底消除「获取信息流数据异常」黑底报错 Toast；仅 2 域最小 MitM + 双域 QUIC 阻断，严守 `*.mijia.tech` 智能设备控制/网关/账号与设备图标图床零误伤。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/MiHome_AdBlock.plugin
