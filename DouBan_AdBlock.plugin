@@ -1,5 +1,5 @@
-#!name = 豆瓣去广告V1.1
-#!desc = 移除豆瓣开屏广告（含第三方 SDK 竞价开屏调度总控 feature_switch 与 home_ads 1 年冷却）、erebor 广告引擎、各页面信息流广告、电影板块广告、首页横幅及搜索填充词。0-MitM 与 0-JS 原生 Rewrite/JQ 架构，定向禁用目标域名 QUIC 保障 MitM 稳定命中（App Store 原版受证书校验限制，需可 MitM 环境方能生效）。
+#!name = 豆瓣去广告V1.2
+#!desc = 移除豆瓣开屏广告（含第三方 SDK 竞价开屏调度总控 feature_switch 与 home_ads 1 年冷却）、erebor 广告引擎、各页面信息流广告、电影板块广告、首页横幅及搜索填充词。0-MitM 与 0-JS 原生 Rewrite/JQ 架构，保留 http_dns_enable_level 防触发 frodo.douban.com 证书绑定锁死，定向禁用目标域名 QUIC 保障 MitM 稳定命中。
 #!openUrl = https://apps.apple.com/app/id907002334
 #!author = WansenSpace
 #!tag = 去广告
@@ -15,8 +15,8 @@ DOMAIN, erebor.douban.com, REJECT
 AND, ((PROTOCOL, QUIC), (OR, ((DOMAIN, api.douban.com), (DOMAIN, frodo.douban.com), (DOMAIN, m.douban.com)))), REJECT
 
 [Rewrite]
-# 广告调度总控与开屏 SDK 竞价剥离（保留 UGC 排序/贴纸/地点历史等正常特性开关，关闭 HTTPDNS 与全部 SDK 广告位）
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/frodo\.douban\.com\/api\/v\d\/feature_switch(?:\?|$)/i then response.json.jq("if type == \"object\" then .http_dns_enable_level = 0 | .fake_ad_fetch_in_advance = 0 | .enable_sdk_ad = false | .enable_feed_sdk_bidding = false | .enable_splash_client_bid = false | .splash_client_bid_use_preload = false | .enable_gdt_feed_sensor = false | .splash_sdk_info = [] | .feed_expose_location = {} | .erebor_cherry = \"\" else . end")
+# 广告调度总控与开屏 SDK 竞价剥离（严禁修改 http_dns_enable_level 防止触发 frodo.douban.com SSL Pinning 锁死，仅清除 SDK 竞价与广告槽位）
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/frodo\.douban\.com\/api\/v\d\/feature_switch(?:\?|$)/i then response.json.jq("if type == \"object\" then .fake_ad_fetch_in_advance = 0 | .enable_sdk_ad = false | .enable_feed_sdk_bidding = false | .enable_splash_client_bid = false | .splash_client_bid_use_preload = false | .enable_gdt_feed_sensor = false | .splash_sdk_info = [] | .feed_expose_location = {} else . end")
 
 # 开屏广告
 request if ${url} ~= /^https:\/\/api\.douban\.com\/v\d\/app_ads\/splash/i then reject_dict(200)

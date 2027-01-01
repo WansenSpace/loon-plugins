@@ -112,8 +112,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/WutaCamera_AdBlock.plugin
   ```
 
-### 16. 豆瓣去广告V1.1（`DouBan_AdBlock.plugin`）
-- **功能**：0-MitM 拦截 `erebor.douban.com` 广告引擎 + 0-JS 原生 `jq` 净化 `feature_switch` 开屏 SDK 调度总控（清 `splash_sdk_info`/`feed_expose_location`、关 `http_dns_enable_level`/`enable_sdk_ad`/`enable_splash_client_bid`）+ `home_ads` 1 年冷却 mock + 6 条路径级广告拦截（开屏/信息流/电影板块/首页横幅/搜索填充词）+ 3 域精准 QUIC 阻断。
+### 16. 豆瓣去广告V1.2（`DouBan_AdBlock.plugin`）
+- **功能**：0-MitM 拦截 `erebor.douban.com` 广告引擎 + 0-JS 原生 `jq` 净化 `feature_switch` 开屏 SDK 调度总控（清 `splash_sdk_info`/`feed_expose_location`、关 `enable_sdk_ad`/`enable_splash_client_bid`，**严禁改 `http_dns_enable_level`** 防触发 `frodo.douban.com` SSL Pinning 锁死）+ `home_ads` 1 年冷却 mock + 6 条路径级广告拦截（开屏/信息流/电影板块/首页横幅/搜索填充词）+ 3 域精准 QUIC 阻断。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/DouBan_AdBlock.plugin
