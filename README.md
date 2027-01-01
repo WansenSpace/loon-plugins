@@ -257,8 +257,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Ikea_AdBlock.plugin
   ```
 
-### 36. 易捷加油去广告V1.2（`Sinopec_AdBlock.plugin`）
-- **功能**：0-JS 原生 Rewrite V2 + 仅 1 域 `a.sinopecsales.com` MitM：V1.2 精准破解 `AppVersion.json` 布局 `sha1` 校验并修复 `AppLayout_*.json` 原生 `jq` 语法彻底关闭 `homeBall`、删除全分省 `center`/`goodsArea` 槽位；同时双保险 `reject_img(200)` 透明化 `xfq_*.png`（「加站长享福利」/「加油抢免单」浮球）及 `(null)` 404 死图，`wff_*.json` 返回 1px 合法透明占位彻底消除「获取信息失败」灰字提示，100% 零触碰登录/加油卡/一键加油/充值/支付接口。
+### 36. 易捷加油去广告V1.3（`Sinopec_AdBlock.plugin`）
+- **功能**：仅 1 域 `a.sinopecsales.com` MitM + 极简冷启脚本 `scripts/sinopec_adblock.js`（仅 `status==200` 处理 `AppVersion.json` 击穿布局缓存/去 `sha1` 与 `AppLayout_*.json` 关 `homeBall` 及删除全分省 `center`/`goodsArea` 槽位）+ 0-JS 原生 Rewrite V2 全量接管 `wff*.json`（含 `wff_11.json` 与 `wff_11_other.json` 洗衣液/海藻油/权益会员瀑布流）、清空 `AppCmsPage.json_*` 并透明静音 `xfq_*` 浮球与 `(null)` 404 死图，100% 零触碰登录/加油卡/一键加油/充值/支付接口。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Sinopec_AdBlock.plugin

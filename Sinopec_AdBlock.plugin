@@ -1,5 +1,5 @@
-#!name = 易捷加油去广告V1.2
-#!desc = 自研纯净版（0 JS 原生 Rewrite V2 + 最小化单域 MitM）：精准阻断 a.sinopecsales.com 的 QUIC 流量并前置状态码过滤；解除 AppVersion 布局 SHA1 校验，修复 AppLayout jq 语法以彻底移除首页底部商品/活动槽位（center/goodsArea）并关闭悬浮球（homeBall.on=false），同时用 1×1 透明图遮蔽「加站长 享福利」等 xfq_* 悬浮球及 (null) 死图，并用极小透明合法卡片兜底 wff 瀑布流彻底消除「获取信息失败」提示；绝不触碰登录、加油卡、一键加油、充值、发票与支付核心接口
+#!name = 易捷加油去广告V1.3
+#!desc = 自研纯净版（Rewrite V2 0-JS 底座 + 极简 Script V2 精准切布局 · 单域 MitM）：精准阻断 a.sinopecsales.com 的 QUIC 流量并前置状态码过滤；以 Script V2 击穿 AppVersion 布局缓存校验并彻底移除 AppLayout 全部省份的 center（腰封）与 goodsArea（活动/商品流）槽位及关闭 homeBall 悬浮球；叠加 0-JS Rewrite V2 清空 AppCmsPage（弹窗/开屏/悬浮挂件/腰封）、屏蔽全系 wff*.json（含 wff_11 与 wff_11_other）为极小透明占位彻底清除「权益会员专享福利」与商品瀑布流、关闭摇一摇与老用户弹窗并透明遮蔽 xfq_* 悬浮球及 (null) 死图；绝不触碰登录、加油卡、一键加油、充值、发票与支付核心接口
 #!openUrl = https://apps.apple.com/app/id806114204
 #!author = WansenSpace
 #!tag = 去广告
@@ -14,23 +14,21 @@
 AND, ((PROTOCOL, QUIC), (DOMAIN, a.sinopecsales.com)), REJECT
 
 [Rewrite]
-# === 1. 版本配置：移除 allLayout[].sha1，避免篡改 AppLayout 后触发客户端校验回退内置布局 ===
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/update\/AppVersion\.json(?:\?.*)?$/i then response.json.jq("if type == \"object\" and (.allLayout | type) == \"object\" then del(.allLayout[].sha1) else . end")
-
-# === 2. 首页布局总控：原生简明 jq 关闭悬浮球开关并移除所有省份 home 中的 center（腰封）与 goodsArea（活动/商品流）槽位 ===
-response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/AppLayout_[^\/?]+\.json(?:\?.*)?$/i then response.json.jq("if type == \"object\" then .funOpen.homeBall = {\"on\": false} | if (.provinceLayout | type) == \"object\" then del(.provinceLayout[].home[] | select(.key == \"center\" or .key == \"goodsArea\")) else . end else . end")
-
-# === 3. 首页 CMS 配置（兼容各省市地域编码后缀）：清空全屏弹窗（dialog）、开屏广告位（start）、营销悬浮动图（sales）与轮播腰封（center） ===
+# === 1. 首页 CMS 配置（兼容各省市地域编码后缀）：清空全屏弹窗（dialog）、开屏广告位（start）、营销悬浮动图（sales）与轮播腰封（center） ===
 response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/cms\/AppCmsPage\.json(?:_[0-9]+)?(?:\?.*)?$/i then response.json.jq(".dialog = {} | .start = {} | .sales = {} | .center = {}")
 
-# === 4. 首页商品/活动瀑布流兜底：返回 1 条 0.5px 全透明不可点击合法卡片，防止首次过渡或回退期间因空数组触发「获取信息失败」 ===
-response if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/wff\/wff(?:_[0-9]+)?\.json(?:\?.*)?$/i then response.body.mock("json", "[{\"weightUv\":0,\"sort\":1,\"speed\":8,\"onlineDate\":\"2024-01-01 00:00:00.0\",\"children\":[{\"id\":822407310945000004,\"title\":\"\",\"onlineDate\":\"2024-01-01 00:00:00.0\",\"img\":\"https://a.sinopecsales.com/app/layout/image/xfq_blank.png\",\"province\":\"00\",\"addDate\":\"2024-01-01 00:00:00.0\",\"url\":\"\"}],\"elementWidth\":1000,\"isCarousel\":0,\"cardType\":2,\"elementHeight\":1,\"id\":822403142212000110,\"cardSmallType\":1,\"uv\":0,\"province\":\"00\",\"weightDate\":0,\"pv\":0,\"addDate\":\"2024-01-01 00:00:00.0\",\"weightPv\":0}]", 200)
+# === 2. 首页商品/活动瀑布流全量兜底（覆盖 wff_11.json、wff_11_other.json 等全系首页瀑布流，绝不碰 mine_11.json）：返回 1 条 0.5px 全透明不可点击合法卡片消除「获取信息失败」 ===
+response if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/wff\/wff[^\/?]*\.json(?:\?.*)?$/i then response.body.mock("json", "[{\"weightUv\":0,\"sort\":1,\"speed\":8,\"onlineDate\":\"2024-01-01 00:00:00.0\",\"children\":[{\"id\":822407310945000004,\"title\":\"\",\"onlineDate\":\"2024-01-01 00:00:00.0\",\"img\":\"https://a.sinopecsales.com/app/layout/image/xfq_blank.png\",\"province\":\"00\",\"addDate\":\"2024-01-01 00:00:00.0\",\"url\":\"\"}],\"elementWidth\":1000,\"isCarousel\":0,\"cardType\":2,\"elementHeight\":1,\"id\":822403142212000110,\"cardSmallType\":1,\"uv\":0,\"province\":\"00\",\"weightDate\":0,\"pv\":0,\"addDate\":\"2024-01-01 00:00:00.0\",\"weightPv\":0}]", 200)
 
-# === 5. 启动全局配置：关闭老用户权益会员弹窗与摇一摇触发开关 ===
+# === 3. 启动全局配置：关闭老用户权益会员弹窗与摇一摇触发开关 ===
 response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/update\/AppOpenConfig\.json(?:\?.*)?$/i then response.json.jq(".EnableOldUserQYHYPop = false | .EnableShake = false")
 
-# === 6. 透明图遮蔽与静音：将「加站长 享福利」等 xfq_* 悬浮球、占位透明图及客户端 (null) 404 死图返回 1×1 透明 PNG ===
+# === 4. 透明图遮蔽与静音：将「加站长 享福利」等 xfq_* 悬浮球、占位透明图及客户端 (null) 404 死图返回 1×1 透明 PNG ===
 request if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/layout\/image\/(?:xfq_.*|\(null\))$/i then reject_img(200)
+
+[Script]
+# === 5. 版本校验击穿与首页布局槽位清理（前置 200 状态码过滤，仅冷启低频配置接口唤醒） ===
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/(?:update\/AppVersion|layout\/AppLayout_[^\/?]+)\.json(?:\?.*)?$/i then script("https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/scripts/sinopec_adblock.js?v=1") with requires_body=true, timeout=5, tag="易捷布局与版本净化"
 
 [MitM]
 # === 仅保留唯一必要的配置下发域，绝不碰登录鉴权（uacc/UserServlet）、风控（app.irca）、图像（ocrifs）与图片流（m.sinopecsales.com） ===
