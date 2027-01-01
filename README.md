@@ -284,3 +284,10 @@
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/JKEDT_AdBlock.plugin
   ```
+
+### 40. 中国电信去广告V1.0（`ChinaTelecom_AdBlock.plugin`）
+- **功能**：0-JS 原生架构，纯 `[Rule]` 0-MitM 秒拒双活广告网关（`appgoadhd.189.cn` / `appgoadsz.189.cn`，避开 SSL Pinning 握手失败）、「视界」短剧直播流（`*.tv189.com`）、「星播客」视频（`xbkvideo.189.cn`）及 4 个埋点域；仅对无 Pinning 的 `capp.189.cn` 开单域最小 MitM + QUIC 阻断拦截 `openMiniLog`，严守登录/查话费/充值/账单核心域零触碰。
+- **订阅链接**：
+  ```
+  https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/ChinaTelecom_AdBlock.plugin
+  ```
