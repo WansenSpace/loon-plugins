@@ -2,7 +2,7 @@
 #!desc = 自研纯净版：针对中国电信 App（CTPocket）0-MitM 纯 [Rule] 拦截双活开屏/资源位广告网关（appgoadhd.189.cn / appgoadsz.189.cn，规避 appgoadhd SSL Pinning 并彻底阻断 hd->sz 容灾回退）、独立「视界」短剧/直播域（*.tv189.com）、「电信星播客」视频域（xbkvideo.189.cn）与行为/统计上报域（bigdata-behaviordata.189.cn / res-behaviordata-app.189.cn / reportappgo.189.cn / tongji-collector.dcloud.net.cn）；仅对无 Pinning 的 capp.189.cn 做最小化单域 MitM 与精准单域 QUIC 阻断，0-JS Rewrite V2 静默拦截小程序打开打点 /mobile/pa/openMiniLog（严格放行 queryApiTicket 与 queryMiniList）；绝不触碰登录认证（appgologinsz / appgologinhd / appgologin）及话费/流量/充值核心服务（appfuwusz / appfuwuhd / appgosz / appkefusz / appupdates）
 #!author = WansenSpace
 #!tag = 去广告
-#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChinaTetlcom.png
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/cd/8b/a7/cd8ba720-a9b2-6d93-668d-6cf2b111372d/AppIcon-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/512x512bb.jpg
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
