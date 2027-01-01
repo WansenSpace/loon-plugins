@@ -182,8 +182,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Taobao_AdBlock.plugin
   ```
 
-### 26. 拼多多去广告V1.1（`PinDuoDuo_AdBlock.plugin`）
-- **功能**：彻底清除上游脚本硬编码的失效内网地址 `http://10.0.0.5:3100/...` Bug、清理重复规则与重复 JSON 删除字段，精准阻断 2 域 QUIC；V1.1 基于实机抓包加固 IPv4/IPv6 无参数 HTTPDNS 拦截（覆盖 `/d`、`/d5`、`/v3/d`）、新增 0-JS 拦截冷启动开屏（`/api/cappuccino/splash`）、聊天/个人中心全局弹窗（`/api/aquarius/hungary/global/{homepage|personal_center|chat}`）、H5 活动预取（`mhu_lucky_prefetch.json`）及补齐首页增量刷新（`/api/alexa/homepage/hub/refresh`）安全裁剪，保留扫码取件页净化与全量 `status==200` 过滤。
+### 26. 拼多多去广告V1.2（`PinDuoDuo_AdBlock.plugin`）
+- **功能**：彻底清除上游脚本硬编码的失效内网地址 Bug 与重复规则，2 域精准 QUIC 防护；V1.1 加固 IPv4/IPv6 无参数 HTTPDNS 拦截及 0-JS 拦截开屏/聊天/个人中心全局弹窗/H5 活动预取与首页增量刷新；V1.2 新增 `[Rule]` 精准 `DOMAIN, video-dsp.pddpic.com, REJECT`（在 MitM/TLS 握手前 0ms 秒拒带 SSL Pinning 的广告视频域，彻底消除 `mitm_failed` 噪音且零误伤正常商品视频/图床）。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/PinDuoDuo_AdBlock.plugin

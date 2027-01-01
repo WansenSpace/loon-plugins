@@ -1,5 +1,5 @@
-#!name = 拼多多去广告V1.1
-#!desc = 移除开屏广告（/api/cappuccino/splash）、首页/个人中心/聊天全局营销弹窗、底栏多多视频、会场入口及活动预加载，精简首页、个人中心与扫码取件页；V1.1 基于实机抓包修复 IPv6 无参数 HTTPDNS 绕过（/d5、/v3/d）、补齐 homepage/hub/refresh 增量刷新裁剪与 mhu_lucky_prefetch 拦截，全程引擎层前置 status==200 过滤与精准 QUIC 阻断
+#!name = 拼多多去广告V1.2
+#!desc = 移除开屏广告（/api/cappuccino/splash）、首页/个人中心/聊天全局营销弹窗、底栏多多视频、会场入口及活动预加载，精简首页、个人中心与扫码取件页；V1.2 新增 [Rule] 0ms 拦截广告视频域 video-dsp.pddpic.com 消除 SSL Pinning 导致的 mitm_failed，全程引擎层前置 status==200 过滤与精准 QUIC 阻断
 #!openUrl = https://apps.apple.com/app/id1044283059
 #!author = WansenSpace
 #!tag = 去广告
@@ -7,7 +7,7 @@
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-31
+#!date = 2027-01-01
 
 [Rule]
 # === 1. 拦截拼多多 HTTPDNS 与精准 QUIC 阻断（覆盖 /d、/d5、/v3/d 及无查询参数 POST，防止绕过 MitM） ===
@@ -30,6 +30,7 @@ DOMAIN, th-a.pinduoduo.com, REJECT
 DOMAIN, ta-a.pinduoduo.com, REJECT
 DOMAIN, meta.pinduoduo.com, REJECT
 DOMAIN, apm-a.pinduoduo.com, REJECT
+DOMAIN, video-dsp.pddpic.com, REJECT
 # DOMAIN, m.pinduoduo.net, REJECT // 导致无法发送客服消息
 
 [Rewrite]
