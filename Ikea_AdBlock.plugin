@@ -2,7 +2,7 @@
 #!desc = 专属零误伤纯净版：0 JS 纯原生 Rewrite V2，精准拦截宜家家居冷启动开屏（/content/splash-screen）与首页活动弹窗（/content/home/popup）；定向阻断 srv.app.ikea.cn QUIC 防止绕过 MitM，绝不误伤首页商品、搜索、灵感、购物车与账号登录
 #!author = WansenSpace
 #!tag = 去广告
-#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/IKEA.png
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/08/e4/5e/08e45e77-9807-ca55-b2f6-4c371ec6fd1e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)

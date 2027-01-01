@@ -1,8 +1,9 @@
 #!name = 驾校一点通去广告V1.0
 #!desc = 专属零误伤纯净版：0-MitM 纯规则阻断推一广告图床、CPC 推广、行为埋点、设备风控及直播流（wlive*）；精准阻断 op.ksedt.com 与 vipapi.ksedt.com 的 QUIC 防穿透；0 JS 原生 Rewrite V2 拦截首页「最新直播课」推广（/jxedtLive/examHomePageShowLive）、功能页营销消息（/store/getFunctionPageMessage）及 VIP 兑换促销提示（/vip/redeemTip），完整保留题库（kaoshiapi.ksedt.com）、图床 CDN（58wos/58cdn）、账号与已购权益校验接口
-#!openUrl = https://apps.apple.com/app/id587635671
+#!openUrl = https://apps.apple.com/cn/app/id620262310
 #!author = WansenSpace
 #!tag = 去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/6f/11/32/6f1132f7-2f79-2a90-3847-12833b681ca3/AppIcon126-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg
 #!system = iOS
 #!system_version = 15.0
 #!loon_version = 3.5.1(983)
