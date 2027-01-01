@@ -271,8 +271,8 @@
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/Colorby_AdBlock.plugin
   ```
 
-### 38. 米家去广告V1.2（`MiHome_AdBlock.plugin`）
-- **功能**：0-JS 原生 Rewrite V2 + 12 条 0-MitM 独立商城/有品/追踪域纯 `[Rule]`，精准拦截 `home.mi.com` 开屏/轮播广告及 `shop-api.retail.mi.com` 年货节弹窗（`resourceAms`/`bottomFloatLayer`）、首页悬浮挂件（`pendant`）；V1.2 升级 `response.json.jq` 对商城 `v1/index` 与 `v1/feed` 保留外层合法 MTOP 成功壳并将 `.data` 全量楼层/商品数组置空且关闭 `hasMore` 防止转圈，实现点开商城「纯白屏 + 0 黑底报错 Toast」；仅 2 域最小 MitM + 双域 QUIC 阻断，严守 `*.mijia.tech` 智能设备控制/网关/账号与设备图标图床零误伤。
+### 38. 米家去广告V1.3（`MiHome_AdBlock.plugin`）
+- **功能**：0-JS 原生 Rewrite V2 + 12 条 0-MitM 独立商城/有品/追踪域纯 `[Rule]`，精准拦截 `home.mi.com` 开屏/轮播广告及 `shop-api.retail.mi.com` 年货节弹窗/悬浮挂件；V1.2 实现商城 `v1/index|feed` 纯白屏 + 0 报错 Toast；V1.3 新增 `home.mi.com/cgi-op/api/v1/recommendation/myTab` 非破坏性 `jq` 精准移除「我的」页中间红色年货节轮播横幅（完整保留设备耗材/共享/网关等功能菜单）；仅 2 域最小 MitM，严守 `*.mijia.tech` 智能设备控制零误伤。
 - **订阅链接**：
   ```
   https://raw.githubusercontent.com/WansenSpace/loon-plugins/main/MiHome_AdBlock.plugin

@@ -1,5 +1,5 @@
-#!name = 米家去广告V1.2
-#!desc = 专属零误伤纯净版：0-JS 原生 Rewrite V2 精准拦截米家开屏广告、首页轮播广告、首页悬浮挂件及「商城」年货节弹窗/底部浮层/搜索词/购物车角标，并对商城主接口 v1/index 与 v1/feed 采用 ${response.status} == 200 前置过滤 + 原生 response.json.jq 保留外层成功壳并清空 data 内部全部数组及置 hasMore=false（实现商城点开纯白屏且零「获取信息流数据异常」黑底报错 Toast）；同时纯 [Rule] 拦截独立商城辅助域、有品图床与行为打点域，严禁触碰 *.mijia.tech 与智能设备控制/网关/账号核心接口
+#!name = 米家去广告V1.3
+#!desc = 专属零误伤纯净版：0-JS 原生 Rewrite V2 精准拦截米家开屏广告、首页轮播广告、首页悬浮挂件及「商城」年货节弹窗/底部浮层/搜索词/购物车角标；对商城主接口 v1/index 与 v1/feed 清空 data 数组并置 hasMore=false 实现商城纯白屏且零黑底报错 Toast；对「我的」页 recommendation/myTab 精准剔除轮播广告横幅与有品推广位（100% 保留设备耗材等正常功能）；同时纯 [Rule] 拦截独立商城辅助域、有品图床与行为打点域，严禁触碰 *.mijia.tech 与智能设备控制/家庭成员/网关/账号核心接口
 #!openUrl = https://apps.apple.com/app/id957323480
 #!author = WansenSpace
 #!tag = 去广告
@@ -32,9 +32,10 @@ DOMAIN, tracking.miui.com, REJECT
 DOMAIN, tracking.intl.miui.com, REJECT
 
 [Rewrite]
-# === 1. 米家首页开屏与轮播广告（保留 findTabConfig / bottom/tab / recommendNames / manage 等配置） ===
+# === 1. 米家首页开屏、轮播广告与「我的」页横幅广告（保留 findTabConfig / bottom/tab / recommendNames / manage 与「我的」设备耗材等正常功能） ===
 request if ${url} ~= /^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/(?:resource\/realtime|recommendation)\/openingBanner(?:\?|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\/carousel\/banners(?:\?|$)/i then reject_dict(200)
+response if ${response.status} == 200 && ${url} ~= /^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\/myTab(?:\?|$)/i then response.json.jq("if type == \"object\" then walk(if type == \"object\" then del(.banner, .banners, .bannerList, .topBanner, .midBanner, .bottomBanner, .operationBanner, .operationBanners, .carousel, .carousels, .carouselList, .ad, .ads, .adList, .popup, .popups, .popupList, .pendant, .pendants, .floatLayer) elif type == \"array\" then map(select(((type == \"object\") and ((((.type? // .moduleType? // .cardType? // .slotType? // \"\") | tostring | test(\"^(?:banner|carousel|ad|ads|promo|mall|operation_banner)$\"; \"i\")) or ((.url? // .jumpUrl? // .jump_url? // .link? // .h5Url? // .actionUrl? // .targetUrl? // .picUrl? // .imgUrl? // \"\") | tostring | test(\"youpin|retail\\\\.mi\\\\.com|m\\\\.mi\\\\.com|miinsurtech\"; \"i\")) or ((.title? // .name? // .desc? // .subTitle? // \"\") | tostring | test(\"年货节|小米有品|有品商城\"; \"i\")))) | not)) else . end) else . end")
 
 # === 2. 米家商城年货节弹窗（AMS 资源位 / 底部浮层）与首页悬浮挂件 ===
 request if ${url} ~= /^https:\/\/shop-api\.retail\.mi\.com\/mtop\/navi\/skywheel\/(?:shop\/mihome\/resourceAms|mihome\/bottomFloatLayer|smarthome\/homePage\/pendant)(?:\?|$)/i then reject_dict(200)
